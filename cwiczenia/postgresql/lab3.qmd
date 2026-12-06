@@ -1,0 +1,183 @@
+---
+title: "Lab 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+lang: pl
+---
+
+[Plan i dane](index.qmd) · [Poprzednie laboratorium](lab2.qmd) · [Dalej: podzapytania](lab4.qmd)
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–15 | Pokaz JOIN i znaczenia wiersza wyniku |
+| 15–35 | Łączenie tabel: 3.1–3.3 |
+| 35–55 | Agregacje, GROUP BY, HAVING |
+| 55–80 | Raporty: 3.4–3.8 |
+| 80–90 | Próba pustej edycji i obrona raportu |
+
+Kontynuuj w swojej bazie z lab 1 i lab 2, w schemacie `dab`.
+Przed rozpoczęciem sprawdź komplet sześciu tabel i liczby danych z końca lab 2.
+Zapytania zapisuj w Notatniku jako `lab3.sql`.
+**Historia:** kierownik chce listy uczestników, wolnych miejsc i kursów bez terminów.
+
+## Pokaz: połączenie odtwarza związek
+
+```sql
+SELECT e.edition_id, c.name AS course_name, r.name AS room_name,
+       e.starts_at, e.seat_limit
+FROM dab.editions AS e
+JOIN dab.courses AS c ON c.course_id = e.course_id
+JOIN dab.rooms AS r ON r.room_id = e.room_id
+ORDER BY e.edition_id;
+```
+
+Każdy wiersz nadal opisuje jedną edycję, bo FK wskazują pojedynczy kurs i salę.
+Po dołączeniu zapisów znaczenie wiersza się zmieni: edycja może wystąpić tyle
+razy, ile ma zapisów. Alias `e` skraca zapis; `ON` podaje warunek powiązania.
+
+## Zadanie 3.1 — Plan zajęć z nazwami
+
+Rozszerz pokaz o imię prowadzącego z `dab.instructors`. Wyświetl edycję, nazwę
+kursu, salę, prowadzącego i początek. Nie łącz tabel przez ich kolumny `name`.
+
+**Kontrola:** 6 wierszy. E1: SQL od podstaw, Brzoza, Igor. Dlaczego dopasowanie
+po nazwie zamiast FK nie gwarantuje prawidłowej relacji?
+
+## Zadanie 3.2 — Lista potwierdzonych uczestników
+
+Połącz `participants` z `enrollments`. Znajdź imiona potwierdzonych osób na E1,
+posortowane po imieniu i identyfikatorze. Powtórz dla E2.
+
+**Kontrola:** E1 — Ada i Bartek; E2 — Celina. Dodanie filtra wyłącznie po
+edycji bez statusu błędnie włączyłoby Bartka do listy obecności E2.
+
+## Zadanie 3.3 — Oferta bez terminu
+
+Użyj `courses LEFT JOIN editions`, aby pokazać każdą pozycję oferty i jej edycje.
+Wyświetl również `edition_id`. Następnie wybierz tylko kursy bez edycji
+przez warunek `e.edition_id IS NULL`.
+
+**Kontrola:** pełne złączenie daje 7 wierszy; kurs bez terminu to K4.
+Wiersz K4 z NULL jest wynikiem złączenia, nie rekordem pustej edycji w bazie.
+
+## Pokaz: od wierszy do grup
+
+```sql
+SELECT status, count(*) AS enrollment_count
+FROM dab.enrollments
+GROUP BY status
+HAVING count(*) >= 2
+ORDER BY status;
+```
+
+`GROUP BY` tworzy grupy, agregaty wyliczają jedną wartość dla grupy,
+a `HAVING` wybiera grupy po agregacji. `WHERE` działa na wierszach przed
+agregacją. Kolumna w SELECT, która nie jest agregatem, musi mieć uzasadnienie
+w grupowaniu; w zadaniach wypisujemy jawnie wszystkie kolumny grupujące.
+
+![Logiczna kolejność operacji zapytania.](../../assets/labs/query-flow.svg){fig-alt="FROM i JOIN, potem WHERE, GROUP BY, HAVING, SELECT oraz ORDER BY i LIMIT."}
+
+## Zadanie 3.4 — Podstawowe agregaty
+
+Na `dab.courses` oblicz `COUNT(*)`, `SUM(fee)`, `AVG(fee)`, `MIN(fee)` i `MAX(fee)`.
+Na `participants` porównaj `COUNT(*)` i `COUNT(email)`.
+Na potwierdzonych zapisach porównaj `COUNT(*)` z `COUNT(DISTINCT participant_id)`.
+
+**Kontrola:** ceny: 4, 1550, 387.50, 200, 600. Osoby: 6 i 4.
+Potwierdzone uczestnictwa: 6; różne osoby: 5. Ada uczestniczy w dwóch edycjach.
+COUNT nie-NULL kolumny i COUNT wierszy odpowiadają na różne pytania.
+
+## Zadanie 3.5 — Policz miejsca i zachowaj zera
+
+Uzupełnij raport:
+
+```sql
+SELECT e.edition_id, e.seat_limit,
+       count(n.participant_id) AS confirmed_count,
+       e.seat_limit - count(n.participant_id) AS free_places
+FROM dab.editions AS e
+LEFT JOIN dab.enrollments AS n
+  ON n.edition_id = e.edition_id
+ AND n.status = 'confirmed'
+GROUP BY e.edition_id, e.seat_limit
+ORDER BY e.edition_id;
+```
+
+Najpierw przewidź wynik E3 i E6. Potem wykonaj dwa warianty błędne:
+zamień COUNT kolumny na `COUNT(*)`; osobno przenieś warunek statusu do WHERE.
+W notatce zapisz, dlaczego wyniki przestają odpowiadać wymaganiu.
+
+![Wiersze z NULL po złączeniu i różnica COUNT.](../../assets/labs/left-join.svg){fig-alt="E3 i E6 pozostają w LEFT JOIN z NULL po stronie zapisów; COUNT klucza daje zero, COUNT gwiazdka jeden."}
+
+**Kontrola:** potwierdzone E1–E6: **2,1,0,2,1,0**; wolne: **0,3,4,2,1,4**.
+Filtr w ON wybiera dopasowania, a WHERE odrzuca całe wiersze po złączeniu.
+
+## Zadanie 3.6 — Wybierz grupy
+
+Na podstawie 3.5 wypisz edycje mające co najmniej dwa potwierdzone zapisy.
+Użyj `HAVING count(n.participant_id) >= 2`. Potem dodaj WHERE ograniczające
+edycje do K1 i porównaj zakres WHERE i HAVING.
+
+**Kontrola:** bez ograniczenia kursu E1 i E4; z kursem K1 tylko E1.
+Nie zapisuj `WHERE count(...) >= 2`: agregat nie jest jeszcze dostępny
+na etapie wybierania pojedynczych wierszy.
+
+## Zadanie 3.7 — Raport opłat, a nie płatności
+
+Do raportu 3.5 dołącz `courses`. Dla każdej edycji oblicz
+`count(n.participant_id) * c.fee AS catalog_total`. Dodaj `c.fee` do GROUP BY.
+Wyświetl także nazwę kursu i uwzględnij ją w grupowaniu.
+
+**Kontrola:** E1–E6: 600, 300, 0, 900, 200, 0; suma 2000.
+To suma według **bieżącej ceny katalogowej**, nie ewidencja otrzymanych wpłat.
+Zmiana ceny zmieni raport historyczny. Jaką informację trzeba przechować,
+aby zapamiętać cenę uzgodnioną przy konkretnym zgłoszeniu? Zapisz propozycję
+rozszerzenia; nie zmieniaj teraz kontraktu tabel.
+
+## Zadanie 3.8 — Etykieta stanu edycji
+
+Dodaj CASE do raportu miejsc:
+
+```sql
+CASE
+  WHEN count(n.participant_id) > e.seat_limit THEN 'overbooked'
+  WHEN count(n.participant_id) = e.seat_limit THEN 'full'
+  ELSE 'available'
+END AS availability
+```
+
+**Kontrola:** E1 full, pozostałe available. Nie obcinaj ujemnej liczby wolnych
+miejsc do zera: ukryłoby to naruszenie limitu.
+
+## Dodatkowe — pułapka zwielokrotnienia
+
+Połącz kursy, edycje i zapisy. Dla K1 porównaj `COUNT(e.edition_id)`
+z `COUNT(DISTINCT e.edition_id)`. Bez filtra statusu pierwszy wynik to 4,
+drugi 2. Liczba wierszy po złączeniu nie jest liczbą edycji.
+Nie stosuj DISTINCT mechanicznie: najpierw ustal, jakie obiekty liczysz.
+
+## Minimum i punkt kontrolny
+
+Minimum: 3.1, 3.2, 3.4–3.6. Pokaż raport wszystkich sześciu edycji i opisz
+ręcznie wiersz E6 po LEFT JOIN. Wskaż jedną sytuację, w której COUNT(*) jest
+poprawny, i jedną, w której dawałby zły raport. Zachowaj SQL, nie tylko wynik.
+
+## Potwierdzenie zaliczenia laboratorium
+
+Pokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrane zapytanie lub decyzję
+projektową. **Nie oddajesz plików ani sprawozdania.** Dopiero po ustnym zaliczeniu
+laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa i oświadczenie,
+że prowadzący zaliczył to laboratorium. Potwierdzasz całe laboratorium, nie osobne zadania.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab03" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe lab 3.</label></p>
+<button type="submit" disabled>Prowadzący zaliczył lab 3 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p>
+<noscript>Włącz JavaScript, aby wysłać potwierdzenie.</noscript>
+</div>
+<script src="../../assets/js/lab-confirmation.js"></script>
+```

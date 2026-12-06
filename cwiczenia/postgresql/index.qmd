@@ -3,52 +3,44 @@ title: "Laboratorium PostgreSQL: projekt bazy „Dąb”"
 lang: pl
 ---
 
-**7 grudnia 2026 · 4 bloki po 90 minut · PostgreSQL i pgAdmin 4.**
-Przerwy ustala prowadzący poza bilansem bloków.
+**7 grudnia 2026 · 4 laboratoria po 90 minut · PostgreSQL i pgAdmin 4.**
+Przerwy ustala prowadzący poza czasem laboratoriów.
 
-## Co oddajemy na koniec?
+## Organizacja pracy i zaliczenie laboratoriów
 
 Baza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy,
-sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym bloku
+sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym laboratorium
 zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.
 
-Przygotujcie diagram, skrypt budowy schematu `projekt`, zapytania z czterech
-bloków i krótką notatkę z prób ograniczeń. Sam zrzut ekranu z wynikiem nie
-wystarczy: druga para ma odtworzyć wynik z Waszego SQL.
+Nie oddajecie plików SQL, diagramów ani sprawozdań. Zachowujecie je do własnej
+pracy i pokazujecie wyniki na stanowisku. Po sprawdzeniu i ustnym zaliczeniu
+**każdego laboratorium przez prowadzącego** wysyłacie potwierdzenie tego laboratorium:
+e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył laboratorium.
+Samo wysłanie potwierdzenia nie zastępuje zaliczenia przez prowadzącego.
 
-| Blok | Temat | Efekt |
+| Laboratorium | Temat | Efekt |
 |---|---|---|
-| [1. pgAdmin i SELECT](blok1.qmd) | Połączenie, Query Tool, filtrowanie, sortowanie, NULL | Samodzielny odczyt danych |
-| [2. Projekt i zmiany danych](blok2.qmd) | Model, klucze, DDL, INSERT, UPDATE, DELETE | Własny schemat z ograniczeniami |
-| [3. JOIN i grupowanie](blok3.qmd) | Łączenie tabel, COUNT, SUM, GROUP BY, HAVING | Raport uwzględniający zera |
-| [4. Podzapytania i odbiór](blok4.qmd) | IN, EXISTS, NOT EXISTS, CTE, widok | Raport gotowy do przekazania |
+| [Lab 1. pgAdmin i SELECT](lab1.qmd) | Połączenie, Query Tool, filtrowanie, sortowanie, NULL | Samodzielny odczyt danych |
+| [Lab 2. Projekt i zmiany danych](lab2.qmd) | Model, klucze, DDL, INSERT, UPDATE, DELETE | Sześć powiązanych tabel z ograniczeniami |
+| [Lab 3. JOIN i grupowanie](lab3.qmd) | Łączenie tabel, COUNT, SUM, GROUP BY, HAVING | Raport uwzględniający zera |
+| [Lab 4. Podzapytania i kontrola projektu](lab4.qmd) | IN, EXISTS, NOT EXISTS, CTE, widok | Sprawdzenie raportów własnej bazy |
 
-## Uruchomienie na Windowsie
+## Jak pracujemy na Windowsie?
 
-Korzystamy z **PostgreSQL i pgAdmin 4 zainstalowanych na komputerach w sali**.
-Pobierz jeden plik: **[prba-lab-baza.sql — struktura i dane](../../assets/sql/prba-lab-baza.sql)**.
-Jeżeli przeglądarka wyświetla SQL, zapisz go przez Ctrl+S z rozszerzeniem `.sql`,
-nie `.txt` ani `.html`.
+Korzystamy z **PostgreSQL i pgAdmin 4 zainstalowanych w sali**. Bazę zbudujesz
+samodzielnie, wykonując kolejne krótkie fragmenty SQL z lab 1 i lab 2.
 
-1. Uruchom **pgAdmin 4** z menu Start i połącz się z serwerem PostgreSQL.
-   Użyj danych połączenia i hasła podanych przez prowadzącego.
-2. Kliknij prawym przyciskiem `Databases → Create → Database`.
-   Utwórz własną pustą bazę **`prba_lab`**. Na wspólnym serwerze użyj przydzielonej
-   nazwy, np. `prba_lab_07`; jeśli nie masz prawa tworzenia baz, wybierz bazę
-   przydzieloną przez prowadzącego.
-3. Kliknij prawym przyciskiem **swoją bazę → Query Tool**.
-4. Wybierz **Open File**, wskaż pobrany `prba-lab-baza.sql` w folderze `Pobrane`
-   i wykonaj **cały plik** przez Execute script, bez zaznaczenia fragmentu.
-5. Sprawdź Messages: wykonanie ma zakończyć się bez błędu. Końcowy SELECT
-   pokazuje liczby rekordów; odśwież `Schemas → dab → Tables`.
+1. Uruchom pgAdmin. **Master Password: `postgres`** — jeśli aplikacja o nie zapyta.
+2. Połącz się z lokalnym serwerem, używając hasła **`1234`** dla roli `postgres`.
+3. W **Lab 1** samodzielnie utwórz własną bazę, np. `prba_kowalski_j`.
+4. W Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL.
+   Kopiuj **nowy fragment** do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.
+5. W tej samej bazie wykonuj kolejne laboratoria. Schemat `dab` i jego tabele
+   powstaną podczas ćwiczeń; nie są przygotowane wcześniej.
 
-Skrypt tworzy schemat `dab`, sześć tabel, ograniczenia i dane ćwiczeniowe
-**we wskazanej bazie**. Nie tworzy połączenia ani nowej bazy i nie wymaga
-przywracania backupu przez Restore. Wykonaj go **raz** w bazie bez schematu `dab`.
-Nie usuwa istniejącej pracy. Po błędzie wykonaj osobno `ROLLBACK;` i sprawdź
-pierwszy komunikat. Jeśli `dab` już istnieje, sprawdź jego stan zamiast ponawiać import.
-
-Szczegóły połączenia i pracy w edytorze: [pgAdmin krok po kroku](pgadmin.qmd).
+Szczegóły okien, Notatnika i przenoszenia SQL: [Wprowadzenie do pgAdmin](pgadmin.qmd).
+Zaczynasz od [Lab 1](lab1.qmd). Kolejne CREATE i INSERT wykonujemy po jednym razie;
+SELECT można powtarzać. Nie uruchamiaj całego pliku notatek po każdym dopisanym zadaniu.
 
 ## Kontrakt projektu
 
@@ -82,7 +74,9 @@ mechanizmu: podstawowe klucze obce ich nie sprawdzają.
 
 ## Dane do ręcznej kontroli
 
-To rozszerzenie małego przykładu z wykładów; nie używamy tu plików SQLite.
+To rozszerzenie małego przykładu z wykładów. Poniższy stan otrzymasz
+**po wykonaniu wszystkich kroków lab 1 i lab 2**. Wcześniej część tabel
+jeszcze nie istnieje — to oczekiwany etap budowy bazy.
 
 | Edycja | Kurs | Limit | Potwierdzone | Anulowane | Wolne |
 |---|---|---:|---:|---:|---:|
@@ -99,23 +93,23 @@ K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
 
 ## Zasady pracy
 
-- Czytamy `dab.*`, a własny model tworzymy w `projekt.*`. Zawsze podawaj prefiks schematu.
+- Wszystkie tabele tworzymy we własnej bazie, w schemacie `dab`. Zawsze podawaj prefiks schematu.
 - Zapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.
 - Modyfikacje ćwiczymy w `BEGIN; ... ROLLBACK;`. Po błędzie wykonaj osobno `ROLLBACK;`.
 - Nie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.
-- Utwórz na komputerze folder `Dokumenty\PRBA`. Zapisuj tam własne pliki `10_work.sql`, `20_work.sql`, `30_work.sql` i `40_work.sql`.
+- Utwórz na komputerze folder `Dokumenty\PRBA`. Zapisuj tam własne pliki `lab1.sql`, `lab2.sql`, `lab3.sql` i `lab4.sql`.
 - Zapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.
 
 ## Kiedy coś nie działa?
 
 | Objaw | Co sprawdzić |
 |---|---|
-| Brak połączenia z serwerem | Host, port, użytkownik i hasło; przy lokalnej instalacji stan usługi PostgreSQL w `services.msc` |
-| Brak własnej bazy | Refresh na Databases; utwórz bazę, jeśli masz uprawnienia, albo wybierz przydzieloną |
-| `relation does not exist` | `current_database()`, prefiks `dab`, poprawna nazwa tabeli |
-| `current transaction is aborted` | Wykonaj osobno `ROLLBACK`, popraw pierwsze błędne polecenie |
-| `schema dab already exists` | Import był już wykonany; wycofaj transakcję i sprawdź istniejące tabele |
-| Tabela jest, ale nie w drzewie | Refresh na Tables; nowy SELECT odczytuje aktualny stan |
+| Brak połączenia | Master Password `postgres` i hasło serwera `1234` to różne pola; sprawdź też usługę PostgreSQL |
+| Nie ma własnej bazy | Refresh na Databases; wróć do Create → Database z lab 1 |
+| `relation does not exist` | Nazwa bieżącej bazy, prefiks dab i to, czy wykonałeś już odpowiednie CREATE |
+| `already exists` lub powtórzony klucz | Prawdopodobnie ponawiasz wykonane CREATE/INSERT; sprawdź stan i wykonuj tylko nowy fragment |
+| `current transaction is aborted` | Wykonaj osobno ROLLBACK, odczytaj i popraw pierwszy błąd |
+| Tabela nie pojawia się w drzewie | Refresh na Tables po udanym CREATE |
 
-Po zajęciach zapisz pliki SQL w swoim folderze i sprawdź je przez ponowne otwarcie.
-Zamknij pgAdmin; nie usuwaj bazy z pracą.
+Po zajęciach zapisz własny SQL i zachowaj bazę. Nie usuwaj pracy z poprzedniego
+laboratorium, ponieważ następne zadania ją rozbudowują.

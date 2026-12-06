@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pl" xml:lang="pl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lab 4: podzapytania i kontrola projektu – Projektowanie Relacyjnych Baz Danych</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e53eac6f3a25f5e6c14afb8711b7faf1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Brak wyników",
+    "search-matching-documents-text": "dopasowane dokumenty",
+    "search-copy-link-title": "Kopiuj link do wyszukiwania",
+    "search-hide-matches-text": "Ukryj dodatkowe dopasowania",
+    "search-more-match-text": "więcej dopasowań w tym dokumencie",
+    "search-more-matches-text": "więcej dopasowań w tym dokumencie",
+    "search-clear-button-title": "Wyczyść",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Anuluj",
+    "search-submit-button-title": "Zatwierdź",
+    "search-label": "Szukaj"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Pasek narzędzi">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab4.html">Lab 4: podzapytania i kontrola projektu</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Serwis internetowy">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Projektowanie Relacyjnych Baz Danych</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Szukaj"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Informacje ogólne</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Laboratorium PostgreSQL</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium PostgreSQL: projekt bazy „Dąb”</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/pgadmin.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wprowadzenie do pgAdmin</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/lab1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 1: pgAdmin, własna baza i pierwsze zapytania</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/lab2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 2: od oferty do relacji, zapisów i ograniczeń</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/lab3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/lab4.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Lab 4: podzapytania i kontrola projektu</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Wykłady</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wprowadzenie do relacyjnych baz danych</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projektowanie koncepcyjne – model ER (Entity-Relationship)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Od modelu ER do modelu relacyjnego</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL w praktyce — czy raport mówi prawdę?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Normalizacja — dlaczego poprawna tabela może być złym projektem?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projekt fizyczny, indeksy i plany zapytań</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Podzapytania, JOIN-y i widoki w SQL</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title"><strong>Sections</strong></h2>
+   
+  <ul class="collapse">
+  <li><a href="#plan-90-minut" id="toc-plan-90-minut" class="nav-link active" data-scroll-target="#plan-90-minut">Plan — 90 minut</a></li>
+  <li><a href="#pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego" id="toc-pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego" class="nav-link" data-scroll-target="#pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego">Pokaz: wynik jednego pytania staje się częścią drugiego</a></li>
+  <li><a href="#zadanie-4.1-próg-z-danych" id="toc-zadanie-4.1-próg-z-danych" class="nav-link" data-scroll-target="#zadanie-4.1-próg-z-danych">Zadanie 4.1 — Próg z danych</a></li>
+  <li><a href="#zadanie-4.2-zbiór-identyfikatorów" id="toc-zadanie-4.2-zbiór-identyfikatorów" class="nav-link" data-scroll-target="#zadanie-4.2-zbiór-identyfikatorów">Zadanie 4.2 — Zbiór identyfikatorów</a></li>
+  <li><a href="#zadanie-4.3-exists-i-związek-z-bieżącym-wierszem" id="toc-zadanie-4.3-exists-i-związek-z-bieżącym-wierszem" class="nav-link" data-scroll-target="#zadanie-4.3-exists-i-związek-z-bieżącym-wierszem">Zadanie 4.3 — EXISTS i związek z bieżącym wierszem</a></li>
+  <li><a href="#zadanie-4.4-dwa-różne-znaczenia-pustej-edycji" id="toc-zadanie-4.4-dwa-różne-znaczenia-pustej-edycji" class="nav-link" data-scroll-target="#zadanie-4.4-dwa-różne-znaczenia-pustej-edycji">Zadanie 4.4 — Dwa różne znaczenia „pustej” edycji</a></li>
+  <li><a href="#zadanie-4.5-nazwij-etap-przez-cte" id="toc-zadanie-4.5-nazwij-etap-przez-cte" class="nav-link" data-scroll-target="#zadanie-4.5-nazwij-etap-przez-cte">Zadanie 4.5 — Nazwij etap przez CTE</a></li>
+  <li><a href="#zadanie-4.6-zapisz-definicję-raportu-jako-widok" id="toc-zadanie-4.6-zapisz-definicję-raportu-jako-widok" class="nav-link" data-scroll-target="#zadanie-4.6-zapisz-definicję-raportu-jako-widok">Zadanie 4.6 — Zapisz definicję raportu jako widok</a></li>
+  <li><a href="#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel" id="toc-zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel" class="nav-link" data-scroll-target="#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel">Zadanie 4.7 — Audyt reguł obejmujących kilka tabel</a></li>
+  <li><a href="#zadanie-4.8-sprawdź-własny-projekt" id="toc-zadanie-4.8-sprawdź-własny-projekt" class="nav-link" data-scroll-target="#zadanie-4.8-sprawdź-własny-projekt">Zadanie 4.8 — Sprawdź własny projekt</a></li>
+  <li><a href="#dodatkowe-null-i-not-in" id="toc-dodatkowe-null-i-not-in" class="nav-link" data-scroll-target="#dodatkowe-null-i-not-in">Dodatkowe — NULL i NOT IN</a></li>
+  <li><a href="#dodatkowe-operacje-na-zbiorach" id="toc-dodatkowe-operacje-na-zbiorach" class="nav-link" data-scroll-target="#dodatkowe-operacje-na-zbiorach">Dodatkowe — operacje na zbiorach</a></li>
+  <li><a href="#minimum-i-efekt-końcowy" id="toc-minimum-i-efekt-końcowy" class="nav-link" data-scroll-target="#minimum-i-efekt-końcowy">Minimum i efekt końcowy</a></li>
+  <li><a href="#potwierdzenie-zaliczenia-laboratorium" id="toc-potwierdzenie-zaliczenia-laboratorium" class="nav-link" data-scroll-target="#potwierdzenie-zaliczenia-laboratorium">Potwierdzenie zaliczenia laboratorium</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab4.html">Lab 4: podzapytania i kontrola projektu</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Lab 4: podzapytania i kontrola projektu</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../../cwiczenia/postgresql/index.html">Plan i dane</a> · <a href="../../cwiczenia/postgresql/lab3.html">Poprzednie laboratorium</a></p>
+<section id="plan-90-minut" class="level2">
+<h2 class="anchored" data-anchor-id="plan-90-minut">Plan — 90 minut</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Czas</th>
+<th>Praca</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–15</td>
+<td>Trzy rodzaje pytań i pokaz podzapytania</td>
+</tr>
+<tr class="even">
+<td>15–40</td>
+<td>Zadania 4.1–4.4</td>
+</tr>
+<tr class="odd">
+<td>40–60</td>
+<td>CTE, widok i audyt</td>
+</tr>
+<tr class="even">
+<td>60–80</td>
+<td>Sprawdzenie własnego projektu</td>
+</tr>
+<tr class="odd">
+<td>80–90</td>
+<td>Indywidualna obrona i podsumowanie ograniczeń</td>
+</tr>
+</tbody>
+</table>
+<p>Kontynuuj w swojej bazie z poprzednich laboratoriów. Wszystkie źródła to Twoje tabele <code>dab.*</code>. Odpowiedzi zapisuj w Notatniku jako <code>lab4.sql</code>.</p>
+</section>
+<section id="pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego" class="level2">
+<h2 class="anchored" data-anchor-id="pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego">Pokaz: wynik jednego pytania staje się częścią drugiego</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fee <span class="op">&gt;</span> (<span class="kw">SELECT</span> <span class="fu">avg</span>(fee) <span class="kw">FROM</span> dab.courses)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Wewnętrzne zapytanie daje jedną wartość — średnią 387.50. Zewnętrzne wybiera kursy droższe od niej. Zachowujemy te same fakty, ale zamiast ręcznie przepisywać wynik progu wyrażamy zależność w jednym SQL.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Potrzeba</th>
+<th>Konstrukcja</th>
+<th>Warunek</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Porównanie z jedną wartością</td>
+<td><code>=</code>, <code>&gt;</code>, <code>&lt;</code> i podzapytanie skalarne</td>
+<td>Jedna kolumna, najwyżej jeden wiersz</td>
+</tr>
+<tr class="even">
+<td>Przynależność do zbioru</td>
+<td><code>IN (SELECT ...)</code></td>
+<td>Jedna porównywana kolumna</td>
+</tr>
+<tr class="odd">
+<td>Sprawdzenie istnienia powiązania</td>
+<td><code>EXISTS</code>, <code>NOT EXISTS</code></td>
+<td>Liczy się obecność wiersza, nie jego kolumny</td>
+</tr>
+<tr class="even">
+<td>Nazwanie etapu raportu</td>
+<td><code>WITH ... AS (...)</code></td>
+<td>Wynik pośredni o jawnych kolumnach</td>
+</tr>
+</tbody>
+</table>
+<p>Podzapytanie skalarne z wieloma wierszami zgłasza błąd; bez wierszy daje NULL. Nie każde podzapytanie jest skalarne.</p>
+</section>
+<section id="zadanie-4.1-próg-z-danych" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.1-próg-z-danych">Zadanie 4.1 — Próg z danych</h2>
+<p>Wykonaj pokaz i wyjaśnij wynik. Następnie wybierz kursy o maksymalnej cenie przez podzapytanie z <code>MAX(fee)</code>. Nie wpisuj ceny 600 ręcznie.</p>
+<p><strong>Kontrola:</strong> powyżej średniej K2 i K4; najdroższy K4. Przy dwóch kursach z tą samą maksymalną ceną wariant z MAX zachowa oba.</p>
+</section>
+<section id="zadanie-4.2-zbiór-identyfikatorów" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.2-zbiór-identyfikatorów">Zadanie 4.2 — Zbiór identyfikatorów</h2>
+<p>Użyj <code>IN</code>, aby wybrać kursy mające co najmniej jedną edycję z limitem &gt;= 4:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> c.course_id, c.name</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses <span class="kw">AS</span> c</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> c.course_id <span class="kw">IN</span> (</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> e.course_id</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> dab.editions <span class="kw">AS</span> e</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> e.seat_limit <span class="op">&gt;=</span> <span class="dv">4</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> K1, K2, K3, po jednym wierszu. Porównaj z JOIN i wyjaśnij, dlaczego JOIN może zwrócić kurs więcej niż raz. Wewnętrzne powtórzenia IN nie mnożą wierszy zewnętrznych.</p>
+</section>
+<section id="zadanie-4.3-exists-i-związek-z-bieżącym-wierszem" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.3-exists-i-związek-z-bieżącym-wierszem">Zadanie 4.3 — EXISTS i związek z bieżącym wierszem</h2>
+<p>Znajdź osoby mające przynajmniej jeden potwierdzony zapis:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> p.participant_id, p.name</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.participants <span class="kw">AS</span> p</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">EXISTS</span> (</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="dv">1</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> dab.enrollments <span class="kw">AS</span> n</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> n.participant_id <span class="op">=</span> p.participant_id</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="kw">AND</span> n.status <span class="op">=</span> <span class="st">'confirmed'</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> p.participant_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Warunek z <code>p.participant_id</code> wiąże podzapytanie z aktualną osobą: to korelacja. <code>SELECT 1</code> nie oznacza „policz jeden”; EXISTS sprawdza, czy istnieje choć jeden pasujący wiersz. To opis znaczenia, nie obietnica konkretnego planu wykonania.</p>
+<p><strong>Kontrola:</strong> U1–U5, każdy raz. Usuń warunek korelacji i przewidź błąd logiczny: jeśli istnieje dowolny confirmed, pojawią się wszyscy, także U6.</p>
+</section>
+<section id="zadanie-4.4-dwa-różne-znaczenia-pustej-edycji" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.4-dwa-różne-znaczenia-pustej-edycji">Zadanie 4.4 — Dwa różne znaczenia „pustej” edycji</h2>
+<p>Przygotuj dwa zapytania <code>NOT EXISTS</code>:</p>
+<ol type="1">
+<li>Edycje bez <strong>żadnego</strong> zapisu.</li>
+<li>Edycje bez <strong>potwierdzonego</strong> zapisu.</li>
+</ol>
+<p>Zewnętrzna tabela to <code>dab.editions AS e</code>; wewnętrzna <code>dab.enrollments AS n</code>. W obu wersjach powiąż <code>n.edition_id = e.edition_id</code>; tylko w drugiej dodaj <code>n.status = 'confirmed'</code>.</p>
+<p><strong>Kontrola:</strong> pierwsze E6, drugie E3 i E6. Sam fakt istnienia anulowanego rekordu nie oznacza zajętego miejsca. Powtórz analogiczne pytanie o kursy bez edycji — wynik K4.</p>
+</section>
+<section id="zadanie-4.5-nazwij-etap-przez-cte" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.5-nazwij-etap-przez-cte">Zadanie 4.5 — Nazwij etap przez CTE</h2>
+<p>Przepisz raport 3.5 tak, aby policzenie potwierdzonych zapisów było osobnym etapem:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> confirmed <span class="kw">AS</span> (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> edition_id, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> confirmed_count</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> dab.enrollments</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> status <span class="op">=</span> <span class="st">'confirmed'</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">GROUP</span> <span class="kw">BY</span> edition_id</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> e.edition_id, e.seat_limit,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">coalesce</span>(c.confirmed_count, <span class="dv">0</span>) <span class="kw">AS</span> confirmed_count,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>       e.seat_limit <span class="op">-</span> <span class="fu">coalesce</span>(c.confirmed_count, <span class="dv">0</span>) <span class="kw">AS</span> free_places</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.editions <span class="kw">AS</span> e</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> confirmed <span class="kw">AS</span> c <span class="kw">ON</span> c.edition_id <span class="op">=</span> e.edition_id</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> e.edition_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> ten sam wynik co w 3.5. Tym razem COUNT policzył wiersze zapisów przed LEFT JOIN; brak grupy w CTE daje NULL po złączeniu, stąd COALESCE. Nie jest tu potrzebna nowa tabela do ręcznej aktualizacji licznika. CTE organizuje zapis zapytania; nie zakładaj automatycznego przyspieszenia.</p>
+</section>
+<section id="zadanie-4.6-zapisz-definicję-raportu-jako-widok" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.6-zapisz-definicję-raportu-jako-widok">Zadanie 4.6 — Zapisz definicję raportu jako widok</h2>
+<p>Poprzedź raport 4.5 poleceniem <code>CREATE OR REPLACE VIEW dab.edition_places AS</code>. W definicji pomiń końcowe ORDER BY; kolejność ustalaj przy odczycie:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> dab.edition_places <span class="kw">ORDER</span> <span class="kw">BY</span> edition_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Widok czyta tabele, które samodzielnie utworzyłeś w lab 1 i lab 2. Nie kopiuj licznika miejsc do ręcznie aktualizowanej kolumny w tabeli edycji.</p>
+<p>W <code>BEGIN ... ROLLBACK</code> anuluj U2–E1 w <code>dab.enrollments</code> i ponownie odczytaj <code>dab.edition_places</code>. Potwierdzone dla E1 zmienią się z 2 na 1, wolne z 0 na 1. Po ROLLBACK wróci stan bazowy. Nie modyfikuj widoku bezpośrednio.</p>
+<p><strong>Wniosek projektowy:</strong> widok przechowuje definicję, a zwykły odczyt wykonuje zapytanie. Odczyt wolnego miejsca nie jest jego rezerwacją. Sprawdzenie miejsca i zmiana zapisu wymagają osobnego, poprawnie zsynchronizowanego mechanizmu.</p>
+</section>
+<section id="zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel">Zadanie 4.7 — Audyt reguł obejmujących kilka tabel</h2>
+<p>Znajdź edycje, których <code>seat_limit &gt; rooms.capacity</code>, oraz edycje, których <code>confirmed_count &gt; seat_limit</code> według widoku. W stanie bazowym oba wyniki są puste.</p>
+<p>Na swojej bazie, w osobnej transakcji, ustaw limit E1 na 3. Sprawdź, że podstawowe CHECK i FK przyjmują zmianę, a raport pojemności ją wykrywa. Wykonaj ROLLBACK. Następnie w nowej transakcji dodaj U6–E1 jako confirmed. Widok dab.edition_places ma pokazać 3 osoby przy limicie 2. Wycofaj.</p>
+<p><strong>Kontrola:</strong> raport ujawnia błąd, lecz go nie blokuje. CHECK pojedynczego wiersza nie porównuje automatycznie edycji z rekordem sali ani liczbą innych zapisów.</p>
+</section>
+<section id="zadanie-4.8-sprawdź-własny-projekt" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-4.8-sprawdź-własny-projekt">Zadanie 4.8 — Sprawdź własny projekt</h2>
+<p>Na swoim stanowisku sprawdź bazę zbudowaną podczas laboratoriów. Możesz poprosić drugą osobę z pary o kontrolę wyników. Nie przekazujesz plików do oddania i nie usuwasz swojej bazy.</p>
+<p>Sprawdź kolejno:</p>
+<ol type="1">
+<li>W schemacie dab jest sześć tabel, a definicje zawierają zaplanowane PK i FK.</li>
+<li>Dane mają liczby 6 / 3 / 2 / 4 / 6 / 8.</li>
+<li>Potwierdzone dla E1–E6: 2,1,0,2,1,0; wolne: 0,3,4,2,1,4.</li>
+<li>Podzapytanie odróżnia E3 od E6.</li>
+<li>Jedna próba FK i jedna próba powtórzenia pary są odrzucane.</li>
+<li>Raport czyta tabele w Twojej własnej bazie, a nie w innej karcie Query Tool.</li>
+</ol>
+<p>Pokaż prowadzącemu wyniki i wyjaśnij klucz złożony lub filtr statusu po stronie ON. Wskaż jedną regułę, którą baza egzekwuje, i jedną, którą tylko audytujesz.</p>
+</section>
+<section id="dodatkowe-null-i-not-in" class="level2">
+<h2 class="anchored" data-anchor-id="dodatkowe-null-i-not-in">Dodatkowe — NULL i NOT IN</h2>
+<p>Wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'E6'</span> <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="st">'E1'</span>, <span class="kw">NULL</span>) <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Wynik to NULL, nie TRUE. WHERE z takim wyrażeniem odrzuci wiersz. W naszym modelu FK edycji w zapisach jest NOT NULL, lecz w innych źródłach podzapytania mogą zawierać NULL. Dla pytania o brak powiązania NOT EXISTS często lepiej ujawnia intencję. Nie zamieniaj konstrukcji bez sprawdzenia semantyki.</p>
+</section>
+<section id="dodatkowe-operacje-na-zbiorach" class="level2">
+<h2 class="anchored" data-anchor-id="dodatkowe-operacje-na-zbiorach">Dodatkowe — operacje na zbiorach</h2>
+<p>Użyj <code>UNION</code>, aby połączyć listę imion uczestników i prowadzących w jedną kolumnę. Porównaj z <code>UNION ALL</code>: UNION usuwa powtórzenia wyniku, UNION ALL je zachowuje. W obu częściach musi zgadzać się liczba i zgodność typów kolumn.</p>
+</section>
+<section id="minimum-i-efekt-końcowy" class="level2">
+<h2 class="anchored" data-anchor-id="minimum-i-efekt-końcowy">Minimum i efekt końcowy</h2>
+<p>Minimum: 4.1, 4.3–4.6 i kontrola 4.8. Nieukończony audyt oznacz jako brak, nie deklaruj jego automatycznego egzekwowania. Pliki SQL i notatki zachowaj do własnej pracy; niczego nie oddajesz. Wspólny projekt prowadzi od reguł przez tabele i zapytania do sprawdzalnego raportu; poprawny wynik na danych bazowych jest jednym z dowodów, a nie pełnym dowodem poprawności dla wszystkich możliwych danych.</p>
+<p>Dalsza lektura: <a href="https://www.postgresql.org/docs/16/tutorial.html">PostgreSQL 16 — tutorial SQL</a> i <a href="https://www.postgresql.org/docs/16/functions-subquery.html">wyrażenia podzapytań</a>.</p>
+</section>
+<section id="potwierdzenie-zaliczenia-laboratorium" class="level2">
+<h2 class="anchored" data-anchor-id="potwierdzenie-zaliczenia-laboratorium">Potwierdzenie zaliczenia laboratorium</h2>
+<p>Pokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrane zapytanie lub decyzję projektową. <strong>Nie oddajesz plików ani sprawozdania.</strong> Dopiero po ustnym zaliczeniu laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa i oświadczenie, że prowadzący zaliczył to laboratorium. Potwierdzasz całe laboratorium, nie osobne zadania.</p>
+<div id="lab-confirmation" data-lab="lab04" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required=""></label></p>
+<p><label>Grupa: <select name="group" required=""><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required=""> Prowadzący ustnie zaliczył mi całe lab 4.</label></p>
+<button type="submit" disabled="">Prowadzący zaliczył lab 4 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p>
+<noscript>Włącz JavaScript, aby wysłać potwierdzenie.</noscript>
+</div>
+<script src="../../assets/js/lab-confirmation.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Skopiowano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Skopiowano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sebkaz-teaching\.github\.io\/prba2026");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Przewijany kod","output":"Przewijane wyjście"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Copyright 2026, Sebastian Zając</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,232 @@
+---
+title: "Lab 4: podzapytania i kontrola projektu"
+lang: pl
+---
+
+[Plan i dane](index.qmd) · [Poprzednie laboratorium](lab3.qmd)
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–15 | Trzy rodzaje pytań i pokaz podzapytania |
+| 15–40 | Zadania 4.1–4.4 |
+| 40–60 | CTE, widok i audyt |
+| 60–80 | Sprawdzenie własnego projektu |
+| 80–90 | Indywidualna obrona i podsumowanie ograniczeń |
+
+Kontynuuj w swojej bazie z poprzednich laboratoriów. Wszystkie źródła to
+Twoje tabele `dab.*`. Odpowiedzi zapisuj w Notatniku jako `lab4.sql`.
+
+## Pokaz: wynik jednego pytania staje się częścią drugiego
+
+```sql
+SELECT course_id, name, fee
+FROM dab.courses
+WHERE fee > (SELECT avg(fee) FROM dab.courses)
+ORDER BY course_id;
+```
+
+Wewnętrzne zapytanie daje jedną wartość — średnią 387.50. Zewnętrzne wybiera
+kursy droższe od niej. Zachowujemy te same fakty, ale zamiast ręcznie przepisywać
+wynik progu wyrażamy zależność w jednym SQL.
+
+| Potrzeba | Konstrukcja | Warunek |
+|---|---|---|
+| Porównanie z jedną wartością | `=`, `>`, `<` i podzapytanie skalarne | Jedna kolumna, najwyżej jeden wiersz |
+| Przynależność do zbioru | `IN (SELECT ...)` | Jedna porównywana kolumna |
+| Sprawdzenie istnienia powiązania | `EXISTS`, `NOT EXISTS` | Liczy się obecność wiersza, nie jego kolumny |
+| Nazwanie etapu raportu | `WITH ... AS (...)` | Wynik pośredni o jawnych kolumnach |
+
+Podzapytanie skalarne z wieloma wierszami zgłasza błąd; bez wierszy daje NULL.
+Nie każde podzapytanie jest skalarne.
+
+## Zadanie 4.1 — Próg z danych
+
+Wykonaj pokaz i wyjaśnij wynik. Następnie wybierz kursy o maksymalnej cenie
+przez podzapytanie z `MAX(fee)`. Nie wpisuj ceny 600 ręcznie.
+
+**Kontrola:** powyżej średniej K2 i K4; najdroższy K4.
+Przy dwóch kursach z tą samą maksymalną ceną wariant z MAX zachowa oba.
+
+## Zadanie 4.2 — Zbiór identyfikatorów
+
+Użyj `IN`, aby wybrać kursy mające co najmniej jedną edycję z limitem >= 4:
+
+```sql
+SELECT c.course_id, c.name
+FROM dab.courses AS c
+WHERE c.course_id IN (
+    SELECT e.course_id
+    FROM dab.editions AS e
+    WHERE e.seat_limit >= 4
+)
+ORDER BY c.course_id;
+```
+
+**Kontrola:** K1, K2, K3, po jednym wierszu. Porównaj z JOIN i wyjaśnij,
+dlaczego JOIN może zwrócić kurs więcej niż raz. Wewnętrzne powtórzenia IN
+nie mnożą wierszy zewnętrznych.
+
+## Zadanie 4.3 — EXISTS i związek z bieżącym wierszem
+
+Znajdź osoby mające przynajmniej jeden potwierdzony zapis:
+
+```sql
+SELECT p.participant_id, p.name
+FROM dab.participants AS p
+WHERE EXISTS (
+    SELECT 1
+    FROM dab.enrollments AS n
+    WHERE n.participant_id = p.participant_id
+      AND n.status = 'confirmed'
+)
+ORDER BY p.participant_id;
+```
+
+Warunek z `p.participant_id` wiąże podzapytanie z aktualną osobą: to korelacja.
+`SELECT 1` nie oznacza „policz jeden”; EXISTS sprawdza, czy istnieje choć jeden
+pasujący wiersz. To opis znaczenia, nie obietnica konkretnego planu wykonania.
+
+**Kontrola:** U1–U5, każdy raz. Usuń warunek korelacji i przewidź błąd logiczny:
+jeśli istnieje dowolny confirmed, pojawią się wszyscy, także U6.
+
+## Zadanie 4.4 — Dwa różne znaczenia „pustej” edycji
+
+Przygotuj dwa zapytania `NOT EXISTS`:
+
+1. Edycje bez **żadnego** zapisu.
+2. Edycje bez **potwierdzonego** zapisu.
+
+Zewnętrzna tabela to `dab.editions AS e`; wewnętrzna `dab.enrollments AS n`.
+W obu wersjach powiąż `n.edition_id = e.edition_id`; tylko w drugiej dodaj
+`n.status = 'confirmed'`.
+
+**Kontrola:** pierwsze E6, drugie E3 i E6. Sam fakt istnienia anulowanego
+rekordu nie oznacza zajętego miejsca. Powtórz analogiczne pytanie o kursy
+bez edycji — wynik K4.
+
+## Zadanie 4.5 — Nazwij etap przez CTE
+
+Przepisz raport 3.5 tak, aby policzenie potwierdzonych zapisów było osobnym etapem:
+
+```sql
+WITH confirmed AS (
+    SELECT edition_id, count(*) AS confirmed_count
+    FROM dab.enrollments
+    WHERE status = 'confirmed'
+    GROUP BY edition_id
+)
+SELECT e.edition_id, e.seat_limit,
+       coalesce(c.confirmed_count, 0) AS confirmed_count,
+       e.seat_limit - coalesce(c.confirmed_count, 0) AS free_places
+FROM dab.editions AS e
+LEFT JOIN confirmed AS c ON c.edition_id = e.edition_id
+ORDER BY e.edition_id;
+```
+
+**Kontrola:** ten sam wynik co w 3.5. Tym razem COUNT policzył wiersze zapisów
+przed LEFT JOIN; brak grupy w CTE daje NULL po złączeniu, stąd COALESCE.
+Nie jest tu potrzebna nowa tabela do ręcznej aktualizacji licznika.
+CTE organizuje zapis zapytania; nie zakładaj automatycznego przyspieszenia.
+
+## Zadanie 4.6 — Zapisz definicję raportu jako widok
+
+Poprzedź raport 4.5 poleceniem `CREATE OR REPLACE VIEW dab.edition_places AS`.
+W definicji pomiń końcowe ORDER BY; kolejność ustalaj przy odczycie:
+
+```sql
+SELECT * FROM dab.edition_places ORDER BY edition_id;
+```
+
+Widok czyta tabele, które samodzielnie utworzyłeś w lab 1 i lab 2.
+Nie kopiuj licznika miejsc do ręcznie aktualizowanej kolumny w tabeli edycji.
+
+W `BEGIN ... ROLLBACK` anuluj U2–E1 w `dab.enrollments` i ponownie odczytaj
+`dab.edition_places`. Potwierdzone dla E1 zmienią się z 2 na 1, wolne z 0
+na 1. Po ROLLBACK wróci stan bazowy. Nie modyfikuj widoku bezpośrednio.
+
+**Wniosek projektowy:** widok przechowuje definicję, a zwykły odczyt wykonuje
+zapytanie. Odczyt wolnego miejsca nie jest jego rezerwacją. Sprawdzenie miejsca
+i zmiana zapisu wymagają osobnego, poprawnie zsynchronizowanego mechanizmu.
+
+## Zadanie 4.7 — Audyt reguł obejmujących kilka tabel
+
+Znajdź edycje, których `seat_limit > rooms.capacity`, oraz edycje, których
+`confirmed_count > seat_limit` według widoku. W stanie bazowym oba wyniki są puste.
+
+Na swojej bazie, w osobnej transakcji, ustaw limit E1 na 3. Sprawdź,
+że podstawowe CHECK i FK przyjmują zmianę, a raport pojemności ją wykrywa.
+Wykonaj ROLLBACK. Następnie w nowej transakcji dodaj U6–E1 jako confirmed.
+Widok dab.edition_places ma pokazać 3 osoby przy limicie 2. Wycofaj.
+
+**Kontrola:** raport ujawnia błąd, lecz go nie blokuje. CHECK pojedynczego wiersza
+nie porównuje automatycznie edycji z rekordem sali ani liczbą innych zapisów.
+
+## Zadanie 4.8 — Sprawdź własny projekt
+
+Na swoim stanowisku sprawdź bazę zbudowaną podczas laboratoriów.
+Możesz poprosić drugą osobę z pary o kontrolę wyników. Nie przekazujesz plików
+do oddania i nie usuwasz swojej bazy.
+
+Sprawdź kolejno:
+
+1. W schemacie dab jest sześć tabel, a definicje zawierają zaplanowane PK i FK.
+2. Dane mają liczby 6 / 3 / 2 / 4 / 6 / 8.
+3. Potwierdzone dla E1–E6: 2,1,0,2,1,0; wolne: 0,3,4,2,1,4.
+4. Podzapytanie odróżnia E3 od E6.
+5. Jedna próba FK i jedna próba powtórzenia pary są odrzucane.
+6. Raport czyta tabele w Twojej własnej bazie, a nie w innej karcie Query Tool.
+
+Pokaż prowadzącemu wyniki i wyjaśnij klucz złożony lub filtr statusu po stronie ON.
+Wskaż jedną regułę, którą baza egzekwuje, i jedną, którą tylko audytujesz.
+
+## Dodatkowe — NULL i NOT IN
+
+Wykonaj:
+
+```sql
+SELECT 'E6' NOT IN ('E1', NULL) AS result;
+```
+
+Wynik to NULL, nie TRUE. WHERE z takim wyrażeniem odrzuci wiersz.
+W naszym modelu FK edycji w zapisach jest NOT NULL, lecz w innych źródłach
+podzapytania mogą zawierać NULL. Dla pytania o brak powiązania NOT EXISTS
+często lepiej ujawnia intencję. Nie zamieniaj konstrukcji bez sprawdzenia semantyki.
+
+## Dodatkowe — operacje na zbiorach
+
+Użyj `UNION`, aby połączyć listę imion uczestników i prowadzących w jedną kolumnę.
+Porównaj z `UNION ALL`: UNION usuwa powtórzenia wyniku, UNION ALL je zachowuje.
+W obu częściach musi zgadzać się liczba i zgodność typów kolumn.
+
+## Minimum i efekt końcowy
+
+Minimum: 4.1, 4.3–4.6 i kontrola 4.8. Nieukończony audyt oznacz jako brak,
+nie deklaruj jego automatycznego egzekwowania. Pliki SQL i notatki zachowaj
+do własnej pracy; niczego nie oddajesz. Wspólny projekt prowadzi od reguł przez tabele i zapytania do sprawdzalnego
+raportu; poprawny wynik na danych bazowych jest jednym z dowodów, a nie pełnym
+dowodem poprawności dla wszystkich możliwych danych.
+
+Dalsza lektura: [PostgreSQL 16 — tutorial SQL](https://www.postgresql.org/docs/16/tutorial.html)
+i [wyrażenia podzapytań](https://www.postgresql.org/docs/16/functions-subquery.html).
+
+## Potwierdzenie zaliczenia laboratorium
+
+Pokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrane zapytanie lub decyzję
+projektową. **Nie oddajesz plików ani sprawozdania.** Dopiero po ustnym zaliczeniu
+laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa i oświadczenie,
+że prowadzący zaliczył to laboratorium. Potwierdzasz całe laboratorium, nie osobne zadania.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab04" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe lab 4.</label></p>
+<button type="submit" disabled>Prowadzący zaliczył lab 4 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p>
+<noscript>Włącz JavaScript, aby wysłać potwierdzenie.</noscript>
+</div>
+<script src="../../assets/js/lab-confirmation.js"></script>
+```

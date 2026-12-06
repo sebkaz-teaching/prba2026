@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>pgAdmin krok po kroku – Projektowanie Relacyjnych Baz Danych</title>
+<title>Wprowadzenie do pgAdmin – Projektowanie Relacyjnych Baz Danych</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">pgAdmin krok po kroku</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">Wprowadzenie do pgAdmin</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
@@ -168,31 +168,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/pgadmin.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">pgAdmin krok po kroku</span></a>
+ <span class="menu-text">Wprowadzenie do pgAdmin</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok1.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 1: pgAdmin i pierwsze pytania do bazy</span></a>
+  <a href="../../cwiczenia/postgresql/lab1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 1: pgAdmin, własna baza i pierwsze zapytania</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 2: od wymagań do własnego schematu</span></a>
+  <a href="../../cwiczenia/postgresql/lab2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 2: od oferty do relacji, zapisów i ograniczeń</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok3.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
+  <a href="../../cwiczenia/postgresql/lab3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok4.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 4: podzapytania i odbiór projektu</span></a>
+  <a href="../../cwiczenia/postgresql/lab4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 4: podzapytania i kontrola projektu</span></a>
   </div>
 </li>
       </ul>
@@ -258,24 +258,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#uruchom-pgadmin-na-windowsie" id="toc-uruchom-pgadmin-na-windowsie" class="nav-link active" data-scroll-target="#uruchom-pgadmin-na-windowsie">1. Uruchom pgAdmin na Windowsie</a></li>
-  <li><a href="#rozwiń-serwer-i-wybierz-bazę" id="toc-rozwiń-serwer-i-wybierz-bazę" class="nav-link" data-scroll-target="#rozwiń-serwer-i-wybierz-bazę">2. Rozwiń serwer i wybierz bazę</a></li>
+  <li><a href="#wlasna-baza" id="toc-wlasna-baza" class="nav-link" data-scroll-target="#wlasna-baza">2. Połącz się z serwerem i utwórz własną bazę</a></li>
   <li><a href="#otwórz-query-tool" id="toc-otwórz-query-tool" class="nav-link" data-scroll-target="#otwórz-query-tool">3. Otwórz Query Tool</a></li>
-  <li><a href="#wgraj-strukturę-i-dane-z-pliku-sql" id="toc-wgraj-strukturę-i-dane-z-pliku-sql" class="nav-link" data-scroll-target="#wgraj-strukturę-i-dane-z-pliku-sql">4. Wgraj strukturę i dane z pliku SQL</a></li>
+  <li><a href="#notatnik-query-tool-wykonanie-sql" id="toc-notatnik-query-tool-wykonanie-sql" class="nav-link" data-scroll-target="#notatnik-query-tool-wykonanie-sql">4. Notatnik → Query Tool → wykonanie SQL</a></li>
   <li><a href="#obejrzyj-tabelę-przez-interfejs" id="toc-obejrzyj-tabelę-przez-interfejs" class="nav-link" data-scroll-target="#obejrzyj-tabelę-przez-interfejs">5. Obejrzyj tabelę przez interfejs</a></li>
   <li><a href="#rozróżnij-wynik-komunikat-i-błąd" id="toc-rozróżnij-wynik-komunikat-i-błąd" class="nav-link" data-scroll-target="#rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</a></li>
   <li><a href="#sprawdź-auto-commit-i-przećwicz-wycofanie" id="toc-sprawdź-auto-commit-i-przećwicz-wycofanie" class="nav-link" data-scroll-target="#sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</a></li>
   <li><a href="#zapisz-własny-sql-i-wynik" id="toc-zapisz-własny-sql-i-wynik" class="nav-link" data-scroll-target="#zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</a></li>
   <li><a href="#pokaż-strukturę-własnego-schematu" id="toc-pokaż-strukturę-własnego-schematu" class="nav-link" data-scroll-target="#pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</a></li>
-  <li><a href="#kontrola-przed-pierwszym-blokiem" id="toc-kontrola-przed-pierwszym-blokiem" class="nav-link" data-scroll-target="#kontrola-przed-pierwszym-blokiem">Kontrola przed pierwszym blokiem</a></li>
+  <li><a href="#kontrola-przed-lab-1" id="toc-kontrola-przed-lab-1" class="nav-link" data-scroll-target="#kontrola-przed-lab-1">Kontrola przed lab 1</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">pgAdmin krok po kroku</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">Wprowadzenie do pgAdmin</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">pgAdmin krok po kroku</h1>
+<h1 class="title">Wprowadzenie do pgAdmin</h1>
 </div>
 
 
@@ -292,10 +292,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p><a href="../../cwiczenia/postgresql/index.html">Plan laboratorium</a> · <a href="../../cwiczenia/postgresql/blok1.html">Blok 1</a></p>
+<p><a href="../../cwiczenia/postgresql/index.html">Plan laboratorium</a> · <a href="../../cwiczenia/postgresql/lab1.html">Lab 1</a></p>
 <section id="uruchom-pgadmin-na-windowsie" class="level2">
 <h2 class="anchored" data-anchor-id="uruchom-pgadmin-na-windowsie">1. Uruchom pgAdmin na Windowsie</h2>
-<p>W menu Start wyszukaj <strong>pgAdmin 4</strong> i uruchom aplikację. Jeżeli pojawi się prośba o hasło główne pgAdmin, użyj hasła ustalonego na stanowisku; nie jest to hasło użytkownika PostgreSQL. <strong>PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem</strong>, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.</p>
+<p>W menu Start wyszukaj <strong>pgAdmin 4</strong> i uruchom aplikację. Jeżeli pojawi się prośba o <strong>Master Password</strong>, wpisz <strong><code>postgres</code></strong>. Do połączenia z serwerem użyj osobnego hasła <strong><code>1234</code></strong>. <strong>PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem</strong>, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../assets/labs/pgadmin-map.svg" class="img-fluid figure-img" alt="Po lewej drzewo baz, po prawej pasek wykonania i edytor SQL, pod nim zakładki Data Output i Messages."></p>
@@ -303,24 +303,105 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </figure>
 </div>
 <p>Nazwy przycisków sprawdzaj po najechaniu kursorem. Układ paneli może się różnić w zależności od szerokości okna i zapisanych preferencji. Na początku korzystamy z Object Explorer i Query Tool.</p>
+<section id="dwa-hasła-na-stanowisku" class="level3">
+<h3 class="anchored" data-anchor-id="dwa-hasła-na-stanowisku">Dwa hasła na stanowisku</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Okno / pole</th>
+<th>Wartość</th>
+<th>Do czego służy?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Master Password</td>
+<td><code>postgres</code></td>
+<td>Odblokowanie zapisanych haseł w pgAdmin, jeśli aplikacja o nie zapyta</td>
+</tr>
+<tr class="even">
+<td>Password przy połączeniu z serwerem</td>
+<td><code>1234</code></td>
+<td>Uwierzytelnienie użytkownika PostgreSQL na serwerze</td>
+</tr>
+</tbody>
+</table>
+<p>Hasło główne pgAdmin nie jest hasłem serwera. Jeżeli pgAdmin nie pyta o Master Password, przejdź do połączenia z serwerem; nie szukaj miejsca do zmiany hasła. Powyższe dane dotyczą przygotowanych stanowisk laboratoryjnych.</p>
 </section>
-<section id="rozwiń-serwer-i-wybierz-bazę" class="level2">
-<h2 class="anchored" data-anchor-id="rozwiń-serwer-i-wybierz-bazę">2. Rozwiń serwer i wybierz bazę</h2>
+<section id="co-oznaczają-obiekty-widoczne-w-pgadmin" class="level3">
+<h3 class="anchored" data-anchor-id="co-oznaczają-obiekty-widoczne-w-pgadmin">Co oznaczają obiekty widoczne w pgAdmin?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pojęcie</th>
+<th>Rola w ćwiczeniu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Serwer PostgreSQL</td>
+<td>Proces przyjmujący połączenia i wykonujący SQL; lokalnie działa jako usługa Windows</td>
+</tr>
+<tr class="even">
+<td>Połączenie</td>
+<td>Sesja konkretnego użytkownika z konkretną bazą; Query Tool korzysta z takiej sesji</td>
+</tr>
+<tr class="odd">
+<td>Baza danych</td>
+<td>Miejsce naszych tabel, np. <code>prba_kowalski_j</code>; inne bazy na serwerze mają osobne obiekty</td>
+</tr>
+<tr class="even">
+<td>Schemat</td>
+<td>Przestrzeń nazw w bazie: <code>dab</code> zawiera tabele tworzone przez Ciebie podczas ćwiczeń</td>
+</tr>
+<tr class="odd">
+<td>Tabela</td>
+<td>Definicja kolumn i ograniczeń wraz z aktualnymi wierszami</td>
+</tr>
+<tr class="even">
+<td>Widok</td>
+<td>Nazwana definicja zapytania; wrócimy do niej w lab 4</td>
+</tr>
+</tbody>
+</table>
+<p>W zapisie <code>dab.courses</code> część przed kropką oznacza <strong>schemat</strong>, a nie nazwę bazy. Otwarcie Query Tool na bazie <code>postgres</code> nie daje dostępu do tabel z <code>prba_kowalski_j</code> przez samo wpisanie tego prefiksu. Najpierw wybierz właściwą bazę połączenia.</p>
+</section>
+<section id="gdzie-czego-szukać" class="level3">
+<h3 class="anchored" data-anchor-id="gdzie-czego-szukać">Gdzie czego szukać?</h3>
+<p><strong>Object Explorer</strong> służy do oglądania obiektów i ich właściwości. <strong>Query Tool</strong> wysyła SQL do serwera. <strong>Data Output</strong> pokazuje wynik zapytania, a <strong>Messages</strong> komunikaty wykonania. Odświeżenie drzewa obiektów nie uruchamia ponownie SELECT, a ponowny SELECT nie zapisuje tekstu zapytania na dysku.</p>
+<p>Jeżeli serwer lokalny nie przyjmuje połączeń, sprawdź z prowadzącym usługę PostgreSQL w Windows (<code>Win+R → services.msc</code>). Sama uruchomiona aplikacja pgAdmin nie dowodzi, że serwer PostgreSQL działa. Nie zmieniaj konfiguracji usługi ani hasła na stanowisku bez uzgodnienia z prowadzącym.</p>
+</section>
+</section>
+<section id="wlasna-baza" class="level2">
+<h2 class="anchored" data-anchor-id="wlasna-baza">2. Połącz się z serwerem i utwórz własną bazę</h2>
 <ol type="1">
-<li>W lewym panelu rozwiń <code>Servers</code> i serwer PostgreSQL dostępny na stanowisku. Podaj hasło użytkownika bazy, jeżeli pgAdmin o nie poprosi.</li>
-<li>Rozwiń <code>Databases</code>. Jeżeli baza nie jest przydzielona, kliknij prawym przyciskiem <code>Databases → Create → Database</code>, wpisz <code>prba_lab</code> i wybierz Save. Na wspólnym serwerze użyj nazwy przydzielonej parze przez prowadzącego.</li>
-<li>Kliknij swoją bazę. Jeśli jej nie widać, wybierz <strong>Refresh</strong> na <code>Databases</code>.</li>
-<li>Schemat <code>dab</code> pojawi się dopiero po imporcie z kroku 4 tej instrukcji. Wtedy rozwiń <code>Schemas → dab → Tables</code> i odszukaj <code>courses</code> i <code>enrollments</code>.</li>
+<li>W lewym panelu rozwiń <code>Servers</code> i wybierz lokalny serwer PostgreSQL. Jeżeli jest rozłączony, kliknij go prawym przyciskiem i wybierz <strong>Connect Server</strong>.</li>
+<li>W oknie hasła serwera wpisz <strong><code>1234</code></strong>. Rozwiń <code>Databases</code>.</li>
+<li>Kliknij prawym przyciskiem <strong>Databases → Create → Database</strong>.</li>
+<li>W polu <strong>Database</strong> wpisz własną nazwę, np. <strong><code>prba_kowalski_j</code></strong>: prefiks <code>prba_</code>, nazwisko i inicjał, małe litery, bez spacji i polskich znaków. Zastąp dane przykładowe własnymi. Jeżeli nazwa już istnieje, wybierz nową końcówkę po uzgodnieniu z prowadzącym; nie usuwaj istniejącej bazy.</li>
+<li>W formularzu zajrzyj do zakładki <strong>SQL</strong> i odszukaj <code>CREATE DATABASE</code>. Sprawdź, czy dotyczy Twojej nazwy. Następnie kliknij <strong>Save</strong>.</li>
+<li>Odśwież <code>Databases</code>, odszukaj i zaznacz swoją bazę. Przed importem ma już schemat <code>public</code>, ale nie ma jeszcze schematu <code>dab</code> i naszych tabel.</li>
+<li>Otwórz Query Tool <strong>z menu swojej nowej bazy</strong>. Nie wykonuj zadań w bazie administracyjnej <code>postgres</code>.</li>
 </ol>
+<p><strong>Ćwiczenie:</strong> pokaż prowadzącemu nową bazę oraz miejsce, w którym sprawdziłeś polecenie <code>CREATE DATABASE</code>. W kolejnych krokach samodzielnie wgrasz do niej dane.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../../assets/labs/connection.svg" class="img-fluid figure-img" alt="Serwer zawiera bazy; baza prba_lab zawiera schematy dab i projekt; schemat zawiera tabele."></p>
+<p><img src="../../assets/labs/connection.svg" class="img-fluid figure-img" alt="Serwer zawiera bazy; baza prba_kowalski_j zawiera schemat dab; schemat zawiera tabele."></p>
 <figcaption>Hierarchia obiektów i ich znaczenie.</figcaption>
 </figure>
 </div>
 <p>Nie zakładaj, że kliknięcie innej bazy przełącza połączenie już otwartej karty Query Tool. Każda karta ma własne połączenie. W razie wątpliwości wykonaj:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> current_database(), current_user;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Oczekujemy nazwy Twojej bazy, np. <code>prba_lab</code> lub <code>prba_lab_07</code>, oraz użytkownika przydzielonego na stanowisku. Nie zakładaj konkretnej nazwy użytkownika.</p>
+<p>Oczekujemy <strong>Twojej własnej nazwy bazy</strong>, np. <code>prba_kowalski_j</code>, oraz roli <code>postgres</code> na przygotowanym stanowisku. Jeśli otrzymasz inną nazwę bazy niż utworzona przed chwilą, zamknij tę kartę i otwórz Query Tool na właściwej bazie.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -331,13 +412,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Kliknij prawym przyciskiem <code>Servers → Register → Server</code>. W <code>General</code> wpisz nazwę wyświetlaną, np. <code>PostgreSQL — laboratorium</code>. W <code>Connection</code> wpisz dane prowadzącego: host, port, maintenance database, username i password. Dla PostgreSQL działającego na tym samym komputerze host to zwykle <code>localhost</code>, port zwykle <code>5432</code>, a maintenance database <code>postgres</code>. Na serwerze wspólnym host i port mogą być inne. Nie zgaduj hasła; użyj danych stanowiska.</p>
+<p>Kliknij prawym przyciskiem <code>Servers → Register → Server</code>. W <code>General</code> wpisz nazwę wyświetlaną, np. <code>PostgreSQL — laboratorium</code>. W <code>Connection</code> ustaw:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pole</th>
+<th>Wartość</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Host name/address</td>
+<td><code>localhost</code></td>
+</tr>
+<tr class="even">
+<td>Port</td>
+<td><code>5432</code>, chyba że na stanowisku wskazano inny</td>
+</tr>
+<tr class="odd">
+<td>Maintenance database</td>
+<td><code>postgres</code></td>
+</tr>
+<tr class="even">
+<td>Username</td>
+<td><code>postgres</code></td>
+</tr>
+<tr class="odd">
+<td>Password</td>
+<td><code>1234</code></td>
+</tr>
+</tbody>
+</table>
+<p>Kliknij Save. Wpis rejestruje połączenie z już zainstalowanym serwerem; nie tworzy nowej bazy ćwiczeniowej. Własną bazę utwórz według instrukcji powyżej.</p>
 </div>
 </div>
 </section>
 <section id="otwórz-query-tool" class="level2">
 <h2 class="anchored" data-anchor-id="otwórz-query-tool">3. Otwórz Query Tool</h2>
-<p>Kliknij prawym przyciskiem <strong>swoją bazę</strong>, np. <code>prba_lab</code>, i wybierz <strong>Query Tool</strong>. Alternatywnie zaznacz bazę i użyj <code>Tools → Query Tool</code>. W edytorze wpisz:</p>
+<p>Kliknij prawym przyciskiem <strong>swoją bazę</strong>, np. <code>prba_kowalski_j</code>, i wybierz <strong>Query Tool</strong>. Alternatywnie zaznacz bazę i użyj <code>Tools → Query Tool</code>. W edytorze wpisz:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Dąb'</span> <span class="kw">AS</span> project, <span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span> <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Zaznacz całe polecenie wraz ze średnikiem. Kliknij <strong>Execute script</strong> na pasku narzędzi. W <strong>Data Output</strong> powinien pojawić się jeden wiersz: <code>Dąb</code>, <code>5</code>. Przy następnym wykonaniu zaznacz inny fragment i zobacz, że wynik odpowiada wyłącznie wysłanemu SQL.</p>
 <p>pgAdmin rozróżnia wykonanie skryptu i zapytania pod kursorem. Na tych zajęciach <strong>zaznaczaj kod i używaj Execute script</strong>, aby zawsze wiedzieć, co wysyłasz. Skróty klawiaturowe mogą zależeć od platformy i preferencji; posługuj się nazwą przycisku w podpowiedzi.</p>
@@ -349,31 +461,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </figure>
 </div>
 </section>
-<section id="wgraj-strukturę-i-dane-z-pliku-sql" class="level2">
-<h2 class="anchored" data-anchor-id="wgraj-strukturę-i-dane-z-pliku-sql">4. Wgraj strukturę i dane z pliku SQL</h2>
+<section id="notatnik-query-tool-wykonanie-sql" class="level2">
+<h2 class="anchored" data-anchor-id="notatnik-query-tool-wykonanie-sql">4. Notatnik → Query Tool → wykonanie SQL</h2>
+<p>Bazę budujesz kolejnymi poleceniami z <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a> i <a href="../../cwiczenia/postgresql/lab2.html">lab 2</a>. Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.</p>
+<section id="pierwszy-zapis-w-notatniku" class="level3">
+<h3 class="anchored" data-anchor-id="pierwszy-zapis-w-notatniku">Pierwszy zapis w Notatniku</h3>
 <ol type="1">
-<li>Pobierz <strong><a href="../../assets/sql/prba-lab-baza.sql">prba-lab-baza.sql</a></strong> do folderu <code>Pobrane</code>. To zwykły plik tekstowy SQL, nie backup do opcji Restore.</li>
-<li>W Query Tool otwartym na <strong>Twojej pustej bazie</strong> wybierz <strong>Open File</strong>.</li>
-<li>Wskaż plik w Windowsie, np. <code>C:\Users\Student\Downloads\prba-lab-baza.sql</code>. Dokładna nazwa użytkownika i folderu zależy od stanowiska.</li>
-<li>Usuń zaznaczenie fragmentu tekstu, aby Execute script wysłał cały plik, i kliknij <strong>Execute script</strong>. Nie wybieraj wykonania tylko zapytania pod kursorem.</li>
-<li>Sprawdź Messages i wynik końcowego SELECT. Jeśli nie ma błędów, odśwież <code>Schemas → dab → Tables</code> w swojej bazie.</li>
+<li>W menu Start wpisz <strong>Notatnik</strong> i otwórz aplikację.</li>
+<li>Przepisz <code>SELECT 2 + 3 AS result;</code>.</li>
+<li>Wybierz <strong>Plik → Zapisz jako</strong>. Utwórz własny folder, np. <code>Dokumenty\PRBA</code>.</li>
+<li>Nazwij plik <strong><code>lab1.sql</code></strong>. Wybierz typ <strong>Wszystkie pliki</strong> i kodowanie <strong>UTF-8</strong>, aby zachować polskie znaki. Jeśli Notatnik dopisał <code>.txt</code>, popraw rozszerzenie.</li>
+<li>Włącz pokazywanie rozszerzeń nazw plików w Eksploratorze, jeśli nie widzisz końcówki.</li>
 </ol>
-<p>Oczekiwane liczby tabel: participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8. Skrypt tworzy tabele i wstawia dane w jednej transakcji. Końcowy SELECT jest kontrolą, a nie kolejnym importem.</p>
-<p>Import wykonujemy <strong>raz</strong>. Gdy <code>dab</code> już istnieje, nie ponawiaj całego pliku. Po błędzie w transakcji wykonaj osobno <code>ROLLBACK;</code>, odczytaj pierwszy błąd w Messages i zgłoś go prowadzącemu. Nie kasuj bazy ani schematu, żeby zacząć ponownie.</p>
-<p>Możesz osobno sprawdzić statusy:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> status, <span class="fu">count</span>(<span class="op">*</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.enrollments</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> status</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> status;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> <code>confirmed</code> = 6, <code>cancelled</code> = 2.</p>
+</section>
+<section id="wykonaj-pierwszy-fragment" class="level3">
+<h3 class="anchored" data-anchor-id="wykonaj-pierwszy-fragment">Wykonaj pierwszy fragment</h3>
+<ol type="1">
+<li>W Notatniku zaznacz kod <strong>Ctrl+A</strong> i skopiuj go <strong>Ctrl+C</strong>.</li>
+<li>W pgAdmin otwórz Query Tool <strong>na swojej własnej bazie</strong>.</li>
+<li>W pustym edytorze wklej kod <strong>Ctrl+V</strong>. Zaznacz to polecenie i kliknij <strong>Execute script</strong>. Odczytaj <strong>Data Output</strong>: wynik 5.</li>
+<li>Dopisz w Notatniku kolejne polecenie z zadania. <strong>Tym razem zaznacz i kopiuj tylko nowy fragment</strong>, nie całą dotychczasową zawartość.</li>
+<li>W Query Tool wklej go do pustej karty albo zaznacz wyłącznie nowy kod do wykonania. Sprawdź Messages i wynik. Zapisz dopisane notatki przez Ctrl+S.</li>
+</ol>
+<p>CREATE tworzy obiekt, INSERT dodaje dane, SELECT je odczytuje. Nie wykonuj ponownie wcześniejszych CREATE ani INSERT tylko dlatego, że dopisałeś nowy SELECT. Przy kilku instrukcjach w edytorze zaznacz dokładnie to, co zamierzasz wykonać.</p>
+</section>
+<section id="jak-ponownie-otworzyć-swój-plik" class="level3">
+<h3 class="anchored" data-anchor-id="jak-ponownie-otworzyć-swój-plik">Jak ponownie otworzyć swój plik?</h3>
+<p>Kliknij plik prawym przyciskiem w Eksploratorze → <strong>Otwórz za pomocą → Notatnik</strong>. W Windows 11 opcja może być w <strong>Pokaż więcej opcji</strong>. Możesz też wybrać Plik → Otwórz w Notatniku i ustawić filtr Wszystkie pliki.</p>
+<p>pgAdmin potrafi otworzyć Twój plik także przez <strong>Open File</strong>, ale przy ponownym wykonaniu nadal wybierasz potrzebny fragment. Opcja Restore nie służy do wykonywania notatek SQL. Nie instalujesz niczego dodatkowego.</p>
+<p>Po błędzie jawnej transakcji wykonaj osobno <code>ROLLBACK;</code> i odczytaj pierwszy błąd. Nie kasuj bazy ani tabel, aby „zacząć od nowa”.</p>
+</section>
 </section>
 <section id="obejrzyj-tabelę-przez-interfejs" class="level2">
 <h2 class="anchored" data-anchor-id="obejrzyj-tabelę-przez-interfejs">5. Obejrzyj tabelę przez interfejs</h2>
-<p>W <code>Schemas → dab → Tables</code> kliknij prawym przyciskiem <code>participants</code>. Wybierz <strong>View/Edit Data → All Rows</strong>. Obejrzyj sześć rekordów i brakujące adresy email. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name, email</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.participants</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> participant_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>participants → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i unikalność email. W <code>enrollments → Constraints</code> zobaczysz także klucze obce i ograniczenie statusu.</p>
+<p>Ten krok wykonaj <strong>po utworzeniu i wypełnieniu tabeli courses w lab 1</strong>. W <code>Schemas → dab → Tables</code> kliknij prawym przyciskiem <code>courses</code>. Wybierz <strong>View/Edit Data → All Rows</strong>. Obejrzyj cztery pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>courses → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i ograniczenie ceny. Po lab 2 w <code>enrollments → Constraints</code> zobaczysz również klucze obce i ograniczenie statusu.</p>
 </section>
 <section id="rozróżnij-wynik-komunikat-i-błąd" class="level2">
 <h2 class="anchored" data-anchor-id="rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</h2>
@@ -383,7 +508,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Query History</strong>: historia wysłanych poleceń; nie zastępuje własnego pliku SQL.</li>
 </ul>
 <p>Wykonaj celowo:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> missing_column <span class="kw">FROM</span> dab.courses;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> missing_column <span class="kw">FROM</span> dab.courses;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Odczytaj <code>column ... does not exist</code> w Messages. Popraw nazwę na <code>name</code> i wykonaj ponownie. Stary wynik w Data Output nie jest dowodem sukcesu nowego polecenia. <a href="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png">Przykład panelu Messages w dokumentacji</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -396,25 +521,58 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</h2>
 <p>Na pasku Query Tool odszukaj opcję <strong>Auto commit</strong> i sprawdź, czy jest włączona. Jeżeli menu oferuje Auto rollback, nie polegaj na tej opcji w zadaniach: po błędzie jawnej transakcji zawsze sprawdź stan i wykonaj <code>ROLLBACK</code>.</p>
 <p>Włączony Auto commit zatwierdza samodzielne instrukcje; jawne <code>BEGIN</code> nadal otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kolejno:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> dab.participants <span class="kw">SET</span> name <span class="op">=</span> <span class="st">'Test'</span> <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name <span class="kw">FROM</span> dab.participants <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ROLLBACK</span>;</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name <span class="kw">FROM</span> dab.participants <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>W środku widzisz <code>Test</code>, po wycofaniu znowu <code>Filip</code>. <strong>Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> dab.courses <span class="kw">SET</span> fee <span class="op">=</span> <span class="dv">999</span> <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> dab.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ROLLBACK</span>;</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> dab.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To ćwiczenie wykonaj po wprowadzeniu kursów w lab 1. W środku widzisz cenę 999, po wycofaniu znowu 300. <strong>Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.</strong></p>
+<section id="co-zapisuje-każda-operacja" class="level3">
+<h3 class="anchored" data-anchor-id="co-zapisuje-każda-operacja">Co zapisuje każda operacja?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operacja</th>
+<th>Co zachowujesz?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Save / Save As w edytorze</td>
+<td>Tekst instrukcji w pliku <code>.sql</code>; bez ich wykonania</td>
+</tr>
+<tr class="even">
+<td>INSERT / UPDATE / DELETE i zatwierdzenie transakcji</td>
+<td>Zmianę danych w bazie, niezależnie od zapisu pliku <code>.sql</code></td>
+</tr>
+<tr class="odd">
+<td>Eksport Data Output do CSV</td>
+<td>Wynik konkretnego odczytu, bez definicji tabel i zapytania</td>
+</tr>
+<tr class="even">
+<td>Backup / Restore</td>
+<td>Kopię bazy lub jej odtworzenie w obsługiwanym formacie; na tych zajęciach wykonujemy własne polecenia SQL</td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="zapisz-własny-sql-i-wynik" class="level2">
 <h2 class="anchored" data-anchor-id="zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</h2>
-<p>Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez <strong>Save As</strong>, np. jako <code>Dokumenty\PRBA\pair_07_10.sql</code>. Kolejne bloki zapisuj w osobnych plikach z końcówkami <code>_20.sql</code>, <code>_30.sql</code> i <code>_40.sql</code>. W oknie zapisu wybierz własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj swoje pliki w miejsce wskazane przez prowadzącego.</p>
+<p>Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez <strong>Save As</strong>, np. jako <code>Dokumenty\PRBA\lab1.sql</code>. Kolejne laboratoria zapisuj w osobnych plikach <code>lab2.sql</code>, <code>lab3.sql</code> i <code>lab4.sql</code>. W oknie zapisu wybierz własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj swoje pliki w miejsce wskazane przez prowadzącego.</p>
 <p>Wynik tabelaryczny można wyeksportować przyciskiem <strong>Save results to file</strong> w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.</p>
 </section>
 <section id="pokaż-strukturę-własnego-schematu" class="level2">
 <h2 class="anchored" data-anchor-id="pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</h2>
-<p>Po bloku 2 odśwież <code>Schemas → projekt → Tables</code>. W menu kontekstowym schematu odszukaj <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki? Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz kontrola kluczy w <code>Constraints</code>.</p>
+<p>Po laboratorium 2 odśwież <code>Schemas → dab → Tables</code>. W menu kontekstowym schematu odszukaj <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki? Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz kontrola kluczy w <code>Constraints</code>.</p>
 </section>
-<section id="kontrola-przed-pierwszym-blokiem" class="level2">
-<h2 class="anchored" data-anchor-id="kontrola-przed-pierwszym-blokiem">Kontrola przed pierwszym blokiem</h2>
-<p>Pokaż prowadzącemu bazę połączenia, sześć tabel <code>dab</code>, wynik <code>SELECT 2 + 3</code>, komunikat celowego błędu i własny zapisany plik. Potem otwórz <a href="../../cwiczenia/postgresql/blok1.html">blok 1</a>.</p>
+<section id="kontrola-przed-lab-1" class="level2">
+<h2 class="anchored" data-anchor-id="kontrola-przed-lab-1">Kontrola przed lab 1</h2>
+<p>Przed rozpoczęciem lab 1 wystarczy własna utworzona baza, nazwa aktywnego połączenia oraz wynik <code>SELECT 2 + 3</code>. Tabele utworzysz podczas ćwiczeń. Pokaż również własny zapisany plik w Notatniku. Potem otwórz <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a>.</p>
 <p>Podstawa opisów interfejsu: <a href="https://www.pgadmin.org/docs/pgadmin4/9.18/query_tool.html">pgAdmin 4 9.18 — Query Tool</a>.</p>
 
 

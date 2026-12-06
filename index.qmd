@@ -37,12 +37,13 @@ Godziny rozpoczęcia i sale sprawdźcie w planie zajęć swojej grupy.
 
 ## Laboratorium — 7 grudnia
 
-[Otwórz pakiet czterech bloków po 90 minut](cwiczenia/postgresql/index.qmd):
-pgAdmin krok po kroku, podstawy SQL, projekt schematu, JOIN, grupowanie
+[Otwórz pakiet czterech laboratoriów po 90 minut](cwiczenia/postgresql/index.qmd):
+Wprowadzenie do pgAdmin, podstawy SQL, projekt schematu, JOIN, grupowanie
 i podzapytania na bazie ośrodka „Dąb”.
 
-[Pobierz bazę ćwiczeniową — jeden plik SQL](assets/sql/prba-lab-baza.sql).
-Pracujemy w pgAdmin i PostgreSQL zainstalowanych na komputerach z Windowsem.
+Pracujemy w pgAdmin i PostgreSQL zainstalowanych na Windowsie.
+Studenci samodzielnie tworzą własną bazę, wpisują kolejne fragmenty SQL
+i rozbudowują ją przez cztery laboratoria.
 
 ## Scenariusze zajęć
 

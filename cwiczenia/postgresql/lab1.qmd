@@ -1,0 +1,241 @@
+---
+title: "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+lang: pl
+---
+
+[Plan laboratoriów](index.qmd) · [Wprowadzenie do pgAdmin](pgadmin.qmd) · [Lab 2](lab2.qmd)
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–30 | pgAdmin, dwa hasła, własna baza, Query Tool i Notatnik |
+| 30–45 | Schemat i dwie pierwsze tabele |
+| 45–60 | Ręczne wprowadzenie danych i sprawdzenie ograniczenia |
+| 60–80 | SELECT, filtrowanie, sortowanie i obliczenia |
+| 80–90 | Pokazanie wyników i ustne zaliczenie |
+
+**Historia:** budujesz bazę ośrodka „Dąb”. Zaczynasz od sal i oferty kursów.
+Dzisiaj nie ma jeszcze edycji ani zapisów. W lab 2 połączysz te obiekty
+z konkretnymi terminami i uczestnikami.
+
+Nie importujesz gotowej bazy. **Wpisuj i wykonuj kolejne krótkie fragmenty**.
+Po każdym sprawdzaj wynik. Własny SQL zapisuj w Notatniku w pliku `lab1.sql`.
+Nic nie oddajesz; wyniki pokazujesz prowadzącemu na stanowisku.
+
+## Zadanie 1.1 — Połącz się i utwórz własną bazę
+
+1. Uruchom pgAdmin. Jeżeli pojawi się **Master Password**, wpisz **`postgres`**.
+2. Połącz się z lokalnym serwerem PostgreSQL, podając hasło **`1234`**.
+3. Kliknij prawym przyciskiem **Databases → Create → Database**.
+4. Utwórz własną bazę, np. `prba_kowalski_j`. Zastąp nazwisko i inicjał własnymi;
+   używaj małych liter, bez spacji i polskich znaków.
+5. Przed Save zajrzyj do zakładki SQL i odszukaj `CREATE DATABASE`.
+6. Otwórz Query Tool **z menu swojej nowej bazy** i wykonaj:
+
+```sql
+SELECT current_database() AS database_name,
+       current_user AS database_user;
+```
+
+**Kontrola:** nazwa jest Twoja, a nie `postgres`; użytkownik na stanowisku to
+`postgres`. Hasło główne pgAdmin i hasło serwera służą do innych czynności.
+Szczegóły okien są we [wprowadzeniu](pgadmin.qmd).
+
+## Zadanie 1.2 — Notatnik i pierwsze wykonanie SQL
+
+Otwórz Notatnik z menu Start. Wpisz:
+
+```sql
+SELECT 'Dąb' AS project, 2 + 3 AS result;
+```
+
+Zaznacz tekst przez **Ctrl+A**, skopiuj przez **Ctrl+C** i wklej przez **Ctrl+V**
+do pustego Query Tool swojej bazy. Zaznacz to polecenie i kliknij
+**Execute script**. Odczytaj **Data Output**: jeden wiersz, `Dąb` i `5`.
+Zapisz notatnik jako `lab1.sql`, typ **Wszystkie pliki**, kodowanie **UTF-8**.
+
+Przy kolejnych zadaniach **dopisuj** SQL w Notatniku i kopiuj tylko nowy fragment.
+Nie wykonuj ponownie całego pliku zawierającego wykonane już CREATE lub INSERT.
+Zapisanie pliku nie wykonuje SQL, a wykonanie SQL nie zapisuje pliku.
+
+## Zadanie 1.3 — Utwórz schemat
+
+Wpisz i wykonaj **raz**:
+
+```sql
+CREATE SCHEMA dab;
+```
+
+Odśwież `Schemas` w swojej bazie. **Kontrola:** widzisz `dab`; nie ma w nim
+jeszcze naszych tabel. Schemat jest przestrzenią nazw w bazie, nie nową bazą.
+Jeżeli `dab` już istnieje, obejrzyj jego zawartość i zgłoś to prowadzącemu.
+Nie usuwaj istniejącej pracy.
+
+## Zadanie 1.4 — Pierwsza tabela: sala
+
+Najpierw ustal: jeden wiersz oznacza jedną salę, a nie jedne zajęcia w sali.
+Wpisz i wykonaj:
+
+```sql
+CREATE TABLE dab.rooms (
+    room_id text PRIMARY KEY,
+    name text NOT NULL,
+    capacity integer NOT NULL CHECK (capacity > 0)
+);
+```
+
+W pgAdmin odśwież `dab → Tables`, rozwiń `rooms → Columns` i `Constraints`.
+Wykonaj `SELECT * FROM dab.rooms;`.
+
+**Kontrola:** tabela istnieje, ale wynik ma **0 wierszy**. Definicja tabeli i jej
+aktualne dane to dwie różne rzeczy. PK identyfikuje salę; nazwa nie jest kluczem.
+NOT NULL wymaga wartości, a CHECK ogranicza dopuszczalną pojemność.
+
+## Zadanie 1.5 — Wprowadź sale
+
+Wpisz osobno i wykonaj:
+
+```sql
+INSERT INTO dab.rooms (room_id, name, capacity)
+VALUES ('S1', 'Brzoza', 2);
+
+INSERT INTO dab.rooms (room_id, name, capacity)
+VALUES ('S2', 'Sosna', 4);
+
+SELECT room_id, name, capacity
+FROM dab.rooms
+ORDER BY room_id;
+```
+
+**Kontrola:** dwa wiersze, pojemności 2 i 4. Apostrofy wyznaczają tekst;
+liczby wpisujemy bez apostrofów. Dlaczego identyfikatory S1/S2 są typu text?
+
+## Zadanie 1.6 — Druga tabela: oferta kursów
+
+Kurs jest pozycją oferty. Termin jego realizacji dojdzie dopiero w lab 2.
+Wpisz i wykonaj:
+
+```sql
+CREATE TABLE dab.courses (
+    course_id text PRIMARY KEY,
+    name text NOT NULL,
+    fee numeric(8,2) NOT NULL CHECK (fee >= 0),
+    hours integer NOT NULL CHECK (hours > 0)
+);
+```
+
+Potem wpisz dane, wskazując nazwy kolumn:
+
+```sql
+INSERT INTO dab.courses (course_id, name, fee, hours)
+VALUES
+    ('K1', 'SQL od podstaw', 300, 6),
+    ('K2', 'Modelowanie baz', 450, 8),
+    ('K3', 'Pierwsza pomoc', 200, 4),
+    ('K4', 'Cyberbezpieczeństwo', 600, 10);
+```
+
+**Kontrola:** `SELECT * FROM dab.courses ORDER BY course_id;` daje cztery kursy.
+Kwoty zapisujemy z kropką dziesiętną. `numeric(8,2)` przechowuje liczbę
+z dwoma miejscami po przecinku, a nie przybliżenie typu floating point.
+
+## Zadanie 1.7 — Baza ma również odmawiać
+
+Przewidź, co się stanie, i wykonaj **tylko to jedno polecenie**:
+
+```sql
+INSERT INTO dab.rooms (room_id, name, capacity)
+VALUES ('S3', 'Test', 0);
+```
+
+W **Messages** odszukaj informację o CHECK. Sprawdź ponownie tabelę sal:
+pozostały dwa poprawne wiersze. Na pasku Query Tool ma być włączone Auto commit.
+Jeśli wcześniej otworzyłeś transakcję lub widzisz `current transaction is aborted`,
+wykonaj osobno `ROLLBACK;`. Nie kopiuj błędnego INSERT do kolejnego wykonania.
+
+## Zadanie 1.8 — Od tabeli do odpowiedzi
+
+Wykonuj kolejno i porównuj wyniki:
+
+```sql
+SELECT * FROM dab.courses;
+
+SELECT course_id, name, fee
+FROM dab.courses
+ORDER BY fee DESC, course_id;
+
+SELECT course_id, name, fee
+FROM dab.courses
+WHERE fee >= 300
+ORDER BY fee DESC, course_id
+LIMIT 2;
+```
+
+**Kontrola:** ostatnie zapytanie daje K4 i K2. SELECT wybiera kolumny,
+WHERE wybiera wiersze, ORDER BY ustala kolejność, LIMIT ogranicza wynik.
+Bez ORDER BY nie deklarujesz, które wiersze są „pierwsze”.
+
+## Zadanie 1.9 — Wyrażenie i alias
+
+```sql
+SELECT course_id, name, fee,
+       round(fee * 1.10, 2) AS increased_fee,
+       round(fee / hours, 2) AS fee_per_hour
+FROM dab.courses
+ORDER BY course_id;
+```
+
+**Kontrola:** dla K1 `increased_fee` wynosi 330.00. Oryginalne fee nadal 300.00.
+AS nadaje nazwę kolumnie wyniku; SELECT nie aktualizuje ceny w tabeli.
+`hours` jest liczbą godzin programu, a nie pojemnością sali.
+
+## Zadanie 1.10 — Samodzielne filtry
+
+Napisz po jednym zapytaniu:
+
+1. Kursy z ceną od 250 do 500 włącznie i programem co najmniej 6 godzin.
+   Użyj BETWEEN i AND. **Kontrola:** K1, K2.
+2. Kursy K1 lub K3 o cenie poniżej 250. Użyj nawiasów przy OR.
+   **Kontrola:** K3; bez nawiasów warunek może dać również K1.
+3. Kursy o identyfikatorze należącym do `('K1', 'K3')`, używając IN.
+4. Nazwa zawierająca `sql`, używając ILIKE i wzorca `'%sql%'`.
+   **Kontrola:** K1 mimo wielkich liter w nazwie.
+
+## Dodatkowe — klasyfikacja i powtórzenie nazw
+
+Dodaj do SELECT:
+
+```sql
+CASE WHEN fee >= 400 THEN 'premium' ELSE 'standard' END AS price_group
+```
+
+K2 i K4 należą do premium. Porównaj LIKE z ILIKE. Sprawdź też
+`upper(name)` i `length(name)`; funkcje obliczają wynik, nie zmieniają danych.
+
+## Kontrola przed zaliczeniem
+
+Pokaż **własną bazę**, schemat dab, dwie sale i cztery kursy oraz wykonanie
+jednego samodzielnego filtra. Wyjaśnij różnicę między utworzeniem tabeli,
+wstawieniem danych i odczytem. Zachowaj lab1.sql do dalszej pracy, niczego nie oddajesz.
+Nie usuwaj bazy: w lab 2 rozbudujesz właśnie tę strukturę.
+
+## Potwierdzenie zaliczenia laboratorium
+
+Pokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrany fragment SQL.
+Nie oddajesz plików ani sprawozdania. Po **ustnym zaliczeniu całego laboratorium
+przez prowadzącego** wyślij potwierdzenie: e-mail WAT, grupa oraz oświadczenie,
+że prowadzący zaliczył to laboratorium. Potwierdzasz całość, nie osobne zadania.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab01" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe lab 1.</label></p>
+<button type="submit" disabled>Prowadzący zaliczył lab 1 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p>
+<noscript>Włącz JavaScript, aby wysłać potwierdzenie.</noscript>
+</div>
+<script src="../../assets/js/lab-confirmation.js"></script>
+```

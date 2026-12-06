@@ -15,3 +15,18 @@ build/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# Local instructor material and legacy environments are not part of the course repository.
+/_prowadzacy/
+/_manim/
+/_quizzes/
+/_scenariusze/
+/_wdrozenie/
+/docker/
+/cwiczenia/sqlite/
+/cwiczenia/lab1.qmd
+/cwiczenia/lab2.qmd
+/cwiczenia/sqlite-start.qmd
+
+# Uploaded hosting snapshot: keep configuration and data local.
+/rsod-quiz/

@@ -133,31 +133,31 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/pgadmin.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">pgAdmin krok po kroku</span></a>
+ <span class="menu-text">Wprowadzenie do pgAdmin</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok1.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 1: pgAdmin i pierwsze pytania do bazy</span></a>
+  <a href="../../cwiczenia/postgresql/lab1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 1: pgAdmin, własna baza i pierwsze zapytania</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 2: od wymagań do własnego schematu</span></a>
+  <a href="../../cwiczenia/postgresql/lab2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 2: od oferty do relacji, zapisów i ograniczeń</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok3.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
+  <a href="../../cwiczenia/postgresql/lab3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../cwiczenia/postgresql/blok4.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Blok 4: podzapytania i odbiór projektu</span></a>
+  <a href="../../cwiczenia/postgresql/lab4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 4: podzapytania i kontrola projektu</span></a>
   </div>
 </li>
       </ul>
@@ -222,8 +222,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title"><strong>Sections</strong></h2>
    
   <ul class="collapse">
-  <li><a href="#co-oddajemy-na-koniec" id="toc-co-oddajemy-na-koniec" class="nav-link active" data-scroll-target="#co-oddajemy-na-koniec">Co oddajemy na koniec?</a></li>
-  <li><a href="#uruchomienie-na-windowsie" id="toc-uruchomienie-na-windowsie" class="nav-link" data-scroll-target="#uruchomienie-na-windowsie">Uruchomienie na Windowsie</a></li>
+  <li><a href="#organizacja-pracy-i-zaliczenie-laboratoriów" id="toc-organizacja-pracy-i-zaliczenie-laboratoriów" class="nav-link active" data-scroll-target="#organizacja-pracy-i-zaliczenie-laboratoriów">Organizacja pracy i zaliczenie laboratoriów</a></li>
+  <li><a href="#jak-pracujemy-na-windowsie" id="toc-jak-pracujemy-na-windowsie" class="nav-link" data-scroll-target="#jak-pracujemy-na-windowsie">Jak pracujemy na Windowsie?</a></li>
   <li><a href="#kontrakt-projektu" id="toc-kontrakt-projektu" class="nav-link" data-scroll-target="#kontrakt-projektu">Kontrakt projektu</a></li>
   <li><a href="#dane-do-ręcznej-kontroli" id="toc-dane-do-ręcznej-kontroli" class="nav-link" data-scroll-target="#dane-do-ręcznej-kontroli">Dane do ręcznej kontroli</a></li>
   <li><a href="#zasady-pracy" id="toc-zasady-pracy" class="nav-link" data-scroll-target="#zasady-pracy">Zasady pracy</a></li>
@@ -253,55 +253,54 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><strong>7 grudnia 2026 · 4 bloki po 90 minut · PostgreSQL i pgAdmin 4.</strong> Przerwy ustala prowadzący poza bilansem bloków.</p>
-<section id="co-oddajemy-na-koniec" class="level2">
-<h2 class="anchored" data-anchor-id="co-oddajemy-na-koniec">Co oddajemy na koniec?</h2>
-<p>Baza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy, sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym bloku zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.</p>
-<p>Przygotujcie diagram, skrypt budowy schematu <code>projekt</code>, zapytania z czterech bloków i krótką notatkę z prób ograniczeń. Sam zrzut ekranu z wynikiem nie wystarczy: druga para ma odtworzyć wynik z Waszego SQL.</p>
+<p><strong>7 grudnia 2026 · 4 laboratoria po 90 minut · PostgreSQL i pgAdmin 4.</strong> Przerwy ustala prowadzący poza czasem laboratoriów.</p>
+<section id="organizacja-pracy-i-zaliczenie-laboratoriów" class="level2">
+<h2 class="anchored" data-anchor-id="organizacja-pracy-i-zaliczenie-laboratoriów">Organizacja pracy i zaliczenie laboratoriów</h2>
+<p>Baza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy, sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym laboratorium zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.</p>
+<p>Nie oddajecie plików SQL, diagramów ani sprawozdań. Zachowujecie je do własnej pracy i pokazujecie wyniki na stanowisku. Po sprawdzeniu i ustnym zaliczeniu <strong>każdego laboratorium przez prowadzącego</strong> wysyłacie potwierdzenie tego laboratorium: e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył laboratorium. Samo wysłanie potwierdzenia nie zastępuje zaliczenia przez prowadzącego.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Blok</th>
+<th>Laboratorium</th>
 <th>Temat</th>
 <th>Efekt</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="../../cwiczenia/postgresql/blok1.html">1. pgAdmin i SELECT</a></td>
+<td><a href="../../cwiczenia/postgresql/lab1.html">Lab 1. pgAdmin i SELECT</a></td>
 <td>Połączenie, Query Tool, filtrowanie, sortowanie, NULL</td>
 <td>Samodzielny odczyt danych</td>
 </tr>
 <tr class="even">
-<td><a href="../../cwiczenia/postgresql/blok2.html">2. Projekt i zmiany danych</a></td>
+<td><a href="../../cwiczenia/postgresql/lab2.html">Lab 2. Projekt i zmiany danych</a></td>
 <td>Model, klucze, DDL, INSERT, UPDATE, DELETE</td>
-<td>Własny schemat z ograniczeniami</td>
+<td>Sześć powiązanych tabel z ograniczeniami</td>
 </tr>
 <tr class="odd">
-<td><a href="../../cwiczenia/postgresql/blok3.html">3. JOIN i grupowanie</a></td>
+<td><a href="../../cwiczenia/postgresql/lab3.html">Lab 3. JOIN i grupowanie</a></td>
 <td>Łączenie tabel, COUNT, SUM, GROUP BY, HAVING</td>
 <td>Raport uwzględniający zera</td>
 </tr>
 <tr class="even">
-<td><a href="../../cwiczenia/postgresql/blok4.html">4. Podzapytania i odbiór</a></td>
+<td><a href="../../cwiczenia/postgresql/lab4.html">Lab 4. Podzapytania i kontrola projektu</a></td>
 <td>IN, EXISTS, NOT EXISTS, CTE, widok</td>
-<td>Raport gotowy do przekazania</td>
+<td>Sprawdzenie raportów własnej bazy</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="uruchomienie-na-windowsie" class="level2">
-<h2 class="anchored" data-anchor-id="uruchomienie-na-windowsie">Uruchomienie na Windowsie</h2>
-<p>Korzystamy z <strong>PostgreSQL i pgAdmin 4 zainstalowanych na komputerach w sali</strong>. Pobierz jeden plik: <strong><a href="../../assets/sql/prba-lab-baza.sql">prba-lab-baza.sql — struktura i dane</a></strong>. Jeżeli przeglądarka wyświetla SQL, zapisz go przez Ctrl+S z rozszerzeniem <code>.sql</code>, nie <code>.txt</code> ani <code>.html</code>.</p>
+<section id="jak-pracujemy-na-windowsie" class="level2">
+<h2 class="anchored" data-anchor-id="jak-pracujemy-na-windowsie">Jak pracujemy na Windowsie?</h2>
+<p>Korzystamy z <strong>PostgreSQL i pgAdmin 4 zainstalowanych w sali</strong>. Bazę zbudujesz samodzielnie, wykonując kolejne krótkie fragmenty SQL z lab 1 i lab 2.</p>
 <ol type="1">
-<li>Uruchom <strong>pgAdmin 4</strong> z menu Start i połącz się z serwerem PostgreSQL. Użyj danych połączenia i hasła podanych przez prowadzącego.</li>
-<li>Kliknij prawym przyciskiem <code>Databases → Create → Database</code>. Utwórz własną pustą bazę <strong><code>prba_lab</code></strong>. Na wspólnym serwerze użyj przydzielonej nazwy, np. <code>prba_lab_07</code>; jeśli nie masz prawa tworzenia baz, wybierz bazę przydzieloną przez prowadzącego.</li>
-<li>Kliknij prawym przyciskiem <strong>swoją bazę → Query Tool</strong>.</li>
-<li>Wybierz <strong>Open File</strong>, wskaż pobrany <code>prba-lab-baza.sql</code> w folderze <code>Pobrane</code> i wykonaj <strong>cały plik</strong> przez Execute script, bez zaznaczenia fragmentu.</li>
-<li>Sprawdź Messages: wykonanie ma zakończyć się bez błędu. Końcowy SELECT pokazuje liczby rekordów; odśwież <code>Schemas → dab → Tables</code>.</li>
+<li>Uruchom pgAdmin. <strong>Master Password: <code>postgres</code></strong> — jeśli aplikacja o nie zapyta.</li>
+<li>Połącz się z lokalnym serwerem, używając hasła <strong><code>1234</code></strong> dla roli <code>postgres</code>.</li>
+<li>W <strong>Lab 1</strong> samodzielnie utwórz własną bazę, np. <code>prba_kowalski_j</code>.</li>
+<li>W Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL. Kopiuj <strong>nowy fragment</strong> do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.</li>
+<li>W tej samej bazie wykonuj kolejne laboratoria. Schemat <code>dab</code> i jego tabele powstaną podczas ćwiczeń; nie są przygotowane wcześniej.</li>
 </ol>
-<p>Skrypt tworzy schemat <code>dab</code>, sześć tabel, ograniczenia i dane ćwiczeniowe <strong>we wskazanej bazie</strong>. Nie tworzy połączenia ani nowej bazy i nie wymaga przywracania backupu przez Restore. Wykonaj go <strong>raz</strong> w bazie bez schematu <code>dab</code>. Nie usuwa istniejącej pracy. Po błędzie wykonaj osobno <code>ROLLBACK;</code> i sprawdź pierwszy komunikat. Jeśli <code>dab</code> już istnieje, sprawdź jego stan zamiast ponawiać import.</p>
-<p>Szczegóły połączenia i pracy w edytorze: <a href="../../cwiczenia/postgresql/pgadmin.html">pgAdmin krok po kroku</a>.</p>
+<p>Szczegóły okien, Notatnika i przenoszenia SQL: <a href="../../cwiczenia/postgresql/pgadmin.html">Wprowadzenie do pgAdmin</a>. Zaczynasz od <a href="../../cwiczenia/postgresql/lab1.html">Lab 1</a>. Kolejne CREATE i INSERT wykonujemy po jednym razie; SELECT można powtarzać. Nie uruchamiaj całego pliku notatek po każdym dopisanym zadaniu.</p>
 </section>
 <section id="kontrakt-projektu" class="level2">
 <h2 class="anchored" data-anchor-id="kontrakt-projektu">Kontrakt projektu</h2>
@@ -363,7 +362,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="dane-do-ręcznej-kontroli" class="level2">
 <h2 class="anchored" data-anchor-id="dane-do-ręcznej-kontroli">Dane do ręcznej kontroli</h2>
-<p>To rozszerzenie małego przykładu z wykładów; nie używamy tu plików SQLite.</p>
+<p>To rozszerzenie małego przykładu z wykładów. Poniższy stan otrzymasz <strong>po wykonaniu wszystkich kroków lab 1 i lab 2</strong>. Wcześniej część tabel jeszcze nie istnieje — to oczekiwany etap budowy bazy.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -431,11 +430,11 @@ ul.task-list li input[type="checkbox"] {
 <section id="zasady-pracy" class="level2">
 <h2 class="anchored" data-anchor-id="zasady-pracy">Zasady pracy</h2>
 <ul>
-<li>Czytamy <code>dab.*</code>, a własny model tworzymy w <code>projekt.*</code>. Zawsze podawaj prefiks schematu.</li>
+<li>Wszystkie tabele tworzymy we własnej bazie, w schemacie <code>dab</code>. Zawsze podawaj prefiks schematu.</li>
 <li>Zapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.</li>
 <li>Modyfikacje ćwiczymy w <code>BEGIN; ... ROLLBACK;</code>. Po błędzie wykonaj osobno <code>ROLLBACK;</code>.</li>
 <li>Nie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.</li>
-<li>Utwórz na komputerze folder <code>Dokumenty\PRBA</code>. Zapisuj tam własne pliki <code>10_work.sql</code>, <code>20_work.sql</code>, <code>30_work.sql</code> i <code>40_work.sql</code>.</li>
+<li>Utwórz na komputerze folder <code>Dokumenty\PRBA</code>. Zapisuj tam własne pliki <code>lab1.sql</code>, <code>lab2.sql</code>, <code>lab3.sql</code> i <code>lab4.sql</code>.</li>
 <li>Zapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.</li>
 </ul>
 </section>
@@ -454,32 +453,32 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Brak połączenia z serwerem</td>
-<td>Host, port, użytkownik i hasło; przy lokalnej instalacji stan usługi PostgreSQL w <code>services.msc</code></td>
+<td>Brak połączenia</td>
+<td>Master Password <code>postgres</code> i hasło serwera <code>1234</code> to różne pola; sprawdź też usługę PostgreSQL</td>
 </tr>
 <tr class="even">
-<td>Brak własnej bazy</td>
-<td>Refresh na Databases; utwórz bazę, jeśli masz uprawnienia, albo wybierz przydzieloną</td>
+<td>Nie ma własnej bazy</td>
+<td>Refresh na Databases; wróć do Create → Database z lab 1</td>
 </tr>
 <tr class="odd">
 <td><code>relation does not exist</code></td>
-<td><code>current_database()</code>, prefiks <code>dab</code>, poprawna nazwa tabeli</td>
+<td>Nazwa bieżącej bazy, prefiks dab i to, czy wykonałeś już odpowiednie CREATE</td>
 </tr>
 <tr class="even">
-<td><code>current transaction is aborted</code></td>
-<td>Wykonaj osobno <code>ROLLBACK</code>, popraw pierwsze błędne polecenie</td>
+<td><code>already exists</code> lub powtórzony klucz</td>
+<td>Prawdopodobnie ponawiasz wykonane CREATE/INSERT; sprawdź stan i wykonuj tylko nowy fragment</td>
 </tr>
 <tr class="odd">
-<td><code>schema dab already exists</code></td>
-<td>Import był już wykonany; wycofaj transakcję i sprawdź istniejące tabele</td>
+<td><code>current transaction is aborted</code></td>
+<td>Wykonaj osobno ROLLBACK, odczytaj i popraw pierwszy błąd</td>
 </tr>
 <tr class="even">
-<td>Tabela jest, ale nie w drzewie</td>
-<td>Refresh na Tables; nowy SELECT odczytuje aktualny stan</td>
+<td>Tabela nie pojawia się w drzewie</td>
+<td>Refresh na Tables po udanym CREATE</td>
 </tr>
 </tbody>
 </table>
-<p>Po zajęciach zapisz pliki SQL w swoim folderze i sprawdź je przez ponowne otwarcie. Zamknij pgAdmin; nie usuwaj bazy z pracą.</p>
+<p>Po zajęciach zapisz własny SQL i zachowaj bazę. Nie usuwaj pracy z poprzedniego laboratorium, ponieważ następne zadania ją rozbudowują.</p>
 
 
 </section>
