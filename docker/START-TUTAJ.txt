@@ -35,9 +35,16 @@ Zmiany własnych kopii SQL w pgAdmin nie są nadpisywane przy starcie.
 
 Cały katalog docker można przenieść na inny komputer z Docker Desktop.
 Dane nie są w Git: nowy komputer odtwarza stan początkowy ze skryptów.
-Katalog nie trafia do stron Quarto. Laboratoria dołożymy osobno.
+Katalog nie trafia do stron Quarto. Paczka laboratoryjna jest dostępna na stronie kursu.
 Panel bez logowania służy wyłącznie do lokalnej pracy na 127.0.0.1.
 Po tej aktualizacji zamknij stare karty pgAdmin i otwórz panel ponownie.
 Oba kursy mają osobne ciasteczka sesji i mogą działać równocześnie.
 Jeśli Open File pokazuje wcześniejszy katalog, wpisz ścieżkę:
 /home/pgadmin/materials
+
+Laboratorium 7 grudnia — 4 × 90 minut:
+- prba_lab → materials/labs/dab
+- dab: gotowe dane referencyjne; projekt: własny schemat studentów
+- zacznij od 01_check.sql, potem pracuj we własnych kopiach 10/20/30/40_work.sql
+- 00_setup.sql jest wykonywany automatycznie raz; nie powtarzaj go
+Instrukcja: strona kursu → Laboratorium PostgreSQL → pgAdmin krok po kroku.

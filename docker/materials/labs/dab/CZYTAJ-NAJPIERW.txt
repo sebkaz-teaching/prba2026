@@ -1,0 +1,13 @@
+PRBA — laboratorium PostgreSQL, 4 bloki po 90 minut
+
+Otwórz bazę prba_lab w Query Tool. Najpierw wykonaj 01_check.sql.
+00_setup.sql służy wyłącznie do pierwszej inicjalizacji pustej bazy.
+Compose przygotowuje dab automatycznie; nie uruchamiaj ponownie 00_setup.sql.
+Na innym serwerze utwórz własną pustą bazę i uruchom 00_setup.sql raz.
+
+10_work.sql / 20_work.sql / 30_work.sql / 40_work.sql — miejsca na Twoje zadania.
+Zapisuj własne kopie przez Save As. Instrukcje są na stronie kursu.
+Schemat dab to dane referencyjne. Własny projekt twórz w schemacie projekt.
+Nie zmieniaj danych dab poza transakcjami kończonymi ROLLBACK.
+Po błędzie w transakcji wykonaj osobno ROLLBACK.
+Nie używaj DROP SCHEMA ani DROP DATABASE do ponownego rozpoczęcia pracy.

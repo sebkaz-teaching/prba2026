@@ -3,3 +3,4 @@ prba4_pokaz|public.enrollments|lectures/wyklad4/00_setup.sql
 prba5_pokaz|-|-
 prba6_pokaz|prba6_demo.enrollments|lectures/wyklad6/00_setup.sql
 prba7_pokaz|prba7_demo.enrollments|lectures/wyklad7/00_setup.sql
+prba_lab|dab.enrollments|labs/dab/00_setup.sql

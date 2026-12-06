@@ -33,3 +33,12 @@ Open File starts in the container home directory; `materials` links to the
 existing persistent SQL workspace. Close old browser tabs after this update.
 
 Configuration reference: https://www.pgadmin.org/docs/pgadmin4/9.18/container_deployment.html
+
+## December laboratory
+
+`prba_lab` is initialized atomically from `materials/labs/dab/00_setup.sql`.
+The `dab.enrollments` relation is the preparation marker. The reference schema
+`dab` is separate from the students' `projekt` schema. Never rerun setup as a reset.
+Student instructions are in `cwiczenia/postgresql/`; instructor answers remain
+outside the public resources in `_prowadzacy/`. The public Docker ZIP includes
+configuration and teaching SQL, never volumes or instructor answers.
