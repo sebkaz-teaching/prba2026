@@ -1,0 +1,121 @@
+---
+title: "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+lang: pl
+---
+
+**7 grudnia 2026 · 4 bloki po 90 minut · PostgreSQL i pgAdmin 4.**
+Przerwy ustala prowadzący poza bilansem bloków.
+
+## Co oddajemy na koniec?
+
+Baza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy,
+sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym bloku
+zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.
+
+Przygotujcie diagram, skrypt budowy schematu `projekt`, zapytania z czterech
+bloków i krótką notatkę z prób ograniczeń. Sam zrzut ekranu z wynikiem nie
+wystarczy: druga para ma odtworzyć wynik z Waszego SQL.
+
+| Blok | Temat | Efekt |
+|---|---|---|
+| [1. pgAdmin i SELECT](blok1.qmd) | Połączenie, Query Tool, filtrowanie, sortowanie, NULL | Samodzielny odczyt danych |
+| [2. Projekt i zmiany danych](blok2.qmd) | Model, klucze, DDL, INSERT, UPDATE, DELETE | Własny schemat z ograniczeniami |
+| [3. JOIN i grupowanie](blok3.qmd) | Łączenie tabel, COUNT, SUM, GROUP BY, HAVING | Raport uwzględniający zera |
+| [4. Podzapytania i odbiór](blok4.qmd) | IN, EXISTS, NOT EXISTS, CTE, widok | Raport gotowy do przekazania |
+
+## Uruchomienie na Windowsie
+
+Korzystamy z **PostgreSQL i pgAdmin 4 zainstalowanych na komputerach w sali**.
+Pobierz jeden plik: **[prba-lab-baza.sql — struktura i dane](../../assets/sql/prba-lab-baza.sql)**.
+Jeżeli przeglądarka wyświetla SQL, zapisz go przez Ctrl+S z rozszerzeniem `.sql`,
+nie `.txt` ani `.html`.
+
+1. Uruchom **pgAdmin 4** z menu Start i połącz się z serwerem PostgreSQL.
+   Użyj danych połączenia i hasła podanych przez prowadzącego.
+2. Kliknij prawym przyciskiem `Databases → Create → Database`.
+   Utwórz własną pustą bazę **`prba_lab`**. Na wspólnym serwerze użyj przydzielonej
+   nazwy, np. `prba_lab_07`; jeśli nie masz prawa tworzenia baz, wybierz bazę
+   przydzieloną przez prowadzącego.
+3. Kliknij prawym przyciskiem **swoją bazę → Query Tool**.
+4. Wybierz **Open File**, wskaż pobrany `prba-lab-baza.sql` w folderze `Pobrane`
+   i wykonaj **cały plik** przez Execute script, bez zaznaczenia fragmentu.
+5. Sprawdź Messages: wykonanie ma zakończyć się bez błędu. Końcowy SELECT
+   pokazuje liczby rekordów; odśwież `Schemas → dab → Tables`.
+
+Skrypt tworzy schemat `dab`, sześć tabel, ograniczenia i dane ćwiczeniowe
+**we wskazanej bazie**. Nie tworzy połączenia ani nowej bazy i nie wymaga
+przywracania backupu przez Restore. Wykonaj go **raz** w bazie bez schematu `dab`.
+Nie usuwa istniejącej pracy. Po błędzie wykonaj osobno `ROLLBACK;` i sprawdź
+pierwszy komunikat. Jeśli `dab` już istnieje, sprawdź jego stan zamiast ponawiać import.
+
+Szczegóły połączenia i pracy w edytorze: [pgAdmin krok po kroku](pgadmin.qmd).
+
+## Kontrakt projektu
+
+Kurs to pozycja oferty, np. „SQL od podstaw”. Edycja to konkretny termin tego
+kursu, z salą, prowadzącym i limitem miejsc. Osoba może zapisać się na wiele
+edycji, a edycja może nie mieć żadnego zapisu. Status należy do **zapisu**.
+Anulowanie nie usuwa osoby i nie usuwa historii zgłoszenia.
+
+![Relacje i klucze projektu „Dąb”.](../../assets/labs/model.svg){fig-alt="Sześć tabel: uczestnicy i edycje połączone przez zapisy; edycje odwołują się do kursów, sal i prowadzących."}
+
+| Tabela | Co oznacza jeden wiersz? | Klucz |
+|---|---|---|
+| `participants` | Osoba mogąca uczestniczyć w szkoleniu | `participant_id` |
+| `instructors` | Prowadzący | `instructor_id` |
+| `rooms` | Sala i jej pojemność | `room_id` |
+| `courses` | Pozycja oferty, bieżąca cena i liczba godzin programu | `course_id` |
+| `editions` | Zaplanowane spotkanie w ramach kursu | `edition_id` |
+| `enrollments` | Zgłoszenie osoby na konkretną edycję | `(participant_id, edition_id)` |
+
+Czas spotkania nie musi obejmować całego programu kursu; `hours` opisuje program,
+a `starts_at` i `ends_at` slot danego spotkania. Dla uproszczenia pracujemy
+na lokalnych datach `timestamp without time zone` w jednej strefie Europe/Warsaw.
+Wszystkie dane są fikcyjne. Daty w lutym 2027 są stałymi danymi ćwiczeniowymi.
+
+Reguły: wszystkie pola poza `email` są wymagane. Pojemność, limit i liczba godzin
+mają być dodatnie, cena nieujemna, koniec późniejszy od początku. Status to
+`confirmed` albo `cancelled`. Jedna para osoba–edycja może wystąpić tylko raz.
+Limit edycji nie powinien przekraczać pojemności sali. Prowadzący i sala nie
+powinni mieć nakładających się zajęć. Ostatnie dwie reguły wymagają osobnego
+mechanizmu: podstawowe klucze obce ich nie sprawdzają.
+
+## Dane do ręcznej kontroli
+
+To rozszerzenie małego przykładu z wykładów; nie używamy tu plików SQLite.
+
+| Edycja | Kurs | Limit | Potwierdzone | Anulowane | Wolne |
+|---|---|---:|---:|---:|---:|
+| E1 | K1 SQL od podstaw | 2 | 2 | 0 | 0 |
+| E2 | K1 SQL od podstaw | 4 | 1 | 1 | 3 |
+| E3 | K2 Modelowanie baz | 4 | 0 | 1 | 4 |
+| E4 | K2 Modelowanie baz | 4 | 2 | 0 | 2 |
+| E5 | K3 Pierwsza pomoc | 2 | 1 | 0 | 1 |
+| E6 | K3 Pierwsza pomoc | 4 | 0 | 0 | 4 |
+
+W bazie jest 6 osób, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów.
+K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
+żadnego zgłoszenia. Te przypadki rozróżniają poprawne i pozornie poprawne raporty.
+
+## Zasady pracy
+
+- Czytamy `dab.*`, a własny model tworzymy w `projekt.*`. Zawsze podawaj prefiks schematu.
+- Zapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.
+- Modyfikacje ćwiczymy w `BEGIN; ... ROLLBACK;`. Po błędzie wykonaj osobno `ROLLBACK;`.
+- Nie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.
+- Utwórz na komputerze folder `Dokumenty\PRBA`. Zapisuj tam własne pliki `10_work.sql`, `20_work.sql`, `30_work.sql` i `40_work.sql`.
+- Zapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.
+
+## Kiedy coś nie działa?
+
+| Objaw | Co sprawdzić |
+|---|---|
+| Brak połączenia z serwerem | Host, port, użytkownik i hasło; przy lokalnej instalacji stan usługi PostgreSQL w `services.msc` |
+| Brak własnej bazy | Refresh na Databases; utwórz bazę, jeśli masz uprawnienia, albo wybierz przydzieloną |
+| `relation does not exist` | `current_database()`, prefiks `dab`, poprawna nazwa tabeli |
+| `current transaction is aborted` | Wykonaj osobno `ROLLBACK`, popraw pierwsze błędne polecenie |
+| `schema dab already exists` | Import był już wykonany; wycofaj transakcję i sprawdź istniejące tabele |
+| Tabela jest, ale nie w drzewie | Refresh na Tables; nowy SELECT odczytuje aktualny stan |
+
+Po zajęciach zapisz pliki SQL w swoim folderze i sprawdź je przez ponowne otwarcie.
+Zamknij pgAdmin; nie usuwaj bazy z pracą.

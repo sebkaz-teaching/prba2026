@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pl" xml:lang="pl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>pgAdmin krok po kroku – Projektowanie Relacyjnych Baz Danych</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e53eac6f3a25f5e6c14afb8711b7faf1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Brak wyników",
+    "search-matching-documents-text": "dopasowane dokumenty",
+    "search-copy-link-title": "Kopiuj link do wyszukiwania",
+    "search-hide-matches-text": "Ukryj dodatkowe dopasowania",
+    "search-more-match-text": "więcej dopasowań w tym dokumencie",
+    "search-more-matches-text": "więcej dopasowań w tym dokumencie",
+    "search-clear-button-title": "Wyczyść",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Anuluj",
+    "search-submit-button-title": "Zatwierdź",
+    "search-label": "Szukaj"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Pasek narzędzi">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">pgAdmin krok po kroku</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Serwis internetowy">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Projektowanie Relacyjnych Baz Danych</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Szukaj"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Informacje ogólne</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Laboratorium PostgreSQL</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium PostgreSQL: projekt bazy „Dąb”</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/pgadmin.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">pgAdmin krok po kroku</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/blok1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Blok 1: pgAdmin i pierwsze pytania do bazy</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/blok2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Blok 2: od wymagań do własnego schematu</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/blok3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../cwiczenia/postgresql/blok4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Blok 4: podzapytania i odbiór projektu</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Wykłady</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wprowadzenie do relacyjnych baz danych</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projektowanie koncepcyjne – model ER (Entity-Relationship)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Od modelu ER do modelu relacyjnego</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">SQL w praktyce — czy raport mówi prawdę?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Normalizacja — dlaczego poprawna tabela może być złym projektem?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projekt fizyczny, indeksy i plany zapytań</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../lectures/wyklad7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Podzapytania, JOIN-y i widoki w SQL</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title"><strong>Sections</strong></h2>
+   
+  <ul class="collapse">
+  <li><a href="#uruchom-pgadmin-na-windowsie" id="toc-uruchom-pgadmin-na-windowsie" class="nav-link active" data-scroll-target="#uruchom-pgadmin-na-windowsie">1. Uruchom pgAdmin na Windowsie</a></li>
+  <li><a href="#rozwiń-serwer-i-wybierz-bazę" id="toc-rozwiń-serwer-i-wybierz-bazę" class="nav-link" data-scroll-target="#rozwiń-serwer-i-wybierz-bazę">2. Rozwiń serwer i wybierz bazę</a></li>
+  <li><a href="#otwórz-query-tool" id="toc-otwórz-query-tool" class="nav-link" data-scroll-target="#otwórz-query-tool">3. Otwórz Query Tool</a></li>
+  <li><a href="#wgraj-strukturę-i-dane-z-pliku-sql" id="toc-wgraj-strukturę-i-dane-z-pliku-sql" class="nav-link" data-scroll-target="#wgraj-strukturę-i-dane-z-pliku-sql">4. Wgraj strukturę i dane z pliku SQL</a></li>
+  <li><a href="#obejrzyj-tabelę-przez-interfejs" id="toc-obejrzyj-tabelę-przez-interfejs" class="nav-link" data-scroll-target="#obejrzyj-tabelę-przez-interfejs">5. Obejrzyj tabelę przez interfejs</a></li>
+  <li><a href="#rozróżnij-wynik-komunikat-i-błąd" id="toc-rozróżnij-wynik-komunikat-i-błąd" class="nav-link" data-scroll-target="#rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</a></li>
+  <li><a href="#sprawdź-auto-commit-i-przećwicz-wycofanie" id="toc-sprawdź-auto-commit-i-przećwicz-wycofanie" class="nav-link" data-scroll-target="#sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</a></li>
+  <li><a href="#zapisz-własny-sql-i-wynik" id="toc-zapisz-własny-sql-i-wynik" class="nav-link" data-scroll-target="#zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</a></li>
+  <li><a href="#pokaż-strukturę-własnego-schematu" id="toc-pokaż-strukturę-własnego-schematu" class="nav-link" data-scroll-target="#pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</a></li>
+  <li><a href="#kontrola-przed-pierwszym-blokiem" id="toc-kontrola-przed-pierwszym-blokiem" class="nav-link" data-scroll-target="#kontrola-przed-pierwszym-blokiem">Kontrola przed pierwszym blokiem</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/pgadmin.html">pgAdmin krok po kroku</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">pgAdmin krok po kroku</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../../cwiczenia/postgresql/index.html">Plan laboratorium</a> · <a href="../../cwiczenia/postgresql/blok1.html">Blok 1</a></p>
+<section id="uruchom-pgadmin-na-windowsie" class="level2">
+<h2 class="anchored" data-anchor-id="uruchom-pgadmin-na-windowsie">1. Uruchom pgAdmin na Windowsie</h2>
+<p>W menu Start wyszukaj <strong>pgAdmin 4</strong> i uruchom aplikację. Jeżeli pojawi się prośba o hasło główne pgAdmin, użyj hasła ustalonego na stanowisku; nie jest to hasło użytkownika PostgreSQL. <strong>PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem</strong>, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../../assets/labs/pgadmin-map.svg" class="img-fluid figure-img" alt="Po lewej drzewo baz, po prawej pasek wykonania i edytor SQL, pod nim zakładki Data Output i Messages."></p>
+<figcaption>Mapa orientacyjna pgAdmin, przygotowana do tego laboratorium. To schemat, nie zrzut lokalnej sesji.</figcaption>
+</figure>
+</div>
+<p>Nazwy przycisków sprawdzaj po najechaniu kursorem. Układ paneli może się różnić w zależności od szerokości okna i zapisanych preferencji. Na początku korzystamy z Object Explorer i Query Tool.</p>
+</section>
+<section id="rozwiń-serwer-i-wybierz-bazę" class="level2">
+<h2 class="anchored" data-anchor-id="rozwiń-serwer-i-wybierz-bazę">2. Rozwiń serwer i wybierz bazę</h2>
+<ol type="1">
+<li>W lewym panelu rozwiń <code>Servers</code> i serwer PostgreSQL dostępny na stanowisku. Podaj hasło użytkownika bazy, jeżeli pgAdmin o nie poprosi.</li>
+<li>Rozwiń <code>Databases</code>. Jeżeli baza nie jest przydzielona, kliknij prawym przyciskiem <code>Databases → Create → Database</code>, wpisz <code>prba_lab</code> i wybierz Save. Na wspólnym serwerze użyj nazwy przydzielonej parze przez prowadzącego.</li>
+<li>Kliknij swoją bazę. Jeśli jej nie widać, wybierz <strong>Refresh</strong> na <code>Databases</code>.</li>
+<li>Schemat <code>dab</code> pojawi się dopiero po imporcie z kroku 4 tej instrukcji. Wtedy rozwiń <code>Schemas → dab → Tables</code> i odszukaj <code>courses</code> i <code>enrollments</code>.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../../assets/labs/connection.svg" class="img-fluid figure-img" alt="Serwer zawiera bazy; baza prba_lab zawiera schematy dab i projekt; schemat zawiera tabele."></p>
+<figcaption>Hierarchia obiektów i ich znaczenie.</figcaption>
+</figure>
+</div>
+<p>Nie zakładaj, że kliknięcie innej bazy przełącza połączenie już otwartej karty Query Tool. Każda karta ma własne połączenie. W razie wątpliwości wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> current_database(), current_user;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Oczekujemy nazwy Twojej bazy, np. <code>prba_lab</code> lub <code>prba_lab_07</code>, oraz użytkownika przydzielonego na stanowisku. Nie zakładaj konkretnej nazwy użytkownika.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Adnotacja</span>Gdy serwer nie jest zarejestrowany
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Kliknij prawym przyciskiem <code>Servers → Register → Server</code>. W <code>General</code> wpisz nazwę wyświetlaną, np. <code>PostgreSQL — laboratorium</code>. W <code>Connection</code> wpisz dane prowadzącego: host, port, maintenance database, username i password. Dla PostgreSQL działającego na tym samym komputerze host to zwykle <code>localhost</code>, port zwykle <code>5432</code>, a maintenance database <code>postgres</code>. Na serwerze wspólnym host i port mogą być inne. Nie zgaduj hasła; użyj danych stanowiska.</p>
+</div>
+</div>
+</section>
+<section id="otwórz-query-tool" class="level2">
+<h2 class="anchored" data-anchor-id="otwórz-query-tool">3. Otwórz Query Tool</h2>
+<p>Kliknij prawym przyciskiem <strong>swoją bazę</strong>, np. <code>prba_lab</code>, i wybierz <strong>Query Tool</strong>. Alternatywnie zaznacz bazę i użyj <code>Tools → Query Tool</code>. W edytorze wpisz:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Dąb'</span> <span class="kw">AS</span> project, <span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span> <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Zaznacz całe polecenie wraz ze średnikiem. Kliknij <strong>Execute script</strong> na pasku narzędzi. W <strong>Data Output</strong> powinien pojawić się jeden wiersz: <code>Dąb</code>, <code>5</code>. Przy następnym wykonaniu zaznacz inny fragment i zobacz, że wynik odpowiada wyłącznie wysłanemu SQL.</p>
+<p>pgAdmin rozróżnia wykonanie skryptu i zapytania pod kursorem. Na tych zajęciach <strong>zaznaczaj kod i używaj Execute script</strong>, aby zawsze wiedzieć, co wysyłasz. Skróty klawiaturowe mogą zależeć od platformy i preferencji; posługuj się nazwą przycisku w podpowiedzi.</p>
+<p>Dla porównania zobacz rzeczywisty ekran w oficjalnej dokumentacji: <a href="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool.png">okno Query Tool</a> i <a href="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_sql_editor.png">edytor SQL</a>. Te obrazy wymagają Internetu; schematy orientacyjne są częścią strony kursu.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool.png" class="img-fluid figure-img" alt="Oficjalny zrzut pgAdmin Query Tool z edytorem i panelem wyników."></p>
+<figcaption>Rzeczywiste okno Query Tool. Źródło: dokumentacja pgAdmin 4 9.18; przykład nie przedstawia bazy „Dąb”.</figcaption>
+</figure>
+</div>
+</section>
+<section id="wgraj-strukturę-i-dane-z-pliku-sql" class="level2">
+<h2 class="anchored" data-anchor-id="wgraj-strukturę-i-dane-z-pliku-sql">4. Wgraj strukturę i dane z pliku SQL</h2>
+<ol type="1">
+<li>Pobierz <strong><a href="../../assets/sql/prba-lab-baza.sql">prba-lab-baza.sql</a></strong> do folderu <code>Pobrane</code>. To zwykły plik tekstowy SQL, nie backup do opcji Restore.</li>
+<li>W Query Tool otwartym na <strong>Twojej pustej bazie</strong> wybierz <strong>Open File</strong>.</li>
+<li>Wskaż plik w Windowsie, np. <code>C:\Users\Student\Downloads\prba-lab-baza.sql</code>. Dokładna nazwa użytkownika i folderu zależy od stanowiska.</li>
+<li>Usuń zaznaczenie fragmentu tekstu, aby Execute script wysłał cały plik, i kliknij <strong>Execute script</strong>. Nie wybieraj wykonania tylko zapytania pod kursorem.</li>
+<li>Sprawdź Messages i wynik końcowego SELECT. Jeśli nie ma błędów, odśwież <code>Schemas → dab → Tables</code> w swojej bazie.</li>
+</ol>
+<p>Oczekiwane liczby tabel: participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8. Skrypt tworzy tabele i wstawia dane w jednej transakcji. Końcowy SELECT jest kontrolą, a nie kolejnym importem.</p>
+<p>Import wykonujemy <strong>raz</strong>. Gdy <code>dab</code> już istnieje, nie ponawiaj całego pliku. Po błędzie w transakcji wykonaj osobno <code>ROLLBACK;</code>, odczytaj pierwszy błąd w Messages i zgłoś go prowadzącemu. Nie kasuj bazy ani schematu, żeby zacząć ponownie.</p>
+<p>Możesz osobno sprawdzić statusy:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> status, <span class="fu">count</span>(<span class="op">*</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.enrollments</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> status</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> status;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> <code>confirmed</code> = 6, <code>cancelled</code> = 2.</p>
+</section>
+<section id="obejrzyj-tabelę-przez-interfejs" class="level2">
+<h2 class="anchored" data-anchor-id="obejrzyj-tabelę-przez-interfejs">5. Obejrzyj tabelę przez interfejs</h2>
+<p>W <code>Schemas → dab → Tables</code> kliknij prawym przyciskiem <code>participants</code>. Wybierz <strong>View/Edit Data → All Rows</strong>. Obejrzyj sześć rekordów i brakujące adresy email. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name, email</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.participants</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> participant_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>participants → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i unikalność email. W <code>enrollments → Constraints</code> zobaczysz także klucze obce i ograniczenie statusu.</p>
+</section>
+<section id="rozróżnij-wynik-komunikat-i-błąd" class="level2">
+<h2 class="anchored" data-anchor-id="rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</h2>
+<ul>
+<li><strong>Data Output</strong>: wiersze ostatnio odczytanego wyniku.</li>
+<li><strong>Messages</strong>: komunikaty serwera, liczba zmienionych wierszy i błędy.</li>
+<li><strong>Query History</strong>: historia wysłanych poleceń; nie zastępuje własnego pliku SQL.</li>
+</ul>
+<p>Wykonaj celowo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> missing_column <span class="kw">FROM</span> dab.courses;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Odczytaj <code>column ... does not exist</code> w Messages. Popraw nazwę na <code>name</code> i wykonaj ponownie. Stary wynik w Data Output nie jest dowodem sukcesu nowego polecenia. <a href="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png">Przykład panelu Messages w dokumentacji</a>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png" class="img-fluid figure-img" alt="Oficjalny zrzut panelu Messages pokazującego komunikat wykonania SQL."></p>
+<figcaption>Panel Messages w pgAdmin. Źródło: dokumentacja pgAdmin 4 9.18; zawartość przykładu różni się od naszego zadania.</figcaption>
+</figure>
+</div>
+</section>
+<section id="sprawdź-auto-commit-i-przećwicz-wycofanie" class="level2">
+<h2 class="anchored" data-anchor-id="sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</h2>
+<p>Na pasku Query Tool odszukaj opcję <strong>Auto commit</strong> i sprawdź, czy jest włączona. Jeżeli menu oferuje Auto rollback, nie polegaj na tej opcji w zadaniach: po błędzie jawnej transakcji zawsze sprawdź stan i wykonaj <code>ROLLBACK</code>.</p>
+<p>Włączony Auto commit zatwierdza samodzielne instrukcje; jawne <code>BEGIN</code> nadal otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kolejno:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> dab.participants <span class="kw">SET</span> name <span class="op">=</span> <span class="st">'Test'</span> <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name <span class="kw">FROM</span> dab.participants <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ROLLBACK</span>;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, name <span class="kw">FROM</span> dab.participants <span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U6'</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>W środku widzisz <code>Test</code>, po wycofaniu znowu <code>Filip</code>. <strong>Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.</strong></p>
+</section>
+<section id="zapisz-własny-sql-i-wynik" class="level2">
+<h2 class="anchored" data-anchor-id="zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</h2>
+<p>Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez <strong>Save As</strong>, np. jako <code>Dokumenty\PRBA\pair_07_10.sql</code>. Kolejne bloki zapisuj w osobnych plikach z końcówkami <code>_20.sql</code>, <code>_30.sql</code> i <code>_40.sql</code>. W oknie zapisu wybierz własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj swoje pliki w miejsce wskazane przez prowadzącego.</p>
+<p>Wynik tabelaryczny można wyeksportować przyciskiem <strong>Save results to file</strong> w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.</p>
+</section>
+<section id="pokaż-strukturę-własnego-schematu" class="level2">
+<h2 class="anchored" data-anchor-id="pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</h2>
+<p>Po bloku 2 odśwież <code>Schemas → projekt → Tables</code>. W menu kontekstowym schematu odszukaj <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki? Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz kontrola kluczy w <code>Constraints</code>.</p>
+</section>
+<section id="kontrola-przed-pierwszym-blokiem" class="level2">
+<h2 class="anchored" data-anchor-id="kontrola-przed-pierwszym-blokiem">Kontrola przed pierwszym blokiem</h2>
+<p>Pokaż prowadzącemu bazę połączenia, sześć tabel <code>dab</code>, wynik <code>SELECT 2 + 3</code>, komunikat celowego błędu i własny zapisany plik. Potem otwórz <a href="../../cwiczenia/postgresql/blok1.html">blok 1</a>.</p>
+<p>Podstawa opisów interfejsu: <a href="https://www.pgadmin.org/docs/pgadmin4/9.18/query_tool.html">pgAdmin 4 9.18 — Query Tool</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Skopiowano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Skopiowano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sebkaz-teaching\.github\.io\/prba2026");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Przewijany kod","output":"Przewijane wyjście"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Copyright 2026, Sebastian Zając</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

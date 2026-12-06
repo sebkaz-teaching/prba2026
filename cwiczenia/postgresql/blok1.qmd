@@ -1,0 +1,147 @@
+---
+title: "Blok 1: pgAdmin i pierwsze pytania do bazy"
+lang: pl
+---
+
+[Plan i dane](index.qmd) · [Przewodnik pgAdmin](pgadmin.qmd) · [Dalej: projekt](blok2.qmd)
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–10 | Wymagania ośrodka i znaczenie wiersza |
+| 10–30 | Przejście przez pgAdmin z prowadzącym |
+| 30–45 | Pokaz SELECT, WHERE i sortowania |
+| 45–80 | Zadania 1.1–1.8 w parach |
+| 80–90 | Kontrola wyniku i indywidualne wyjaśnienie |
+
+**Historia:** kierownik ośrodka chce przeglądać ofertę i terminy. Na razie
+czytamy gotową bazę, aby rozpoznać fakty, które następnie zamodelujemy.
+Uruchom środowisko według [instrukcji](index.qmd#uruchomienie).
+Pracuj w `prba_lab`, zapisuj odpowiedzi we własnym pliku `10_work.sql`.
+
+## Pokaz: od całej tabeli do odpowiedzi
+
+```sql
+SELECT * FROM dab.courses;
+
+SELECT course_id, name, fee, hours,
+       round(fee / hours, 2) AS fee_per_hour
+FROM dab.courses
+WHERE fee >= 300
+ORDER BY fee DESC, course_id
+LIMIT 2;
+```
+
+`SELECT` wybiera wyrażenia wyniku, `FROM` wskazuje źródło, `WHERE` wybiera
+wiersze. `AS` nadaje nazwę kolumnie wyniku. Nie zmienia nazwy kolumny w tabeli.
+Drugi SELECT daje K4 i K2. `fee` ma typ `numeric`, więc dzielenie tutaj nie
+jest dzieleniem dwóch liczb całkowitych. Cenę za godzinę traktujemy jako
+obliczenie raportowe, nie nowy fakt wymagający osobnej kolumny.
+
+Tekst zapisujemy w pojedynczych cudzysłowach: `'confirmed'`. Nazwy w przykładach
+nie wymagają podwójnych cudzysłowów. Średnik kończy polecenie. Wykonuj zaznaczony
+fragment, a po każdym zapytaniu sprawdzaj Data Output i Messages.
+
+## Zadanie 1.1 — Co właściwie odczytujesz?
+
+Wypisz wszystkie kolumny `dab.editions`. Potem wyświetl tylko `edition_id`,
+`course_id`, `starts_at` i `seat_limit`, uporządkowane po `edition_id`.
+Wyjaśnij różnicę między `course_id` a `edition_id` na E1 i E2.
+
+**Kontrola:** 6 wierszy. E1 i E2 należą do K1, ale mają różne terminy i limity.
+
+## Zadanie 1.2 — Cena i wynik obliczenia
+
+Wyświetl nazwę kursu, cenę i cenę powiększoną o 10% jako `increased_fee`.
+Nie zmieniaj danych. Zaokrąglij wynik do dwóch miejsc przez `round(..., 2)`.
+
+**Kontrola:** dla K1 otrzymujesz 330.00. Po zapytaniu oryginalne `fee` nadal
+wynosi 300.00. Czy wynik wyrażenia trzeba przechowywać w osobnej kolumnie?
+
+## Zadanie 1.3 — Warunki i nawiasy
+
+Znajdź kursy o cenie od 250 do 500 włącznie i programie co najmniej 6 godzin.
+Napisz wariant z `>=`, `<=`, `AND`, a następnie z `BETWEEN`.
+
+Potem wyświetl kursy K1 lub K3, których cena jest mniejsza niż 250.
+Porównaj znaczenie `(course_id = 'K1' OR course_id = 'K3') AND fee < 250`
+z wyrażeniem bez nawiasów. `AND` wiąże silniej niż `OR`.
+
+**Kontrola:** pierwsze pytanie daje K1 i K2, drugie tylko K3.
+Wariant bez nawiasów zwróci również K1.
+
+## Zadanie 1.4 — Lista i wyszukiwanie tekstu
+
+Użyj `IN`, aby wybrać kursy K1 i K3. Potem wyszukaj kurs z fragmentem nazwy
+`sql`, najpierw przez `LIKE '%sql%'`, następnie `ILIKE '%sql%'`.
+`%` oznacza dowolny ciąg znaków, `_` jeden znak.
+
+**Kontrola:** `ILIKE` znajdzie K1 mimo wielkich liter `SQL`. Dlaczego użycie
+identyfikatora jest stabilniejsze niż dopasowanie nazwy w relacji między tabelami?
+
+## Zadanie 1.5 — Brak wartości nie jest pustym napisem
+
+```sql
+SELECT participant_id, name, email
+FROM dab.participants
+WHERE email IS NULL
+ORDER BY participant_id;
+```
+
+Zmień `IS NULL` na `= NULL` i porównaj wynik. Potem przygotuj listę wszystkich
+osób z `COALESCE(email, 'brak adresu') AS contact`.
+
+**Kontrola:** brak adresu mają U2 i U4. `email = NULL` nie daje tych osób:
+porównanie ma wynik nieznany, a WHERE zachowuje tylko prawdę.
+Pusty napis `''` byłby konkretną wartością tekstową.
+
+## Zadanie 1.6 — Kolejność i remis
+
+Wyświetl trzy najwcześniejsze edycje, używając `ORDER BY starts_at, edition_id`
+i `LIMIT 3`. Potem wybierz dwie edycje o największym limicie miejsc,
+z dodatkowym sortowaniem po `edition_id`.
+
+**Kontrola:** pierwsze zapytanie E1, E2, E3; drugie E2, E3.
+Bez sortowania `LIMIT` nie definiuje „najwcześniejszych”. Drugi klucz ustala
+wynik przy remisach.
+
+## Zadanie 1.7 — Powtórzone wartości w wyniku
+
+Wypisz `course_id` z `dab.editions`, a następnie użyj `SELECT DISTINCT course_id`.
+W obu wersjach dodaj sortowanie. Ile kursów ma przynajmniej jedną edycję?
+Czy brak K4 oznacza, że K4 nie istnieje w ofercie?
+
+**Kontrola:** 6 wierszy przed DISTINCT, 3 po DISTINCT. Oferta ma 4 kursy.
+Nie usuwaj powtórzeń w tabeli edycji: różne terminy są różnymi faktami.
+
+## Zadanie 1.8 — Data i przedział czasu
+
+Wyświetl edycje zaczynające się 1 lutego 2027, używając przedziału półotwartego:
+
+```sql
+WHERE starts_at >= TIMESTAMP '2027-02-01 00:00'
+  AND starts_at <  TIMESTAMP '2027-02-02 00:00'
+```
+
+Dodaj `edition_id`, `starts_at`, `ends_at` oraz `ends_at - starts_at AS duration`.
+
+**Kontrola:** E1–E3, czas każdego spotkania `02:00:00`. Dlaczego górna granica
+`23:59` mogłaby pominąć dane zawierające sekundy?
+
+## Dodatkowe — tekst i klasyfikacja
+
+Wyświetl `upper(name)` i `length(name)` uczestników. Potem dodaj do oferty:
+
+```sql
+CASE WHEN fee >= 400 THEN 'premium' ELSE 'standard' END AS price_group
+```
+
+**Kontrola:** premium to K2 i K4. CASE tworzy wartość w wyniku; nie aktualizuje oferty.
+
+## Minimum i punkt kontrolny
+
+Oddaj odpowiedzi 1.1–1.8. Przy braku czasu wykonaj przynajmniej 1.1, 1.3,
+1.5 i 1.6; pozostałe uzupełnij po zajęciach. Pokaż zapisany plik i wyjaśnij:
+co oznacza wiersz edycji, dlaczego filtrujesz przez `IS NULL` i co ustala
+kolejność wyniku. Następnie przejdź do [bloku 2](blok2.qmd).

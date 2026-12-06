@@ -97,7 +97,7 @@
     "href": "lectures/wyklad6.html#indeks-dodatkowa-droga-do-danych",
     "title": "Projekt fizyczny, indeksy i plany zapytań",
     "section": "Indeks: dodatkowa droga do danych",
-    "text": "Indeks: dodatkowa droga do danych\nIndeks jest dodatkową strukturą pozwalającą odnaleźć dane według określonych wartości. Można go porównać do uporządkowanego skorowidza: zamiast odczytać wszystkie strony książki, najpierw szukamy hasła i dostajemy wskazanie miejsca. W bazie struktura jest utrzymywana automatycznie przy zmianach danych.\nNajczęstszy indeks PostgreSQL jest oparty na B-tree, zrównoważonej strukturze drzewiastej przechowującej uporządkowane klucze. „Drzewo” oznacza wielopoziomową organizację informacji: na wyższych poziomach wybierany jest właściwy zakres, a na niższych odnajdywane są poszukiwane wartości. Nie jest to drzewo binarne — węzeł może kierować do wielu zakresów.\nIstotne są dwie własności. Po pierwsze, do odnalezienia niewielkiego zakresu nie trzeba zwykle przeglądać całej struktury. Po drugie, uporządkowanie kluczy pomaga nie tylko przy równości, lecz także przy warunkach zakresowych oraz niektórych sortowaniach. Nadal trzeba jednak obsłużyć wszystkie wymagane wyniki. Jeśli pasuje bardzo wiele wierszy, koszt ich pobrania może dominować nad kosztem samego znalezienia początku zakresu.\nIndeks zajmuje miejsce i zwiększa pracę przy zapisie. INSERT może wymagać dopisania informacji także do kilku indeksów, a zmiana indeksowanej wartości wymaga utrzymania ich zgodności. Indeks nie jest bezpłatną kopią, którą należy dodać do każdej kolumny.\n\nJak zbudowane jest B-tree?\nB-tree (B-drzewo) jest uporządkowaną, zrównoważoną strukturą wyszukiwania. Zamiast trzymać wszystkie wartości w jednej długiej liście do przeglądania, dzieli je na mniejsze zakresy. Informacje o granicach zakresów pozwalają wybrać właściwy fragment, a następnie powtarzać ten wybór na kolejnych poziomach. Nazwa nie oznacza binary tree: węzeł może mieć znacznie więcej niż dwoje dzieci.\nDo zrozumienia schematu wystarczą cztery pojęcia:\n\n\n\n\n\n\n\nPojęcie\nZnaczenie\n\n\n\n\nKorzeń — root\nPunkt rozpoczęcia wyszukiwania; wskazuje, w którym głównym zakresie należy szukać.\n\n\nWęzeł wewnętrzny — internal node\nZawiera wartości rozdzielające zakresy, czyli separatory, oraz odwołania do niższych poziomów.\n\n\nLiść — leaf\nNajniższy poziom. W indeksie PostgreSQL zawiera klucze i odwołania do wierszy tabeli.\n\n\nKlucz indeksu — index key\nWartość lub zestaw wartości, według których uporządkowano indeks. Nie musi to być klucz główny tabeli.\n\n\n\nW bazie węzły są przechowywane na stronach indeksu. Jedna strona może zawierać wiele wpisów. Na rysunku pokazano ich tylko kilka, aby dało się prześledzić algorytm bez znajomości formatu plików PostgreSQL.\n\n\n\n\n\nflowchart TB\n    R[\"Korzeń: separatory 30 i 60\"]\n    A[\"Liść A: 10 · 20 · 25\"]\n    B[\"Liść B: 30 · 40 · 42 · 50\"]\n    C[\"Liść C: 60 · 70 · 90\"]\n    R --&gt;|\"klucz &lt; 30\"| A\n    R --&gt;|\"30 ≤ klucz &lt; 60\"| B\n    R --&gt;|\"klucz ≥ 60\"| C\n    A &lt;-.-&gt; B\n    B &lt;-.-&gt; C\n    style B fill:#dff2e8,stroke:#187653,stroke-width:3px\n\n\n\n\n\n\nTo schemat ideowy indeksu jednej kolumny, z odręcznie dobranymi granicami. Nie jest zrzutem stron naszej bazy ani regułą dokładnego rozmieszczenia wartości przez PostgreSQL. Każdej wartości w liściu należy dodatkowo wyobrazić sobie odwołanie do odpowiedniego wiersza tabeli. W rzeczywistym nieunikalnym indeksie tej samej wartości może odpowiadać wiele wierszy.\nW małym drzewie korzeń może wskazywać bezpośrednio liście, jak na rysunku. W większym między nimi występują kolejne poziomy węzłów wewnętrznych. Zrównoważenie oznacza, że wszystkie liście znajdują się na tej samej odległości od korzenia. Nie oznacza, że każdy liść ma identyczną liczbę wpisów.\n\n\nSzukanie wartości 42 krok po kroku\nZałóżmy warunek edition_id = 42. Dla uproszczenia rysunek reprezentuje indeks tylko po edition_id.\n\nOdczyt korzenia. Widać granice 30 i 60. Liczba 42 należy do środkowego zakresu: jest nie mniejsza niż 30 i mniejsza niż 60.\nPrzejście do liścia B. Nie przeglądamy liści A i C. W liściu B odnajdujemy wpis 42 wśród uporządkowanych wartości 30, 40, 42 i 50.\nOdczyt odwołania do danych. Wpis indeksowy pozwala odnaleźć wiersz tabeli. Jeżeli kilka zapisów ma tę samą edycję 42, trzeba obsłużyć wszystkie pasujące wpisy, które mogą zajmować także sąsiednie strony.\nDokończenie zapytania. Silnik odczytuje potrzebne dane i sprawdza pozostałe wymagania zapytania. Indeks tylko po edycji nie rozstrzyga sam, czy zapis ma status confirmed.\n\nOszczędność polega na pominięciu niepasujących zakresów. W większym drzewie kolejny węzeł wewnętrzny ponownie zawęża zakres, zamiast wymagać przeglądu całej tabeli. Liczba poziomów rośnie znacznie wolniej niż liczba wpisów. To nie znaczy, że wynik zawierający tysiące wierszy staje się równie tani jak wynik jednowierszowy: po odnalezieniu początku nadal trzeba odczytać i zwrócić wszystkie dopasowania.\n\n\nDlaczego B-tree pomaga również przy zakresie?\nDla warunku edition_id BETWEEN 40 AND 70 oba końce zakresu są włączone. W pokazanym przykładzie poszukiwane wartości to 40, 42, 50, 60 i 70.\nNajpierw schodzimy od korzenia do miejsca, w którym zaczyna się zakres. Następnie czytamy kolejne wpisy liścia B i przechodzimy do sąsiedniego liścia C. Kończymy po przekroczeniu wartości 70. Nie trzeba rozpoczynać wyszukiwania od korzenia osobno dla każdej kolejnej wartości.\nPrzerywane strzałki na rysunku przedstawiają przejścia między sąsiednimi liśćmi. Uporządkowanie i takie połączenia pomagają w odczycie zakresu. Wyjaśniają także możliwość dostarczenia wartości w kolejności zgodnej z indeksem. Nie gwarantują jednak, że każde ORDER BY zostanie obsłużone bez sortowania: liczą się kolumny, kierunek porządku i wybrany plan.\n\n\nCo dzieje się podczas wstawiania?\nNowy wpis trafia do liścia odpowiedniego dla swojej wartości. Jeśli jest miejsce, zostaje umieszczony we właściwym porządku. Jeżeli strona się zapełni, może być potrzebny podział strony — page split: część wpisów przenoszona jest na nową stronę, a poziom wyżej otrzymuje informację o nowym zakresie.\nPrzykład wyłącznie ilustracyjny: załóżmy, że liść może pomieścić cztery wpisy. Przed dopisaniem 45 ma wartości [30, 40, 42, 50]. Jednym z możliwych podziałów pięciu uporządkowanych wpisów są liście [30, 40] i [42, 45, 50]. Rodzic musi teraz odróżniać zakresy granicą 42. Rzeczywisty wybór podziału zależy od implementacji i rozmiarów wpisów, nie od zasady „zawsze po dwa”.\nJeżeli zabraknie miejsca również u rodzica, zmiana może przejść wyżej. Podział korzenia zwiększa wysokość drzewa. To część wyjaśnienia kosztu indeksu: baza utrzymuje jego uporządkowanie i strukturę także podczas zmian danych. Nie trzeba ręcznie przebudowywać całego indeksu po każdym INSERT.\nTaki opis liści, stron i podziałów odpowiada idei używanej w PostgreSQL. W podręcznikach wariant z odwołaniami do danych w liściach oraz połączonymi liśćmi jest często omawiany jako B+ tree. PostgreSQL nazywa swoją metodę indeksowania B-tree. Na tym wykładzie istotne są mechanizm wyszukania zakresu i koszt utrzymania, a nie implementowanie drzewa od podstaw. Opis struktury indeksu w PostgreSQL.\n\n\nJak to się łączy z trzema kolumnami naszego indeksu?\nW demonstracji kluczem indeksu jest cała trójka:\n(edition_id, status, participant_id)\nTrójki porównuje się w kolejności kolumn, podobnie jak osoby na liście według nazwiska, potem imienia, a dopiero na końcu dodatkowego identyfikatora. Najpierw porównywana jest edycja. Przy równej edycji porównywany jest status. Dopiero przy zgodności obu tych elementów porównywany jest uczestnik.\nPrzykładowy fragment porządku, zapisany dla zilustrowania zasady, wygląda tak:\n(41, confirmed, 9000)\n(42, cancelled,   41)\n(42, cancelled,   42)\n(42, confirmed, 1041)\n(42, confirmed, 1042)\n(43, cancelled,   42)\nMniejszy identyfikator uczestnika nie przesuwa zapisu z edycji 43 przed edycję 42, bo pierwszeństwo ma pierwsza kolumna. Dwa warunki równości — edycja 42 oraz status confirmed — wskazują spójny fragment takiego porządku. W tym fragmencie uczestnicy są już uporządkowani rosnąco. To właśnie powód wyboru kolejności kolumn w demonstracji.\nTrzy kolumny nie oznaczają trzech poziomów drzewa. Korzeń nie jest „kolumną edycja”, kolejny poziom „kolumną status”, a liść „kolumną uczestnik”. Wpisy są porządkowane według wspólnego klucza, a poziomy wynikają z podziału indeksu na strony i z jego rozmiaru. Rysunek wyszukiwania po jednej liczbie upraszczał porównywanie kluczy, nie zmieniał tej zasady.\n\n\nCo ten rysunek pozwala wywnioskować?\n\nSzukanie małego zakresu pozwala pominąć dużą część indeksu i tabeli.\nZnalezienie wartości nie oznacza jeszcze zwrócenia wszystkich potrzebnych danych.\nWyszukiwanie po samym statusie słabo pasuje do indeksu zaczynającego się od edycji: ten sam status występuje w wielu oddzielnych grupach edycji.\nOdczyt prawie całej tabeli nadal oznacza dużo pracy, niezależnie od szybkiego odnalezienia pierwszego pasującego wpisu.\nIndeks wymaga utrzymania przy zmianach; dlatego dodajemy go dla uzasadnionych potrzeb, a następnie sprawdzamy plan.\n\n\n\nAnimacja: skan i wyszukanie przez indeks\nPoniższa animacja przedstawia model ideowy porównania. Liczba kroków na rysunku nie jest pomiarem czasu, stron dyskowych ani buforów PostgreSQL. Wyszukiwanie pojedynczej wartości jest uproszczeniem; rzeczywisty raport może potrzebować wielu pasujących wpisów i dodatkowego odczytu tabeli.\n\nPo znalezieniu odwołania w indeksie silnik często musi jeszcze sięgnąć do wiersza w tabeli. W pewnych warunkach plan może odczytać potrzebne wartości z samego indeksu. To wyjaśnia, dlaczego „znaleziono w indeksie” i „gotowy wynik zapytania” nie zawsze są tym samym etapem.",
+    "text": "Indeks: dodatkowa droga do danych\nIndeks jest dodatkową strukturą pozwalającą odnaleźć dane według określonych wartości. Można go porównać do uporządkowanego skorowidza: zamiast odczytać wszystkie strony książki, najpierw szukamy hasła i dostajemy wskazanie miejsca. W bazie struktura jest utrzymywana automatycznie przy zmianach danych.\nNajczęstszy indeks PostgreSQL jest oparty na B-tree, zrównoważonej strukturze drzewiastej przechowującej uporządkowane klucze. „Drzewo” oznacza wielopoziomową organizację informacji: na wyższych poziomach wybierany jest właściwy zakres, a na niższych odnajdywane są poszukiwane wartości. Nie jest to drzewo binarne — węzeł może kierować do wielu zakresów.\nIstotne są dwie własności. Po pierwsze, do odnalezienia niewielkiego zakresu nie trzeba zwykle przeglądać całej struktury. Po drugie, uporządkowanie kluczy pomaga nie tylko przy równości, lecz także przy warunkach zakresowych oraz niektórych sortowaniach. Nadal trzeba jednak obsłużyć wszystkie wymagane wyniki. Jeśli pasuje bardzo wiele wierszy, koszt ich pobrania może dominować nad kosztem samego znalezienia początku zakresu.\nIndeks zajmuje miejsce i zwiększa pracę przy zapisie. INSERT może wymagać dopisania informacji także do kilku indeksów, a zmiana indeksowanej wartości wymaga utrzymania ich zgodności. Indeks nie jest bezpłatną kopią, którą należy dodać do każdej kolumny.\n\nJak zbudowane jest B-tree?\nB-tree (B-drzewo) jest uporządkowaną, zrównoważoną strukturą wyszukiwania. Zamiast trzymać wszystkie wartości w jednej długiej liście do przeglądania, dzieli je na mniejsze zakresy. Informacje o granicach zakresów pozwalają wybrać właściwy fragment, a następnie powtarzać ten wybór na kolejnych poziomach. Nazwa nie oznacza binary tree: węzeł może mieć znacznie więcej niż dwoje dzieci.\nDo zrozumienia schematu wystarczą cztery pojęcia:\n\n\n\n\n\n\n\nPojęcie\nZnaczenie\n\n\n\n\nKorzeń — root\nPunkt rozpoczęcia wyszukiwania; wskazuje, w którym głównym zakresie należy szukać.\n\n\nWęzeł wewnętrzny — internal node\nZawiera wartości rozdzielające zakresy, czyli separatory, oraz odwołania do niższych poziomów.\n\n\nLiść — leaf\nNajniższy poziom. W indeksie PostgreSQL zawiera klucze i odwołania do wierszy tabeli.\n\n\nKlucz indeksu — index key\nWartość lub zestaw wartości, według których uporządkowano indeks. Nie musi to być klucz główny tabeli.\n\n\n\nW bazie węzły są przechowywane na stronach indeksu. Jedna strona może zawierać wiele wpisów. Na rysunku pokazano ich tylko kilka, aby dało się prześledzić algorytm bez znajomości formatu plików PostgreSQL.\n\n\n\n\n\n\nflowchart TB\n    R[\"Korzeń: separatory 30 i 60\"]\n    A[\"Liść A: 10 · 20 · 25\"]\n    B[\"Liść B: 30 · 40 · 42 · 50\"]\n    C[\"Liść C: 60 · 70 · 90\"]\n    R --&gt;|\"klucz &lt; 30\"| A\n    R --&gt;|\"30 ≤ klucz &lt; 60\"| B\n    R --&gt;|\"klucz ≥ 60\"| C\n    A &lt;-.-&gt; B\n    B &lt;-.-&gt; C\n    style B fill:#dff2e8,stroke:#187653,stroke-width:3px\n\n\n\n\n\n\nTo schemat ideowy indeksu jednej kolumny, z odręcznie dobranymi granicami. Nie jest zrzutem stron naszej bazy ani regułą dokładnego rozmieszczenia wartości przez PostgreSQL. Każdej wartości w liściu należy dodatkowo wyobrazić sobie odwołanie do odpowiedniego wiersza tabeli. W rzeczywistym nieunikalnym indeksie tej samej wartości może odpowiadać wiele wierszy.\nW małym drzewie korzeń może wskazywać bezpośrednio liście, jak na rysunku. W większym między nimi występują kolejne poziomy węzłów wewnętrznych. Zrównoważenie oznacza, że wszystkie liście znajdują się na tej samej odległości od korzenia. Nie oznacza, że każdy liść ma identyczną liczbę wpisów.\n\n\nSzukanie wartości 42 krok po kroku\nZałóżmy warunek edition_id = 42. Dla uproszczenia rysunek reprezentuje indeks tylko po edition_id.\n\nOdczyt korzenia. Widać granice 30 i 60. Liczba 42 należy do środkowego zakresu: jest nie mniejsza niż 30 i mniejsza niż 60.\nPrzejście do liścia B. Nie przeglądamy liści A i C. W liściu B odnajdujemy wpis 42 wśród uporządkowanych wartości 30, 40, 42 i 50.\nOdczyt odwołania do danych. Wpis indeksowy pozwala odnaleźć wiersz tabeli. Jeżeli kilka zapisów ma tę samą edycję 42, trzeba obsłużyć wszystkie pasujące wpisy, które mogą zajmować także sąsiednie strony.\nDokończenie zapytania. Silnik odczytuje potrzebne dane i sprawdza pozostałe wymagania zapytania. Indeks tylko po edycji nie rozstrzyga sam, czy zapis ma status confirmed.\n\nOszczędność polega na pominięciu niepasujących zakresów. W większym drzewie kolejny węzeł wewnętrzny ponownie zawęża zakres, zamiast wymagać przeglądu całej tabeli. Liczba poziomów rośnie znacznie wolniej niż liczba wpisów. To nie znaczy, że wynik zawierający tysiące wierszy staje się równie tani jak wynik jednowierszowy: po odnalezieniu początku nadal trzeba odczytać i zwrócić wszystkie dopasowania.\n\n\nDlaczego B-tree pomaga również przy zakresie?\nDla warunku edition_id BETWEEN 40 AND 70 oba końce zakresu są włączone. W pokazanym przykładzie poszukiwane wartości to 40, 42, 50, 60 i 70.\nNajpierw schodzimy od korzenia do miejsca, w którym zaczyna się zakres. Następnie czytamy kolejne wpisy liścia B i przechodzimy do sąsiedniego liścia C. Kończymy po przekroczeniu wartości 70. Nie trzeba rozpoczynać wyszukiwania od korzenia osobno dla każdej kolejnej wartości.\nPrzerywane strzałki na rysunku przedstawiają przejścia między sąsiednimi liśćmi. Uporządkowanie i takie połączenia pomagają w odczycie zakresu. Wyjaśniają także możliwość dostarczenia wartości w kolejności zgodnej z indeksem. Nie gwarantują jednak, że każde ORDER BY zostanie obsłużone bez sortowania: liczą się kolumny, kierunek porządku i wybrany plan.\n\n\nCo dzieje się podczas wstawiania?\nNowy wpis trafia do liścia odpowiedniego dla swojej wartości. Jeśli jest miejsce, zostaje umieszczony we właściwym porządku. Jeżeli strona się zapełni, może być potrzebny podział strony — page split: część wpisów przenoszona jest na nową stronę, a poziom wyżej otrzymuje informację o nowym zakresie.\nPrzykład wyłącznie ilustracyjny: załóżmy, że liść może pomieścić cztery wpisy. Przed dopisaniem 45 ma wartości [30, 40, 42, 50]. Jednym z możliwych podziałów pięciu uporządkowanych wpisów są liście [30, 40] i [42, 45, 50]. Rodzic musi teraz odróżniać zakresy granicą 42. Rzeczywisty wybór podziału zależy od implementacji i rozmiarów wpisów, nie od zasady „zawsze po dwa”.\nJeżeli zabraknie miejsca również u rodzica, zmiana może przejść wyżej. Podział korzenia zwiększa wysokość drzewa. To część wyjaśnienia kosztu indeksu: baza utrzymuje jego uporządkowanie i strukturę także podczas zmian danych. Nie trzeba ręcznie przebudowywać całego indeksu po każdym INSERT.\nTaki opis liści, stron i podziałów odpowiada idei używanej w PostgreSQL. W podręcznikach wariant z odwołaniami do danych w liściach oraz połączonymi liśćmi jest często omawiany jako B+ tree. PostgreSQL nazywa swoją metodę indeksowania B-tree. Na tym wykładzie istotne są mechanizm wyszukania zakresu i koszt utrzymania, a nie implementowanie drzewa od podstaw. Opis struktury indeksu w PostgreSQL.\n\n\nJak to się łączy z trzema kolumnami naszego indeksu?\nW demonstracji kluczem indeksu jest cała trójka:\n(edition_id, status, participant_id)\nTrójki porównuje się w kolejności kolumn, podobnie jak osoby na liście według nazwiska, potem imienia, a dopiero na końcu dodatkowego identyfikatora. Najpierw porównywana jest edycja. Przy równej edycji porównywany jest status. Dopiero przy zgodności obu tych elementów porównywany jest uczestnik.\nPrzykładowy fragment porządku, zapisany dla zilustrowania zasady, wygląda tak:\n(41, confirmed, 9000)\n(42, cancelled,   41)\n(42, cancelled,   42)\n(42, confirmed, 1041)\n(42, confirmed, 1042)\n(43, cancelled,   42)\nMniejszy identyfikator uczestnika nie przesuwa zapisu z edycji 43 przed edycję 42, bo pierwszeństwo ma pierwsza kolumna. Dwa warunki równości — edycja 42 oraz status confirmed — wskazują spójny fragment takiego porządku. W tym fragmencie uczestnicy są już uporządkowani rosnąco. To właśnie powód wyboru kolejności kolumn w demonstracji.\nTrzy kolumny nie oznaczają trzech poziomów drzewa. Korzeń nie jest „kolumną edycja”, kolejny poziom „kolumną status”, a liść „kolumną uczestnik”. Wpisy są porządkowane według wspólnego klucza, a poziomy wynikają z podziału indeksu na strony i z jego rozmiaru. Rysunek wyszukiwania po jednej liczbie upraszczał porównywanie kluczy, nie zmieniał tej zasady.\n\n\nCo ten rysunek pozwala wywnioskować?\n\nSzukanie małego zakresu pozwala pominąć dużą część indeksu i tabeli.\nZnalezienie wartości nie oznacza jeszcze zwrócenia wszystkich potrzebnych danych.\nWyszukiwanie po samym statusie słabo pasuje do indeksu zaczynającego się od edycji: ten sam status występuje w wielu oddzielnych grupach edycji.\nOdczyt prawie całej tabeli nadal oznacza dużo pracy, niezależnie od szybkiego odnalezienia pierwszego pasującego wpisu.\nIndeks wymaga utrzymania przy zmianach; dlatego dodajemy go dla uzasadnionych potrzeb, a następnie sprawdzamy plan.\n\n\n\nAnimacja: skan i wyszukanie przez indeks\nPoniższa animacja przedstawia model ideowy porównania. Liczba kroków na rysunku nie jest pomiarem czasu, stron dyskowych ani buforów PostgreSQL. Wyszukiwanie pojedynczej wartości jest uproszczeniem; rzeczywisty raport może potrzebować wielu pasujących wpisów i dodatkowego odczytu tabeli.\n\nPo znalezieniu odwołania w indeksie silnik często musi jeszcze sięgnąć do wiersza w tabeli. W pewnych warunkach plan może odczytać potrzebne wartości z samego indeksu. To wyjaśnia, dlaczego „znaleziono w indeksie” i „gotowy wynik zapytania” nie zawsze są tym samym etapem.",
     "crumbs": [
       "Wykłady",
       "Projekt fizyczny, indeksy i plany zapytań"
@@ -394,7 +394,7 @@
     "href": "lectures/wyklad2.html#model-ośrodka-dąb-przykład-całościowy",
     "title": "Projektowanie koncepcyjne – model ER (Entity-Relationship)",
     "section": "Model ośrodka „Dąb” — przykład całościowy",
-    "text": "Model ośrodka „Dąb” — przykład całościowy\nPrzyjmujemy reguły uzgodnione na pierwszych zajęciach: kurs ma edycje; każda edycja ma jedną salę i jednego prowadzącego; uczestnik może mieć najwyżej jeden zapis do tej samej edycji. Status zapisu to confirmed lub cancelled.\n\nKrok 1 — ustalamy znaczenie pojęć i atrybutów\n\n\n\n\n\n\n\n\nTyp encji\nCo reprezentuje jeden obiekt?\nPrzykładowe atrybuty\n\n\n\n\nUczestnik\nJedną osobę korzystającą ze szkoleń\nIdentyfikator, imię, nazwisko\n\n\nKurs\nJeden temat szkolenia\nIdentyfikator, nazwa, opis\n\n\nEdycja\nJedno przeprowadzenie kursu\nIdentyfikator, początek, koniec, limit\n\n\nProwadzący\nOsobę prowadzącą zajęcia\nIdentyfikator, imię, nazwisko\n\n\nSala\nJedno pomieszczenie\nIdentyfikator, oznaczenie, pojemność\n\n\nZapis\nPowiązanie uczestnika z konkretną edycją\nStatus; tożsamość określona parą uczestnik–edycja\n\n\n\nTo przykładowy model koncepcyjny, nie lista gotowych kolumn do bezrefleksyjnego przepisania. Na następnym etapie zdecydujemy, jak przedstawić odwołania i klucze w tabelach.\n\n\nKrok 2 — czytamy powiązania w obie strony\n\n\n\n\n\n\n\n\nZwiązek\nPierwszy kierunek\nDrugi kierunek\n\n\n\n\nKurs–Edycja\nKurs może mieć 0..N edycji\nEdycja dotyczy dokładnie jednego kursu\n\n\nProwadzący–Edycja\nProwadzący może prowadzić 0..N edycji\nEdycja ma dokładnie jednego prowadzącego\n\n\nSala–Edycja\nSala może gościć 0..N edycji w różnych terminach\nEdycja ma dokładnie jedną salę\n\n\nUczestnik–Zapis\nUczestnik może mieć 0..N zapisów\nZapis należy do dokładnie jednego uczestnika\n\n\nEdycja–Zapis\nEdycja może mieć 0..N zapisów\nZapis dotyczy dokładnie jednej edycji\n\n\n\nDla kursu bez edycji i prowadzącego bez przydziału przyjmujemy możliwość wcześniejszego utworzenia wpisu w katalogu. To jawne założenie tego przykładu. Nie wynika ono z samej nazwy „kurs” czy „prowadzący”.\n\n\nKrok 3 — przedstawiamy diagram\nPoniżej używamy notacji Crow’s Foot i wyodrębniamy Zapis jako encję asocjacyjną. Prostokąty opisują pojęcia, nie zobowiązują jeszcze do konkretnej składni SQL.\n\n\n\n\n\nerDiagram\n    KURS ||--o{ EDYCJA : \"ma\"\n    PROWADZACY ||--o{ EDYCJA : \"prowadzi\"\n    SALA ||--o{ EDYCJA : \"gosci\"\n    UCZESTNIK ||--o{ ZAPIS : \"ma\"\n    EDYCJA ||--o{ ZAPIS : \"obejmuje\"\n\n\n\n\n\n\nOdczyt ostatniej linii: każda edycja może obejmować zero lub wiele zapisów, a każdy zapis dotyczy dokładnie jednej edycji. Odczyt połączenia z salą nie oznacza zgody na kilka zajęć jednocześnie — diagram nie pokazuje jeszcze ograniczeń czasowych.\n\n\nKrok 4 — dopisujemy reguły, których nie wyraża sama linia\n\nPara uczestnik–edycja nie może wystąpić jako dwa różne zapisy.\nLimit edycji jest dodatni i nie większy od pojemności jej sali.\nLiczba potwierdzonych zapisów nie może przekroczyć limitu.\nNakładające się edycje nie mogą korzystać z tej samej sali ani prowadzącego. Koniec jednych zajęć może być początkiem następnych.\nAnulowanie zmienia status konkretnego zapisu; nie usuwa uczestnika ani jego innych zapisów.\nPonowne zgłoszenie do tej samej edycji aktualizuje istniejący zapis po sprawdzeniu miejsc. Przechowujemy aktualny status, nie pełny dziennik jego zmian.\n\nDwa związki 1:N nie gwarantują jeszcze unikalności pary uczestnik–edycja. Dlatego tę regułę zapisujemy osobno. Na etapie implementacji trzeba będzie dobrać dla niej odpowiedni mechanizm.\n\n\nKrok 5 — sprawdzamy model na zdarzeniach\n\nPlanowanie pustej E3: musi być możliwe bez dopisywania fikcyjnego uczestnika.\nRezygnacja Bartka z E2: zmienia się jego zapis do E2; potwierdzony zapis do E1 pozostaje.\nPowrót Bartka do E2: sprawdzamy wolne miejsce i zmieniamy istniejący zapis. Nie tworzymy drugiej kopii tej samej pary.\nDodanie kolejnej edycji K1: nie wymaga kopiowania całego opisu kursu jako nowego tematu.\nPrzydzielenie jednej sali do dwóch nakładających się edycji: liczności same tego nie wykryją; potrzebna jest dodatkowa reguła czasowa.\n\nModel oceniamy przez takie sytuacje, a nie przez estetykę prostokątów.",
+    "text": "Model ośrodka „Dąb” — przykład całościowy\nPrzyjmujemy reguły uzgodnione na pierwszych zajęciach: kurs ma edycje; każda edycja ma jedną salę i jednego prowadzącego; uczestnik może mieć najwyżej jeden zapis do tej samej edycji. Status zapisu to confirmed lub cancelled.\n\nKrok 1 — ustalamy znaczenie pojęć i atrybutów\n\n\n\n\n\n\n\n\nTyp encji\nCo reprezentuje jeden obiekt?\nPrzykładowe atrybuty\n\n\n\n\nUczestnik\nJedną osobę korzystającą ze szkoleń\nIdentyfikator, imię, nazwisko\n\n\nKurs\nJeden temat szkolenia\nIdentyfikator, nazwa, opis\n\n\nEdycja\nJedno przeprowadzenie kursu\nIdentyfikator, początek, koniec, limit\n\n\nProwadzący\nOsobę prowadzącą zajęcia\nIdentyfikator, imię, nazwisko\n\n\nSala\nJedno pomieszczenie\nIdentyfikator, oznaczenie, pojemność\n\n\nZapis\nPowiązanie uczestnika z konkretną edycją\nStatus; tożsamość określona parą uczestnik–edycja\n\n\n\nTo przykładowy model koncepcyjny, nie lista gotowych kolumn do bezrefleksyjnego przepisania. Na następnym etapie zdecydujemy, jak przedstawić odwołania i klucze w tabelach.\n\n\nKrok 2 — czytamy powiązania w obie strony\n\n\n\n\n\n\n\n\nZwiązek\nPierwszy kierunek\nDrugi kierunek\n\n\n\n\nKurs–Edycja\nKurs może mieć 0..N edycji\nEdycja dotyczy dokładnie jednego kursu\n\n\nProwadzący–Edycja\nProwadzący może prowadzić 0..N edycji\nEdycja ma dokładnie jednego prowadzącego\n\n\nSala–Edycja\nSala może gościć 0..N edycji w różnych terminach\nEdycja ma dokładnie jedną salę\n\n\nUczestnik–Zapis\nUczestnik może mieć 0..N zapisów\nZapis należy do dokładnie jednego uczestnika\n\n\nEdycja–Zapis\nEdycja może mieć 0..N zapisów\nZapis dotyczy dokładnie jednej edycji\n\n\n\nDla kursu bez edycji i prowadzącego bez przydziału przyjmujemy możliwość wcześniejszego utworzenia wpisu w katalogu. To jawne założenie tego przykładu. Nie wynika ono z samej nazwy „kurs” czy „prowadzący”.\n\n\nKrok 3 — przedstawiamy diagram\nPoniżej używamy notacji Crow’s Foot i wyodrębniamy Zapis jako encję asocjacyjną. Prostokąty opisują pojęcia, nie zobowiązują jeszcze do konkretnej składni SQL.\n\n\n\n\n\n\nerDiagram\n    KURS ||--o{ EDYCJA : \"ma\"\n    PROWADZACY ||--o{ EDYCJA : \"prowadzi\"\n    SALA ||--o{ EDYCJA : \"gosci\"\n    UCZESTNIK ||--o{ ZAPIS : \"ma\"\n    EDYCJA ||--o{ ZAPIS : \"obejmuje\"\n\n\n\n\n\n\nOdczyt ostatniej linii: każda edycja może obejmować zero lub wiele zapisów, a każdy zapis dotyczy dokładnie jednej edycji. Odczyt połączenia z salą nie oznacza zgody na kilka zajęć jednocześnie — diagram nie pokazuje jeszcze ograniczeń czasowych.\n\n\nKrok 4 — dopisujemy reguły, których nie wyraża sama linia\n\nPara uczestnik–edycja nie może wystąpić jako dwa różne zapisy.\nLimit edycji jest dodatni i nie większy od pojemności jej sali.\nLiczba potwierdzonych zapisów nie może przekroczyć limitu.\nNakładające się edycje nie mogą korzystać z tej samej sali ani prowadzącego. Koniec jednych zajęć może być początkiem następnych.\nAnulowanie zmienia status konkretnego zapisu; nie usuwa uczestnika ani jego innych zapisów.\nPonowne zgłoszenie do tej samej edycji aktualizuje istniejący zapis po sprawdzeniu miejsc. Przechowujemy aktualny status, nie pełny dziennik jego zmian.\n\nDwa związki 1:N nie gwarantują jeszcze unikalności pary uczestnik–edycja. Dlatego tę regułę zapisujemy osobno. Na etapie implementacji trzeba będzie dobrać dla niej odpowiedni mechanizm.\n\n\nKrok 5 — sprawdzamy model na zdarzeniach\n\nPlanowanie pustej E3: musi być możliwe bez dopisywania fikcyjnego uczestnika.\nRezygnacja Bartka z E2: zmienia się jego zapis do E2; potwierdzony zapis do E1 pozostaje.\nPowrót Bartka do E2: sprawdzamy wolne miejsce i zmieniamy istniejący zapis. Nie tworzymy drugiej kopii tej samej pary.\nDodanie kolejnej edycji K1: nie wymaga kopiowania całego opisu kursu jako nowego tematu.\nPrzydzielenie jednej sali do dwóch nakładających się edycji: liczności same tego nie wykryją; potrzebna jest dodatkowa reguła czasowa.\n\nModel oceniamy przez takie sytuacje, a nie przez estetykę prostokątów.",
     "crumbs": [
       "Wykłady",
       "Projektowanie koncepcyjne – model ER (Entity-Relationship)"
@@ -469,7 +469,17 @@
     "href": "index.html#kalendarz-semestr-zimowy-20262027",
     "title": "Informacje ogólne",
     "section": "Kalendarz — semestr zimowy 2026/2027",
-    "text": "Kalendarz — semestr zimowy 2026/2027\n\nWykłady\n\n\n\nTermin\nWymiar\n\n\n\n\n2 października 2026\n2 × 45 min\n\n\n8 października 2026\n2 × 45 min\n\n\n15 października 2026\n2 × 45 min\n\n\n16 października 2026\n2 × 45 min\n\n\n22 października 2026\n2 × 45 min\n\n\n28 października 2026\n2 × 45 min\n\n\n4 listopada 2026\n2 × 45 min\n\n\n\nŁącznie: 7 spotkań, czyli 14 × 45 minut (14 godzin dydaktycznych).\n\n\nLaboratoria\n\n\n\n\n\n\n\n\nTermin\nWymiar\nInformacja\n\n\n\n\n17 listopada 2026\n—\nZajęcia zostaną przeniesione lub odrobione w innym terminie. Termin zastępczy zostanie podany.\n\n\n7 grudnia 2026\n6 × 45 min\nZgodnie z planem.\n\n\n25 stycznia 2027\n6 × 45 min\nZgodnie z planem.\n\n\n\nInformacja o przeniesieniu dotyczy wyłącznie zajęć z 17 listopada. Godziny rozpoczęcia i sale sprawdźcie w planie zajęć swojej grupy.",
+    "text": "Kalendarz — semestr zimowy 2026/2027\n\nWykłady\n\n\n\nTermin\nWymiar\n\n\n\n\n2 października 2026\n2 × 45 min\n\n\n8 października 2026\n2 × 45 min\n\n\n15 października 2026\n2 × 45 min\n\n\n16 października 2026\n2 × 45 min\n\n\n22 października 2026\n2 × 45 min\n\n\n28 października 2026\n2 × 45 min\n\n\n4 listopada 2026\n2 × 45 min\n\n\n\nŁącznie: 7 spotkań, czyli 14 × 45 minut (14 godzin dydaktycznych).\n\n\nLaboratoria\n\n\n\n\n\n\n\n\nTermin\nWymiar\nInformacja\n\n\n\n\n17 listopada 2026\n—\nZajęcia zostaną przeniesione lub odrobione w innym terminie. Termin zastępczy zostanie podany.\n\n\n7 grudnia 2026\n4 × 90 min\nLaboratorium PostgreSQL i pgAdmin — aktualny plan zajęć.\n\n\n25 stycznia 2027\n6 × 45 min\nZgodnie z planem.\n\n\n\nInformacja o przeniesieniu dotyczy wyłącznie zajęć z 17 listopada. Godziny rozpoczęcia i sale sprawdźcie w planie zajęć swojej grupy.",
+    "crumbs": [
+      "Informacje ogólne"
+    ]
+  },
+  {
+    "objectID": "index.html#laboratorium-7-grudnia",
+    "href": "index.html#laboratorium-7-grudnia",
+    "title": "Informacje ogólne",
+    "section": "Laboratorium — 7 grudnia",
+    "text": "Laboratorium — 7 grudnia\nOtwórz pakiet czterech bloków po 90 minut: pgAdmin krok po kroku, podstawy SQL, projekt schematu, JOIN, grupowanie i podzapytania na bazie ośrodka „Dąb”.\nPobierz bazę ćwiczeniową — jeden plik SQL. Pracujemy w pgAdmin i PostgreSQL zainstalowanych na komputerach z Windowsem.",
     "crumbs": [
       "Informacje ogólne"
     ]
@@ -502,6 +512,424 @@
     "text": "Ostatni wykład — 4 listopada\nPodzapytania, JOIN-y i widoki: jak z wyniku jednego zapytania zbudować następne, kiedy JOIN powiela wiersze i jak zapisać raport jako widok. Materiał zawiera film z kolejnymi etapami wyboru danych, test z wykładu 6 oraz kompletny pokaz PostgreSQL z oczekiwanymi wynikami.",
     "crumbs": [
       "Informacje ogólne"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html",
+    "href": "cwiczenia/postgresql/pgadmin.html",
+    "title": "pgAdmin krok po kroku",
+    "section": "",
+    "text": "Plan laboratorium · Blok 1",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#uruchom-pgadmin-na-windowsie",
+    "href": "cwiczenia/postgresql/pgadmin.html#uruchom-pgadmin-na-windowsie",
+    "title": "pgAdmin krok po kroku",
+    "section": "1. Uruchom pgAdmin na Windowsie",
+    "text": "1. Uruchom pgAdmin na Windowsie\nW menu Start wyszukaj pgAdmin 4 i uruchom aplikację. Jeżeli pojawi się prośba o hasło główne pgAdmin, użyj hasła ustalonego na stanowisku; nie jest to hasło użytkownika PostgreSQL. PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.\n\n\n\nMapa orientacyjna pgAdmin, przygotowana do tego laboratorium. To schemat, nie zrzut lokalnej sesji.\n\n\nNazwy przycisków sprawdzaj po najechaniu kursorem. Układ paneli może się różnić w zależności od szerokości okna i zapisanych preferencji. Na początku korzystamy z Object Explorer i Query Tool.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#rozwiń-serwer-i-wybierz-bazę",
+    "href": "cwiczenia/postgresql/pgadmin.html#rozwiń-serwer-i-wybierz-bazę",
+    "title": "pgAdmin krok po kroku",
+    "section": "2. Rozwiń serwer i wybierz bazę",
+    "text": "2. Rozwiń serwer i wybierz bazę\n\nW lewym panelu rozwiń Servers i serwer PostgreSQL dostępny na stanowisku. Podaj hasło użytkownika bazy, jeżeli pgAdmin o nie poprosi.\nRozwiń Databases. Jeżeli baza nie jest przydzielona, kliknij prawym przyciskiem Databases → Create → Database, wpisz prba_lab i wybierz Save. Na wspólnym serwerze użyj nazwy przydzielonej parze przez prowadzącego.\nKliknij swoją bazę. Jeśli jej nie widać, wybierz Refresh na Databases.\nSchemat dab pojawi się dopiero po imporcie z kroku 4 tej instrukcji. Wtedy rozwiń Schemas → dab → Tables i odszukaj courses i enrollments.\n\n\n\n\nHierarchia obiektów i ich znaczenie.\n\n\nNie zakładaj, że kliknięcie innej bazy przełącza połączenie już otwartej karty Query Tool. Każda karta ma własne połączenie. W razie wątpliwości wykonaj:\nSELECT current_database(), current_user;\nOczekujemy nazwy Twojej bazy, np. prba_lab lub prba_lab_07, oraz użytkownika przydzielonego na stanowisku. Nie zakładaj konkretnej nazwy użytkownika.\n\n\n\n\n\n\nAdnotacjaGdy serwer nie jest zarejestrowany\n\n\n\nKliknij prawym przyciskiem Servers → Register → Server. W General wpisz nazwę wyświetlaną, np. PostgreSQL — laboratorium. W Connection wpisz dane prowadzącego: host, port, maintenance database, username i password. Dla PostgreSQL działającego na tym samym komputerze host to zwykle localhost, port zwykle 5432, a maintenance database postgres. Na serwerze wspólnym host i port mogą być inne. Nie zgaduj hasła; użyj danych stanowiska.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#otwórz-query-tool",
+    "href": "cwiczenia/postgresql/pgadmin.html#otwórz-query-tool",
+    "title": "pgAdmin krok po kroku",
+    "section": "3. Otwórz Query Tool",
+    "text": "3. Otwórz Query Tool\nKliknij prawym przyciskiem swoją bazę, np. prba_lab, i wybierz Query Tool. Alternatywnie zaznacz bazę i użyj Tools → Query Tool. W edytorze wpisz:\nSELECT 'Dąb' AS project, 2 + 3 AS result;\nZaznacz całe polecenie wraz ze średnikiem. Kliknij Execute script na pasku narzędzi. W Data Output powinien pojawić się jeden wiersz: Dąb, 5. Przy następnym wykonaniu zaznacz inny fragment i zobacz, że wynik odpowiada wyłącznie wysłanemu SQL.\npgAdmin rozróżnia wykonanie skryptu i zapytania pod kursorem. Na tych zajęciach zaznaczaj kod i używaj Execute script, aby zawsze wiedzieć, co wysyłasz. Skróty klawiaturowe mogą zależeć od platformy i preferencji; posługuj się nazwą przycisku w podpowiedzi.\nDla porównania zobacz rzeczywisty ekran w oficjalnej dokumentacji: okno Query Tool i edytor SQL. Te obrazy wymagają Internetu; schematy orientacyjne są częścią strony kursu.\n\n\n\nRzeczywiste okno Query Tool. Źródło: dokumentacja pgAdmin 4 9.18; przykład nie przedstawia bazy „Dąb”.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#wgraj-strukturę-i-dane-z-pliku-sql",
+    "href": "cwiczenia/postgresql/pgadmin.html#wgraj-strukturę-i-dane-z-pliku-sql",
+    "title": "pgAdmin krok po kroku",
+    "section": "4. Wgraj strukturę i dane z pliku SQL",
+    "text": "4. Wgraj strukturę i dane z pliku SQL\n\nPobierz prba-lab-baza.sql do folderu Pobrane. To zwykły plik tekstowy SQL, nie backup do opcji Restore.\nW Query Tool otwartym na Twojej pustej bazie wybierz Open File.\nWskaż plik w Windowsie, np. C:\\Users\\Student\\Downloads\\prba-lab-baza.sql. Dokładna nazwa użytkownika i folderu zależy od stanowiska.\nUsuń zaznaczenie fragmentu tekstu, aby Execute script wysłał cały plik, i kliknij Execute script. Nie wybieraj wykonania tylko zapytania pod kursorem.\nSprawdź Messages i wynik końcowego SELECT. Jeśli nie ma błędów, odśwież Schemas → dab → Tables w swojej bazie.\n\nOczekiwane liczby tabel: participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8. Skrypt tworzy tabele i wstawia dane w jednej transakcji. Końcowy SELECT jest kontrolą, a nie kolejnym importem.\nImport wykonujemy raz. Gdy dab już istnieje, nie ponawiaj całego pliku. Po błędzie w transakcji wykonaj osobno ROLLBACK;, odczytaj pierwszy błąd w Messages i zgłoś go prowadzącemu. Nie kasuj bazy ani schematu, żeby zacząć ponownie.\nMożesz osobno sprawdzić statusy:\nSELECT status, count(*)\nFROM dab.enrollments\nGROUP BY status\nORDER BY status;\nKontrola: confirmed = 6, cancelled = 2.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#obejrzyj-tabelę-przez-interfejs",
+    "href": "cwiczenia/postgresql/pgadmin.html#obejrzyj-tabelę-przez-interfejs",
+    "title": "pgAdmin krok po kroku",
+    "section": "5. Obejrzyj tabelę przez interfejs",
+    "text": "5. Obejrzyj tabelę przez interfejs\nW Schemas → dab → Tables kliknij prawym przyciskiem participants. Wybierz View/Edit Data → All Rows. Obejrzyj sześć rekordów i brakujące adresy email. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:\nSELECT participant_id, name, email\nFROM dab.participants\nORDER BY participant_id;\nInterfejs i SQL pokazują te same fakty, lecz bez ORDER BY kolejność wierszy nie jest gwarantowana. Rozwiń participants → Columns, a potem Constraints. Odszukaj PK i unikalność email. W enrollments → Constraints zobaczysz także klucze obce i ograniczenie statusu.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#rozróżnij-wynik-komunikat-i-błąd",
+    "href": "cwiczenia/postgresql/pgadmin.html#rozróżnij-wynik-komunikat-i-błąd",
+    "title": "pgAdmin krok po kroku",
+    "section": "6. Rozróżnij wynik, komunikat i błąd",
+    "text": "6. Rozróżnij wynik, komunikat i błąd\n\nData Output: wiersze ostatnio odczytanego wyniku.\nMessages: komunikaty serwera, liczba zmienionych wierszy i błędy.\nQuery History: historia wysłanych poleceń; nie zastępuje własnego pliku SQL.\n\nWykonaj celowo:\nSELECT missing_column FROM dab.courses;\nOdczytaj column ... does not exist w Messages. Popraw nazwę na name i wykonaj ponownie. Stary wynik w Data Output nie jest dowodem sukcesu nowego polecenia. Przykład panelu Messages w dokumentacji.\n\n\n\nPanel Messages w pgAdmin. Źródło: dokumentacja pgAdmin 4 9.18; zawartość przykładu różni się od naszego zadania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#sprawdź-auto-commit-i-przećwicz-wycofanie",
+    "href": "cwiczenia/postgresql/pgadmin.html#sprawdź-auto-commit-i-przećwicz-wycofanie",
+    "title": "pgAdmin krok po kroku",
+    "section": "7. Sprawdź Auto commit i przećwicz wycofanie",
+    "text": "7. Sprawdź Auto commit i przećwicz wycofanie\nNa pasku Query Tool odszukaj opcję Auto commit i sprawdź, czy jest włączona. Jeżeli menu oferuje Auto rollback, nie polegaj na tej opcji w zadaniach: po błędzie jawnej transakcji zawsze sprawdź stan i wykonaj ROLLBACK.\nWłączony Auto commit zatwierdza samodzielne instrukcje; jawne BEGIN nadal otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kolejno:\nBEGIN;\nUPDATE dab.participants SET name = 'Test' WHERE participant_id = 'U6';\nSELECT participant_id, name FROM dab.participants WHERE participant_id = 'U6';\nROLLBACK;\nSELECT participant_id, name FROM dab.participants WHERE participant_id = 'U6';\nW środku widzisz Test, po wycofaniu znowu Filip. Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#zapisz-własny-sql-i-wynik",
+    "href": "cwiczenia/postgresql/pgadmin.html#zapisz-własny-sql-i-wynik",
+    "title": "pgAdmin krok po kroku",
+    "section": "8. Zapisz własny SQL i wynik",
+    "text": "8. Zapisz własny SQL i wynik\nOtwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez Save As, np. jako Dokumenty\\PRBA\\pair_07_10.sql. Kolejne bloki zapisuj w osobnych plikach z końcówkami _20.sql, _30.sql i _40.sql. W oknie zapisu wybierz własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj swoje pliki w miejsce wskazane przez prowadzącego.\nWynik tabelaryczny można wyeksportować przyciskiem Save results to file w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#pokaż-strukturę-własnego-schematu",
+    "href": "cwiczenia/postgresql/pgadmin.html#pokaż-strukturę-własnego-schematu",
+    "title": "pgAdmin krok po kroku",
+    "section": "9. Pokaż strukturę własnego schematu",
+    "text": "9. Pokaż strukturę własnego schematu\nPo bloku 2 odśwież Schemas → projekt → Tables. W menu kontekstowym schematu odszukaj ERD For Schema, jeśli jest dostępne w danym układzie pgAdmin. Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki? Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz kontrola kluczy w Constraints.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/pgadmin.html#kontrola-przed-pierwszym-blokiem",
+    "href": "cwiczenia/postgresql/pgadmin.html#kontrola-przed-pierwszym-blokiem",
+    "title": "pgAdmin krok po kroku",
+    "section": "Kontrola przed pierwszym blokiem",
+    "text": "Kontrola przed pierwszym blokiem\nPokaż prowadzącemu bazę połączenia, sześć tabel dab, wynik SELECT 2 + 3, komunikat celowego błędu i własny zapisany plik. Potem otwórz blok 1.\nPodstawa opisów interfejsu: pgAdmin 4 9.18 — Query Tool.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "pgAdmin krok po kroku"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html",
+    "href": "cwiczenia/postgresql/blok4.html",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "",
+    "text": "Plan i dane · Poprzedni blok",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#plan-90-minut",
+    "href": "cwiczenia/postgresql/blok4.html#plan-90-minut",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nTrzy rodzaje pytań i pokaz podzapytania\n\n\n15–40\nZadania 4.1–4.4\n\n\n40–60\nCTE, widok i audyt\n\n\n60–80\nOdbiór projektu przez drugą parę\n\n\n80–90\nIndywidualna obrona i podsumowanie ograniczeń\n\n\n\nPracuj na dab, odpowiedzi zapisuj w 40_work.sql. Widok utworzysz we własnym schemacie projekt. Jeśli nie masz go z bloku 2, wykonaj raz CREATE SCHEMA projekt;.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego",
+    "href": "cwiczenia/postgresql/blok4.html#pokaz-wynik-jednego-pytania-staje-się-częścią-drugiego",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Pokaz: wynik jednego pytania staje się częścią drugiego",
+    "text": "Pokaz: wynik jednego pytania staje się częścią drugiego\nSELECT course_id, name, fee\nFROM dab.courses\nWHERE fee &gt; (SELECT avg(fee) FROM dab.courses)\nORDER BY course_id;\nWewnętrzne zapytanie daje jedną wartość — średnią 387.50. Zewnętrzne wybiera kursy droższe od niej. Zachowujemy te same fakty, ale zamiast ręcznie przepisywać wynik progu wyrażamy zależność w jednym SQL.\n\n\n\n\n\n\n\n\nPotrzeba\nKonstrukcja\nWarunek\n\n\n\n\nPorównanie z jedną wartością\n=, &gt;, &lt; i podzapytanie skalarne\nJedna kolumna, najwyżej jeden wiersz\n\n\nPrzynależność do zbioru\nIN (SELECT ...)\nJedna porównywana kolumna\n\n\nSprawdzenie istnienia powiązania\nEXISTS, NOT EXISTS\nLiczy się obecność wiersza, nie jego kolumny\n\n\nNazwanie etapu raportu\nWITH ... AS (...)\nWynik pośredni o jawnych kolumnach\n\n\n\nPodzapytanie skalarne z wieloma wierszami zgłasza błąd; bez wierszy daje NULL. Nie każde podzapytanie jest skalarne.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.1-próg-z-danych",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.1-próg-z-danych",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.1 — Próg z danych",
+    "text": "Zadanie 4.1 — Próg z danych\nWykonaj pokaz i wyjaśnij wynik. Następnie wybierz kursy o maksymalnej cenie przez podzapytanie z MAX(fee). Nie wpisuj ceny 600 ręcznie.\nKontrola: powyżej średniej K2 i K4; najdroższy K4. Przy dwóch kursach z tą samą maksymalną ceną wariant z MAX zachowa oba.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.2-zbiór-identyfikatorów",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.2-zbiór-identyfikatorów",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.2 — Zbiór identyfikatorów",
+    "text": "Zadanie 4.2 — Zbiór identyfikatorów\nUżyj IN, aby wybrać kursy mające co najmniej jedną edycję z limitem &gt;= 4:\nSELECT c.course_id, c.name\nFROM dab.courses AS c\nWHERE c.course_id IN (\n    SELECT e.course_id\n    FROM dab.editions AS e\n    WHERE e.seat_limit &gt;= 4\n)\nORDER BY c.course_id;\nKontrola: K1, K2, K3, po jednym wierszu. Porównaj z JOIN i wyjaśnij, dlaczego JOIN może zwrócić kurs więcej niż raz. Wewnętrzne powtórzenia IN nie mnożą wierszy zewnętrznych.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.3-exists-i-związek-z-bieżącym-wierszem",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.3-exists-i-związek-z-bieżącym-wierszem",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.3 — EXISTS i związek z bieżącym wierszem",
+    "text": "Zadanie 4.3 — EXISTS i związek z bieżącym wierszem\nZnajdź osoby mające przynajmniej jeden potwierdzony zapis:\nSELECT p.participant_id, p.name\nFROM dab.participants AS p\nWHERE EXISTS (\n    SELECT 1\n    FROM dab.enrollments AS n\n    WHERE n.participant_id = p.participant_id\n      AND n.status = 'confirmed'\n)\nORDER BY p.participant_id;\nWarunek z p.participant_id wiąże podzapytanie z aktualną osobą: to korelacja. SELECT 1 nie oznacza „policz jeden”; EXISTS sprawdza, czy istnieje choć jeden pasujący wiersz. To opis znaczenia, nie obietnica konkretnego planu wykonania.\nKontrola: U1–U5, każdy raz. Usuń warunek korelacji i przewidź błąd logiczny: jeśli istnieje dowolny confirmed, pojawią się wszyscy, także U6.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.4-dwa-różne-znaczenia-pustej-edycji",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.4-dwa-różne-znaczenia-pustej-edycji",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.4 — Dwa różne znaczenia „pustej” edycji",
+    "text": "Zadanie 4.4 — Dwa różne znaczenia „pustej” edycji\nPrzygotuj dwa zapytania NOT EXISTS:\n\nEdycje bez żadnego zapisu.\nEdycje bez potwierdzonego zapisu.\n\nZewnętrzna tabela to dab.editions AS e; wewnętrzna dab.enrollments AS n. W obu wersjach powiąż n.edition_id = e.edition_id; tylko w drugiej dodaj n.status = 'confirmed'.\nKontrola: pierwsze E6, drugie E3 i E6. Sam fakt istnienia anulowanego rekordu nie oznacza zajętego miejsca. Powtórz analogiczne pytanie o kursy bez edycji — wynik K4.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.5-nazwij-etap-przez-cte",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.5-nazwij-etap-przez-cte",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.5 — Nazwij etap przez CTE",
+    "text": "Zadanie 4.5 — Nazwij etap przez CTE\nPrzepisz raport 3.5 tak, aby policzenie potwierdzonych zapisów było osobnym etapem:\nWITH confirmed AS (\n    SELECT edition_id, count(*) AS confirmed_count\n    FROM dab.enrollments\n    WHERE status = 'confirmed'\n    GROUP BY edition_id\n)\nSELECT e.edition_id, e.seat_limit,\n       coalesce(c.confirmed_count, 0) AS confirmed_count,\n       e.seat_limit - coalesce(c.confirmed_count, 0) AS free_places\nFROM dab.editions AS e\nLEFT JOIN confirmed AS c ON c.edition_id = e.edition_id\nORDER BY e.edition_id;\nKontrola: ten sam wynik co w 3.5. Tym razem COUNT policzył wiersze zapisów przed LEFT JOIN; brak grupy w CTE daje NULL po złączeniu, stąd COALESCE. Nie jest tu potrzebna nowa tabela do ręcznej aktualizacji licznika. CTE organizuje zapis zapytania; nie zakładaj automatycznego przyspieszenia.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.6-zapisz-definicję-raportu-jako-widok",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.6-zapisz-definicję-raportu-jako-widok",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.6 — Zapisz definicję raportu jako widok",
+    "text": "Zadanie 4.6 — Zapisz definicję raportu jako widok\nPoprzedź raport 4.5 poleceniem CREATE OR REPLACE VIEW projekt.edition_places AS. W definicji pomiń końcowe ORDER BY; kolejność ustalaj przy odczycie:\nSELECT * FROM projekt.edition_places ORDER BY edition_id;\nW tym zadaniu widok świadomie czyta dab i jest raportem danych referencyjnych. Potem utwórz analogiczny projekt.own_edition_places, zamieniając wszystkie źródła dab na projekt. Tak sprawdzisz również własny schemat z bloku 2.\nW BEGIN ... ROLLBACK anuluj U2–E1 w dab.enrollments i ponownie odczytaj projekt.edition_places. Potwierdzone dla E1 zmienią się z 2 na 1, wolne z 0 na 1. Po ROLLBACK wróci stan bazowy. Nie modyfikuj widoku bezpośrednio.\nWniosek projektowy: widok przechowuje definicję, a zwykły odczyt wykonuje zapytanie. Odczyt wolnego miejsca nie jest jego rezerwacją. Sprawdzenie miejsca i zmiana zapisu wymagają osobnego, poprawnie zsynchronizowanego mechanizmu.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.7 — Audyt reguł obejmujących kilka tabel",
+    "text": "Zadanie 4.7 — Audyt reguł obejmujących kilka tabel\nZnajdź edycje, których seat_limit &gt; rooms.capacity, oraz edycje, których confirmed_count &gt; seat_limit według widoku. W stanie bazowym oba wyniki są puste.\nNa własnym projekcie, w osobnej transakcji, ustaw limit E1 na 3. Sprawdź, że podstawowe CHECK i FK przyjmują zmianę, a raport pojemności ją wykrywa. Wykonaj ROLLBACK. Następnie w nowej transakcji dodaj U6–E1 jako confirmed. Widok własnego projektu ma pokazać 3 osoby przy limicie 2. Wycofaj.\nKontrola: raport ujawnia błąd, lecz go nie blokuje. CHECK pojedynczego wiersza nie porównuje automatycznie edycji z rekordem sali ani liczbą innych zapisów.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#zadanie-4.8-odbiór-przez-drugą-parę",
+    "href": "cwiczenia/postgresql/blok4.html#zadanie-4.8-odbiór-przez-drugą-parę",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Zadanie 4.8 — Odbiór przez drugą parę",
+    "text": "Zadanie 4.8 — Odbiór przez drugą parę\nPrzekaż diagram, cały skrypt budowy projekt z danymi i zapytania. Druga para korzysta z własnej bazy lub uzgodnionego, świeżego schematu (np. odbior_07 po konsekwentnej zmianie prefiksów). Nie usuwa Twojego projektu.\nSprawdza kolejno:\n\nSkrypt tworzy sześć tabel od początku, bez ręcznego klikania poprawek.\nDane mają liczby 6 / 3 / 2 / 4 / 6 / 8.\nPotwierdzone dla E1–E6: 2,1,0,2,1,0; wolne: 0,3,4,2,1,4.\nPodzapytanie odróżnia E3 od E6.\nJedna próba FK i jedna próba powtórzenia pary są odrzucane.\nRaport własnego projektu nie czyta przez pomyłkę tabel dab.\n\nKażdy autor osobno wyjaśnia klucz złożony lub filtr statusu po stronie ON. Zapisz jedną regułę, którą baza egzekwuje, i jedną, którą tylko audytujesz.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#dodatkowe-null-i-not-in",
+    "href": "cwiczenia/postgresql/blok4.html#dodatkowe-null-i-not-in",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Dodatkowe — NULL i NOT IN",
+    "text": "Dodatkowe — NULL i NOT IN\nWykonaj:\nSELECT 'E6' NOT IN ('E1', NULL) AS result;\nWynik to NULL, nie TRUE. WHERE z takim wyrażeniem odrzuci wiersz. W naszym modelu FK edycji w zapisach jest NOT NULL, lecz w innych źródłach podzapytania mogą zawierać NULL. Dla pytania o brak powiązania NOT EXISTS często lepiej ujawnia intencję. Nie zamieniaj konstrukcji bez sprawdzenia semantyki.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#dodatkowe-operacje-na-zbiorach",
+    "href": "cwiczenia/postgresql/blok4.html#dodatkowe-operacje-na-zbiorach",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Dodatkowe — operacje na zbiorach",
+    "text": "Dodatkowe — operacje na zbiorach\nUżyj UNION, aby połączyć listę imion uczestników i prowadzących w jedną kolumnę. Porównaj z UNION ALL: UNION usuwa powtórzenia wyniku, UNION ALL je zachowuje. W obu częściach musi zgadzać się liczba i zgodność typów kolumn.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok4.html#minimum-i-efekt-końcowy",
+    "href": "cwiczenia/postgresql/blok4.html#minimum-i-efekt-końcowy",
+    "title": "Blok 4: podzapytania i odbiór projektu",
+    "section": "Minimum i efekt końcowy",
+    "text": "Minimum i efekt końcowy\nMinimum: 4.1, 4.3–4.6 i kontrola 4.8. Nieukończony audyt oznacz jako brak, nie deklaruj jego automatycznego egzekwowania. Oddaj pliki SQL, diagram i protokół prób. Wspólny projekt prowadzi od reguł przez tabele i zapytania do sprawdzalnego raportu; poprawny wynik na danych bazowych jest jednym z dowodów, a nie pełnym dowodem poprawności dla wszystkich możliwych danych.\nDalsza lektura: PostgreSQL 16 — tutorial SQL i wyrażenia podzapytań.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 4: podzapytania i odbiór projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html",
+    "href": "cwiczenia/postgresql/blok2.html",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "",
+    "text": "Plan i dane · Poprzedni blok · Dalej: raporty",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#plan-90-minut",
+    "href": "cwiczenia/postgresql/blok2.html#plan-90-minut",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nModel, klucze i zależności\n\n\n15–30\nPokaz DDL i przygotowanie czterech tabel\n\n\n30–60\nWłasne editions i enrollments, import i kontrola\n\n\n60–80\nINSERT, UPDATE, DELETE i próby błędów\n\n\n80–90\nObrona jednej decyzji projektu\n\n\n\nHistoria: kierownik chce zachować anulowane zgłoszenia i publikować terminy jeszcze przed pierwszym zapisem. Projekt ma przechować te fakty i odrzucać proste błędy. Odpowiedzi zapisuj w 20_work.sql.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.1-ustal-jednostkę-informacji",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.1-ustal-jednostkę-informacji",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.1 — Ustal jednostkę informacji",
+    "text": "Zadanie 2.1 — Ustal jednostkę informacji\nNarysuj sześć pojęć z kontraktu. Zaznacz klucze, FK i liczności, w tym możliwość zera zapisów. Odpowiedz:\n\nDlaczego status nie jest kolumną uczestnika?\nDlaczego kurs i edycja są dwiema tabelami?\nJak odróżnisz limit edycji od pojemności sali?\nJak wykluczysz drugi rekord tej samej pary osoba–edycja?\n\nDowód modelu: wskaż U2, który ma confirmed na E1 i cancelled na E2. Model z jednym statusem osoby nie odtworzyłby obu faktów.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#pokaz-deklaracja-jest-regułą-wykonywaną-przez-bazę",
+    "href": "cwiczenia/postgresql/blok2.html#pokaz-deklaracja-jest-regułą-wykonywaną-przez-bazę",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Pokaz: deklaracja jest regułą wykonywaną przez bazę",
+    "text": "Pokaz: deklaracja jest regułą wykonywaną przez bazę\nCREATE TABLE example_room (\n    room_id text PRIMARY KEY,\n    name text NOT NULL,\n    capacity integer NOT NULL CHECK (capacity &gt; 0)\n);\nTo przykład składni, nie dodatkowa tabela projektu do wykonania. PK identyfikuje wiersz i wyklucza NULL oraz powtórzenie klucza. NOT NULL wymaga wartości; CHECK sprawdza warunek dla wiersza. Sam CHECK nie zastępuje NOT NULL, ponieważ wynik nieznany nie jest naruszeniem CHECK. FK wymaga istnienia wskazanego obiektu.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.2-przygotuj-schemat-projektu",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.2-przygotuj-schemat-projektu",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.2 — Przygotuj schemat projektu",
+    "text": "Zadanie 2.2 — Przygotuj schemat projektu\nWykonaj raz. Cztery tabele słownikowe przejmujemy z referencji, aby skupić pracę projektową na edycji i zapisie. LIKE ... INCLUDING ALL kopiuje definicję, a poniższy INSERT osobno kopiuje dane. Ten wzorzec nie służy do automatycznego przenoszenia całej sieci kluczy obcych; używamy go tu dla tabel bez FK.\nBEGIN;\nCREATE SCHEMA projekt;\nCREATE TABLE projekt.participants (LIKE dab.participants INCLUDING ALL);\nCREATE TABLE projekt.instructors (LIKE dab.instructors INCLUDING ALL);\nCREATE TABLE projekt.rooms (LIKE dab.rooms INCLUDING ALL);\nCREATE TABLE projekt.courses (LIKE dab.courses INCLUDING ALL);\nINSERT INTO projekt.participants SELECT * FROM dab.participants;\nINSERT INTO projekt.instructors SELECT * FROM dab.instructors;\nINSERT INTO projekt.rooms SELECT * FROM dab.rooms;\nINSERT INTO projekt.courses SELECT * FROM dab.courses;\nCOMMIT;\nOdśwież drzewo Schemas. Jeśli projekt już istnieje, nie usuwaj go. Sprawdź, co zostało wykonane. Po błędzie wewnątrz BEGIN wykonaj ROLLBACK.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.3-zaprojektuj-tabelę-edycji",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.3-zaprojektuj-tabelę-edycji",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.3 — Zaprojektuj tabelę edycji",
+    "text": "Zadanie 2.3 — Zaprojektuj tabelę edycji\nNapisz pełne CREATE TABLE projekt.editions z kolumnami:\n\n\n\n\n\n\n\nKolumna\nTyp i reguła\n\n\n\n\nedition_id\ntext, PK\n\n\ncourse_id\ntext, wymagane, FK do projekt.courses\n\n\nroom_id\ntext, wymagane, FK do projekt.rooms\n\n\ninstructor_id\ntext, wymagane, FK do projekt.instructors\n\n\nstarts_at, ends_at\ntimestamp, wymagane, koniec późniejszy od początku\n\n\nseat_limit\ninteger, wymagane, dodatnie\n\n\n\nPrzykład fragmentu: course_id text NOT NULL REFERENCES projekt.courses(course_id). Przy kontroli dwóch kolumn umieść CHECK (ends_at &gt; starts_at) na poziomie tabeli.\nKontrola: wszystkie FK wskazują projekt, nie dab. Czy usunięcie nazwy kursu z tabeli edycji powoduje utratę informacji, jeśli mamy jego identyfikator?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.4-zaprojektuj-tabelę-zapisów",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.4-zaprojektuj-tabelę-zapisów",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.4 — Zaprojektuj tabelę zapisów",
+    "text": "Zadanie 2.4 — Zaprojektuj tabelę zapisów\nUtwórz projekt.enrollments: participant_id text, edition_id text, status text. Wymagaj wszystkich wartości, ustaw oba FK i ograniczenie CHECK (status IN ('confirmed', 'cancelled')). Zdefiniuj złożony PK: PRIMARY KEY (participant_id, edition_id). Nie dodawaj ON DELETE CASCADE: nie przyjmujemy automatycznego kasowania historii.\nWczytaj dane dopiero po utworzeniu obu tabel:\nBEGIN;\nINSERT INTO projekt.editions\nSELECT * FROM dab.editions;\nINSERT INTO projekt.enrollments\nSELECT * FROM dab.enrollments;\nCOMMIT;\nSELECT count(*) FROM projekt.editions;\nSELECT count(*) FROM projekt.enrollments;\nKontrola: 6 i 8. Obejrzyj Columns i Constraints w drzewie pgAdmin. Dlaczego kolejność importu ma znaczenie?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.5-dodaj-osobę-i-zgłoszenie",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.5-dodaj-osobę-i-zgłoszenie",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.5 — Dodaj osobę i zgłoszenie",
+    "text": "Zadanie 2.5 — Dodaj osobę i zgłoszenie\nWykonaj w jednej wycofywanej transakcji:\nBEGIN;\nINSERT INTO projekt.participants (participant_id, name, email)\nVALUES ('U7', 'Gaja', NULL);\nINSERT INTO projekt.enrollments (participant_id, edition_id, status)\nVALUES ('U7', 'E6', 'confirmed');\nSELECT * FROM projekt.enrollments WHERE participant_id = 'U7';\nROLLBACK;\nKontrola: w środku jeden zapis, po wycofaniu brak U7 i jej zgłoszenia. Nazwy kolumn w INSERT chronią przed pomyleniem znaczenia wartości.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.6-anulowanie-to-update",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.6-anulowanie-to-update",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.6 — Anulowanie to UPDATE",
+    "text": "Zadanie 2.6 — Anulowanie to UPDATE\nW BEGIN ... ROLLBACK zmień wyłącznie U2–E1 na cancelled. Użyj obu części klucza w WHERE i dodaj RETURNING * do UPDATE. Obejrzyj potem wszystkie zapisy U2. Przed UPDATE wykonaj SELECT z tym samym WHERE.\nKontrola: UPDATE zwraca jeden zmieniony wiersz; w środku oba zapisy U2 są cancelled. Po ROLLBACK E1 znów confirmed, E2 nadal cancelled. Dlaczego WHERE participant_id = 'U2' wskazuje inny zakres operacji?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.7-delete-ma-inne-znaczenie",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.7-delete-ma-inne-znaczenie",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.7 — DELETE ma inne znaczenie",
+    "text": "Zadanie 2.7 — DELETE ma inne znaczenie\nNa osobnej wycofywanej transakcji usuń zapis U2–E2 przez DELETE ... RETURNING *. Sprawdź, że uczestnik U2 nadal istnieje. Wycofaj zmianę.\nKontrola: w transakcji zniknęło zgłoszenie, nie osoba. W naszym kontrakcie rezygnację zapisujemy przez UPDATE, ponieważ DELETE gubi fakt zgłoszenia. Nie próbuj usuwać uczestnika z aktywnymi FK jako sposobu anulowania udziału.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.8-cztery-próby-odrzucenia-danych",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.8-cztery-próby-odrzucenia-danych",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.8 — Cztery próby odrzucenia danych",
+    "text": "Zadanie 2.8 — Cztery próby odrzucenia danych\nPrzygotuj osobne polecenia INSERT, które próbują dodać:\n\n\n\nPróba\nDane\nOczekiwanie\n\n\n\n\nNieznana osoba\nU99–E6, confirmed\nBłąd FK\n\n\nDrugi raz ta sama para\nU1–E1, confirmed\nBłąd PK\n\n\nNieznany status\nU6–E6, unknown\nBłąd CHECK\n\n\nNiepoprawny limit\nNowa E7 z poprawnymi FK i limitem 0\nBłąd CHECK\n\n\n\nDla każdej próby osobno wykonaj BEGIN, potem tylko testowany INSERT. Odczytaj Messages i wykonaj osobno ROLLBACK. Nie wysyłaj czterech INSERT naraz: pierwszy błąd przerwie jawną transakcję, a następne instrukcje nie sprawdzą kolejnych ograniczeń. Potwierdź niezmienność liczby edycji i zapisów: 6 i 8.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#zadanie-2.9-co-zachował-podział-tabel",
+    "href": "cwiczenia/postgresql/blok2.html#zadanie-2.9-co-zachował-podział-tabel",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Zadanie 2.9 — Co zachował podział tabel?",
+    "text": "Zadanie 2.9 — Co zachował podział tabel?\nDla płaskiej ewidencji przyjmij klucz (participant_id, edition_id). Zapisz zależności:\n\nparticipant_id → name, email;\nedition_id → course_id, room_id, instructor_id, starts_at, ends_at, seat_limit;\ncourse_id → course name, fee, hours;\nroom_id → room name, capacity.\n\nWyjaśnij na przykładzie zmianę nazwy K1: w płaskiej tabeli byłaby powielona przy zgłoszeniach, w naszym modelu jest jednym faktem. Osobna tabela edycji pozwala zachować E6 bez zapisów. Podział nie eliminuje faktów; zmienia sposób ich łączenia. W następnym bloku sprawdzisz to przez JOIN.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok2.html#minimum-i-granice-projektu",
+    "href": "cwiczenia/postgresql/blok2.html#minimum-i-granice-projektu",
+    "title": "Blok 2: od wymagań do własnego schematu",
+    "section": "Minimum i granice projektu",
+    "text": "Minimum i granice projektu\nMinimum: 2.1–2.4, jedna kontrolowana modyfikacja i cztery próby 2.8. Jeżeli DDL nie działa, pokaż prowadzącemu pierwszy komunikat błędu; do kolejnego bloku możesz przejść na referencji dab.\nZaznacz dwie reguły, których podstawowy schemat jeszcze nie egzekwuje: limit edycji względem pojemności sali i liczba confirmed względem limitu. Zapytanie audytowe wykrywa naruszenie, lecz samo go nie blokuje. Kolizje sal i prowadzących również wymagają osobnego rozwiązania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 2: od wymagań do własnego schematu"
     ]
   },
   {
@@ -631,6 +1059,380 @@
     "text": "Minimum na koniec spotkania\nOdtwarzalny schemat, dane kontrolne, cztery próby ograniczeń, raport wszystkich edycji i uzasadnienie normalizacji. Jeśli nie zdążycie z pełnym raportem odtwarzającym CSV, pokażcie co najmniej uczestnika, edycję i status; prowadzący udostępni punkt wznowienia przed kolejnym spotkaniem."
   },
   {
+    "objectID": "cwiczenia/postgresql/blok1.html",
+    "href": "cwiczenia/postgresql/blok1.html",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "",
+    "text": "Plan i dane · Przewodnik pgAdmin · Dalej: projekt",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#plan-90-minut",
+    "href": "cwiczenia/postgresql/blok1.html#plan-90-minut",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–10\nWymagania ośrodka i znaczenie wiersza\n\n\n10–30\nPrzejście przez pgAdmin z prowadzącym\n\n\n30–45\nPokaz SELECT, WHERE i sortowania\n\n\n45–80\nZadania 1.1–1.8 w parach\n\n\n80–90\nKontrola wyniku i indywidualne wyjaśnienie\n\n\n\nHistoria: kierownik ośrodka chce przeglądać ofertę i terminy. Na razie czytamy gotową bazę, aby rozpoznać fakty, które następnie zamodelujemy. Uruchom środowisko według instrukcji. Pracuj w prba_lab, zapisuj odpowiedzi we własnym pliku 10_work.sql.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#pokaz-od-całej-tabeli-do-odpowiedzi",
+    "href": "cwiczenia/postgresql/blok1.html#pokaz-od-całej-tabeli-do-odpowiedzi",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Pokaz: od całej tabeli do odpowiedzi",
+    "text": "Pokaz: od całej tabeli do odpowiedzi\nSELECT * FROM dab.courses;\n\nSELECT course_id, name, fee, hours,\n       round(fee / hours, 2) AS fee_per_hour\nFROM dab.courses\nWHERE fee &gt;= 300\nORDER BY fee DESC, course_id\nLIMIT 2;\nSELECT wybiera wyrażenia wyniku, FROM wskazuje źródło, WHERE wybiera wiersze. AS nadaje nazwę kolumnie wyniku. Nie zmienia nazwy kolumny w tabeli. Drugi SELECT daje K4 i K2. fee ma typ numeric, więc dzielenie tutaj nie jest dzieleniem dwóch liczb całkowitych. Cenę za godzinę traktujemy jako obliczenie raportowe, nie nowy fakt wymagający osobnej kolumny.\nTekst zapisujemy w pojedynczych cudzysłowach: 'confirmed'. Nazwy w przykładach nie wymagają podwójnych cudzysłowów. Średnik kończy polecenie. Wykonuj zaznaczony fragment, a po każdym zapytaniu sprawdzaj Data Output i Messages.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.1-co-właściwie-odczytujesz",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.1-co-właściwie-odczytujesz",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.1 — Co właściwie odczytujesz?",
+    "text": "Zadanie 1.1 — Co właściwie odczytujesz?\nWypisz wszystkie kolumny dab.editions. Potem wyświetl tylko edition_id, course_id, starts_at i seat_limit, uporządkowane po edition_id. Wyjaśnij różnicę między course_id a edition_id na E1 i E2.\nKontrola: 6 wierszy. E1 i E2 należą do K1, ale mają różne terminy i limity.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.2-cena-i-wynik-obliczenia",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.2-cena-i-wynik-obliczenia",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.2 — Cena i wynik obliczenia",
+    "text": "Zadanie 1.2 — Cena i wynik obliczenia\nWyświetl nazwę kursu, cenę i cenę powiększoną o 10% jako increased_fee. Nie zmieniaj danych. Zaokrąglij wynik do dwóch miejsc przez round(..., 2).\nKontrola: dla K1 otrzymujesz 330.00. Po zapytaniu oryginalne fee nadal wynosi 300.00. Czy wynik wyrażenia trzeba przechowywać w osobnej kolumnie?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.3-warunki-i-nawiasy",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.3-warunki-i-nawiasy",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.3 — Warunki i nawiasy",
+    "text": "Zadanie 1.3 — Warunki i nawiasy\nZnajdź kursy o cenie od 250 do 500 włącznie i programie co najmniej 6 godzin. Napisz wariant z &gt;=, &lt;=, AND, a następnie z BETWEEN.\nPotem wyświetl kursy K1 lub K3, których cena jest mniejsza niż 250. Porównaj znaczenie (course_id = 'K1' OR course_id = 'K3') AND fee &lt; 250 z wyrażeniem bez nawiasów. AND wiąże silniej niż OR.\nKontrola: pierwsze pytanie daje K1 i K2, drugie tylko K3. Wariant bez nawiasów zwróci również K1.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.4-lista-i-wyszukiwanie-tekstu",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.4-lista-i-wyszukiwanie-tekstu",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.4 — Lista i wyszukiwanie tekstu",
+    "text": "Zadanie 1.4 — Lista i wyszukiwanie tekstu\nUżyj IN, aby wybrać kursy K1 i K3. Potem wyszukaj kurs z fragmentem nazwy sql, najpierw przez LIKE '%sql%', następnie ILIKE '%sql%'. % oznacza dowolny ciąg znaków, _ jeden znak.\nKontrola: ILIKE znajdzie K1 mimo wielkich liter SQL. Dlaczego użycie identyfikatora jest stabilniejsze niż dopasowanie nazwy w relacji między tabelami?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.5-brak-wartości-nie-jest-pustym-napisem",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.5-brak-wartości-nie-jest-pustym-napisem",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.5 — Brak wartości nie jest pustym napisem",
+    "text": "Zadanie 1.5 — Brak wartości nie jest pustym napisem\nSELECT participant_id, name, email\nFROM dab.participants\nWHERE email IS NULL\nORDER BY participant_id;\nZmień IS NULL na = NULL i porównaj wynik. Potem przygotuj listę wszystkich osób z COALESCE(email, 'brak adresu') AS contact.\nKontrola: brak adresu mają U2 i U4. email = NULL nie daje tych osób: porównanie ma wynik nieznany, a WHERE zachowuje tylko prawdę. Pusty napis '' byłby konkretną wartością tekstową.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.6-kolejność-i-remis",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.6-kolejność-i-remis",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.6 — Kolejność i remis",
+    "text": "Zadanie 1.6 — Kolejność i remis\nWyświetl trzy najwcześniejsze edycje, używając ORDER BY starts_at, edition_id i LIMIT 3. Potem wybierz dwie edycje o największym limicie miejsc, z dodatkowym sortowaniem po edition_id.\nKontrola: pierwsze zapytanie E1, E2, E3; drugie E2, E3. Bez sortowania LIMIT nie definiuje „najwcześniejszych”. Drugi klucz ustala wynik przy remisach.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.7-powtórzone-wartości-w-wyniku",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.7-powtórzone-wartości-w-wyniku",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.7 — Powtórzone wartości w wyniku",
+    "text": "Zadanie 1.7 — Powtórzone wartości w wyniku\nWypisz course_id z dab.editions, a następnie użyj SELECT DISTINCT course_id. W obu wersjach dodaj sortowanie. Ile kursów ma przynajmniej jedną edycję? Czy brak K4 oznacza, że K4 nie istnieje w ofercie?\nKontrola: 6 wierszy przed DISTINCT, 3 po DISTINCT. Oferta ma 4 kursy. Nie usuwaj powtórzeń w tabeli edycji: różne terminy są różnymi faktami.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#zadanie-1.8-data-i-przedział-czasu",
+    "href": "cwiczenia/postgresql/blok1.html#zadanie-1.8-data-i-przedział-czasu",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Zadanie 1.8 — Data i przedział czasu",
+    "text": "Zadanie 1.8 — Data i przedział czasu\nWyświetl edycje zaczynające się 1 lutego 2027, używając przedziału półotwartego:\nWHERE starts_at &gt;= TIMESTAMP '2027-02-01 00:00'\n  AND starts_at &lt;  TIMESTAMP '2027-02-02 00:00'\nDodaj edition_id, starts_at, ends_at oraz ends_at - starts_at AS duration.\nKontrola: E1–E3, czas każdego spotkania 02:00:00. Dlaczego górna granica 23:59 mogłaby pominąć dane zawierające sekundy?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#dodatkowe-tekst-i-klasyfikacja",
+    "href": "cwiczenia/postgresql/blok1.html#dodatkowe-tekst-i-klasyfikacja",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Dodatkowe — tekst i klasyfikacja",
+    "text": "Dodatkowe — tekst i klasyfikacja\nWyświetl upper(name) i length(name) uczestników. Potem dodaj do oferty:\nCASE WHEN fee &gt;= 400 THEN 'premium' ELSE 'standard' END AS price_group\nKontrola: premium to K2 i K4. CASE tworzy wartość w wyniku; nie aktualizuje oferty.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok1.html#minimum-i-punkt-kontrolny",
+    "href": "cwiczenia/postgresql/blok1.html#minimum-i-punkt-kontrolny",
+    "title": "Blok 1: pgAdmin i pierwsze pytania do bazy",
+    "section": "Minimum i punkt kontrolny",
+    "text": "Minimum i punkt kontrolny\nOddaj odpowiedzi 1.1–1.8. Przy braku czasu wykonaj przynajmniej 1.1, 1.3, 1.5 i 1.6; pozostałe uzupełnij po zajęciach. Pokaż zapisany plik i wyjaśnij: co oznacza wiersz edycji, dlaczego filtrujesz przez IS NULL i co ustala kolejność wyniku. Następnie przejdź do bloku 2.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 1: pgAdmin i pierwsze pytania do bazy"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html",
+    "href": "cwiczenia/postgresql/blok3.html",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "",
+    "text": "Plan i dane · Poprzedni blok · Dalej: podzapytania",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#plan-90-minut",
+    "href": "cwiczenia/postgresql/blok3.html#plan-90-minut",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nPokaz JOIN i znaczenia wiersza wyniku\n\n\n15–35\nŁączenie tabel: 3.1–3.3\n\n\n35–55\nAgregacje, GROUP BY, HAVING\n\n\n55–80\nRaporty: 3.4–3.8\n\n\n80–90\nPróba pustej edycji i obrona raportu\n\n\n\nPracuj na dab, zapisuj SQL we własnym pliku 30_work.sql. Dzięki temu każda para otrzyma te same wyniki niezależnie od postępu własnego DDL. Historia: kierownik chce listy uczestników, wolnych miejsc i kursów bez terminów.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#pokaz-połączenie-odtwarza-związek",
+    "href": "cwiczenia/postgresql/blok3.html#pokaz-połączenie-odtwarza-związek",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Pokaz: połączenie odtwarza związek",
+    "text": "Pokaz: połączenie odtwarza związek\nSELECT e.edition_id, c.name AS course_name, r.name AS room_name,\n       e.starts_at, e.seat_limit\nFROM dab.editions AS e\nJOIN dab.courses AS c ON c.course_id = e.course_id\nJOIN dab.rooms AS r ON r.room_id = e.room_id\nORDER BY e.edition_id;\nKażdy wiersz nadal opisuje jedną edycję, bo FK wskazują pojedynczy kurs i salę. Po dołączeniu zapisów znaczenie wiersza się zmieni: edycja może wystąpić tyle razy, ile ma zapisów. Alias e skraca zapis; ON podaje warunek powiązania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.1-plan-zajęć-z-nazwami",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.1-plan-zajęć-z-nazwami",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.1 — Plan zajęć z nazwami",
+    "text": "Zadanie 3.1 — Plan zajęć z nazwami\nRozszerz pokaz o imię prowadzącego z dab.instructors. Wyświetl edycję, nazwę kursu, salę, prowadzącego i początek. Nie łącz tabel przez ich kolumny name.\nKontrola: 6 wierszy. E1: SQL od podstaw, Brzoza, Igor. Dlaczego dopasowanie po nazwie zamiast FK nie gwarantuje prawidłowej relacji?",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.2-lista-potwierdzonych-uczestników",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.2-lista-potwierdzonych-uczestników",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.2 — Lista potwierdzonych uczestników",
+    "text": "Zadanie 3.2 — Lista potwierdzonych uczestników\nPołącz participants z enrollments. Znajdź imiona potwierdzonych osób na E1, posortowane po imieniu i identyfikatorze. Powtórz dla E2.\nKontrola: E1 — Ada i Bartek; E2 — Celina. Dodanie filtra wyłącznie po edycji bez statusu błędnie włączyłoby Bartka do listy obecności E2.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.3-oferta-bez-terminu",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.3-oferta-bez-terminu",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.3 — Oferta bez terminu",
+    "text": "Zadanie 3.3 — Oferta bez terminu\nUżyj courses LEFT JOIN editions, aby pokazać każdą pozycję oferty i jej edycje. Wyświetl również edition_id. Następnie wybierz tylko kursy bez edycji przez warunek e.edition_id IS NULL.\nKontrola: pełne złączenie daje 7 wierszy; kurs bez terminu to K4. Wiersz K4 z NULL jest wynikiem złączenia, nie rekordem pustej edycji w bazie.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#pokaz-od-wierszy-do-grup",
+    "href": "cwiczenia/postgresql/blok3.html#pokaz-od-wierszy-do-grup",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Pokaz: od wierszy do grup",
+    "text": "Pokaz: od wierszy do grup\nSELECT status, count(*) AS enrollment_count\nFROM dab.enrollments\nGROUP BY status\nHAVING count(*) &gt;= 2\nORDER BY status;\nGROUP BY tworzy grupy, agregaty wyliczają jedną wartość dla grupy, a HAVING wybiera grupy po agregacji. WHERE działa na wierszach przed agregacją. Kolumna w SELECT, która nie jest agregatem, musi mieć uzasadnienie w grupowaniu; w zadaniach wypisujemy jawnie wszystkie kolumny grupujące.\n\n\n\nLogiczna kolejność operacji zapytania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.4-podstawowe-agregaty",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.4-podstawowe-agregaty",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.4 — Podstawowe agregaty",
+    "text": "Zadanie 3.4 — Podstawowe agregaty\nNa dab.courses oblicz COUNT(*), SUM(fee), AVG(fee), MIN(fee) i MAX(fee). Na participants porównaj COUNT(*) i COUNT(email). Na potwierdzonych zapisach porównaj COUNT(*) z COUNT(DISTINCT participant_id).\nKontrola: ceny: 4, 1550, 387.50, 200, 600. Osoby: 6 i 4. Potwierdzone uczestnictwa: 6; różne osoby: 5. Ada uczestniczy w dwóch edycjach. COUNT nie-NULL kolumny i COUNT wierszy odpowiadają na różne pytania.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.5-policz-miejsca-i-zachowaj-zera",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.5-policz-miejsca-i-zachowaj-zera",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.5 — Policz miejsca i zachowaj zera",
+    "text": "Zadanie 3.5 — Policz miejsca i zachowaj zera\nUzupełnij raport:\nSELECT e.edition_id, e.seat_limit,\n       count(n.participant_id) AS confirmed_count,\n       e.seat_limit - count(n.participant_id) AS free_places\nFROM dab.editions AS e\nLEFT JOIN dab.enrollments AS n\n  ON n.edition_id = e.edition_id\n AND n.status = 'confirmed'\nGROUP BY e.edition_id, e.seat_limit\nORDER BY e.edition_id;\nNajpierw przewidź wynik E3 i E6. Potem wykonaj dwa warianty błędne: zamień COUNT kolumny na COUNT(*); osobno przenieś warunek statusu do WHERE. W notatce zapisz, dlaczego wyniki przestają odpowiadać wymaganiu.\n\n\n\nWiersze z NULL po złączeniu i różnica COUNT.\n\n\nKontrola: potwierdzone E1–E6: 2,1,0,2,1,0; wolne: 0,3,4,2,1,4. Filtr w ON wybiera dopasowania, a WHERE odrzuca całe wiersze po złączeniu.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.6-wybierz-grupy",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.6-wybierz-grupy",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.6 — Wybierz grupy",
+    "text": "Zadanie 3.6 — Wybierz grupy\nNa podstawie 3.5 wypisz edycje mające co najmniej dwa potwierdzone zapisy. Użyj HAVING count(n.participant_id) &gt;= 2. Potem dodaj WHERE ograniczające edycje do K1 i porównaj zakres WHERE i HAVING.\nKontrola: bez ograniczenia kursu E1 i E4; z kursem K1 tylko E1. Nie zapisuj WHERE count(...) &gt;= 2: agregat nie jest jeszcze dostępny na etapie wybierania pojedynczych wierszy.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.7-raport-opłat-a-nie-płatności",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.7-raport-opłat-a-nie-płatności",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.7 — Raport opłat, a nie płatności",
+    "text": "Zadanie 3.7 — Raport opłat, a nie płatności\nDo raportu 3.5 dołącz courses. Dla każdej edycji oblicz count(n.participant_id) * c.fee AS catalog_total. Dodaj c.fee do GROUP BY. Wyświetl także nazwę kursu i uwzględnij ją w grupowaniu.\nKontrola: E1–E6: 600, 300, 0, 900, 200, 0; suma 2000. To suma według bieżącej ceny katalogowej, nie ewidencja otrzymanych wpłat. Zmiana ceny zmieni raport historyczny. Jaką informację trzeba przechować, aby zapamiętać cenę uzgodnioną przy konkretnym zgłoszeniu? Zapisz propozycję rozszerzenia; nie zmieniaj teraz kontraktu tabel.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#zadanie-3.8-etykieta-stanu-edycji",
+    "href": "cwiczenia/postgresql/blok3.html#zadanie-3.8-etykieta-stanu-edycji",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Zadanie 3.8 — Etykieta stanu edycji",
+    "text": "Zadanie 3.8 — Etykieta stanu edycji\nDodaj CASE do raportu miejsc:\nCASE\n  WHEN count(n.participant_id) &gt; e.seat_limit THEN 'overbooked'\n  WHEN count(n.participant_id) = e.seat_limit THEN 'full'\n  ELSE 'available'\nEND AS availability\nKontrola: E1 full, pozostałe available. Nie obcinaj ujemnej liczby wolnych miejsc do zera: ukryłoby to naruszenie limitu.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#dodatkowe-pułapka-zwielokrotnienia",
+    "href": "cwiczenia/postgresql/blok3.html#dodatkowe-pułapka-zwielokrotnienia",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Dodatkowe — pułapka zwielokrotnienia",
+    "text": "Dodatkowe — pułapka zwielokrotnienia\nPołącz kursy, edycje i zapisy. Dla K1 porównaj COUNT(e.edition_id) z COUNT(DISTINCT e.edition_id). Bez filtra statusu pierwszy wynik to 4, drugi 2. Liczba wierszy po złączeniu nie jest liczbą edycji. Nie stosuj DISTINCT mechanicznie: najpierw ustal, jakie obiekty liczysz.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/blok3.html#minimum-i-punkt-kontrolny",
+    "href": "cwiczenia/postgresql/blok3.html#minimum-i-punkt-kontrolny",
+    "title": "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty",
+    "section": "Minimum i punkt kontrolny",
+    "text": "Minimum i punkt kontrolny\nMinimum: 3.1, 3.2, 3.4–3.6. Pokaż raport wszystkich sześciu edycji i opisz ręcznie wiersz E6 po LEFT JOIN. Wskaż jedną sytuację, w której COUNT(*) jest poprawny, i jedną, w której dawałby zły raport. Zachowaj SQL, nie tylko wynik.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Blok 3: JOIN, grupowanie i raport, który liczy właściwe fakty"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html",
+    "href": "cwiczenia/postgresql/index.html",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "",
+    "text": "7 grudnia 2026 · 4 bloki po 90 minut · PostgreSQL i pgAdmin 4. Przerwy ustala prowadzący poza bilansem bloków.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#co-oddajemy-na-koniec",
+    "href": "cwiczenia/postgresql/index.html#co-oddajemy-na-koniec",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Co oddajemy na koniec?",
+    "text": "Co oddajemy na koniec?\nBaza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy, sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym bloku zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.\nPrzygotujcie diagram, skrypt budowy schematu projekt, zapytania z czterech bloków i krótką notatkę z prób ograniczeń. Sam zrzut ekranu z wynikiem nie wystarczy: druga para ma odtworzyć wynik z Waszego SQL.\n\n\n\nBlok\nTemat\nEfekt\n\n\n\n\n1. pgAdmin i SELECT\nPołączenie, Query Tool, filtrowanie, sortowanie, NULL\nSamodzielny odczyt danych\n\n\n2. Projekt i zmiany danych\nModel, klucze, DDL, INSERT, UPDATE, DELETE\nWłasny schemat z ograniczeniami\n\n\n3. JOIN i grupowanie\nŁączenie tabel, COUNT, SUM, GROUP BY, HAVING\nRaport uwzględniający zera\n\n\n4. Podzapytania i odbiór\nIN, EXISTS, NOT EXISTS, CTE, widok\nRaport gotowy do przekazania",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#uruchomienie-na-windowsie",
+    "href": "cwiczenia/postgresql/index.html#uruchomienie-na-windowsie",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Uruchomienie na Windowsie",
+    "text": "Uruchomienie na Windowsie\nKorzystamy z PostgreSQL i pgAdmin 4 zainstalowanych na komputerach w sali. Pobierz jeden plik: prba-lab-baza.sql — struktura i dane. Jeżeli przeglądarka wyświetla SQL, zapisz go przez Ctrl+S z rozszerzeniem .sql, nie .txt ani .html.\n\nUruchom pgAdmin 4 z menu Start i połącz się z serwerem PostgreSQL. Użyj danych połączenia i hasła podanych przez prowadzącego.\nKliknij prawym przyciskiem Databases → Create → Database. Utwórz własną pustą bazę prba_lab. Na wspólnym serwerze użyj przydzielonej nazwy, np. prba_lab_07; jeśli nie masz prawa tworzenia baz, wybierz bazę przydzieloną przez prowadzącego.\nKliknij prawym przyciskiem swoją bazę → Query Tool.\nWybierz Open File, wskaż pobrany prba-lab-baza.sql w folderze Pobrane i wykonaj cały plik przez Execute script, bez zaznaczenia fragmentu.\nSprawdź Messages: wykonanie ma zakończyć się bez błędu. Końcowy SELECT pokazuje liczby rekordów; odśwież Schemas → dab → Tables.\n\nSkrypt tworzy schemat dab, sześć tabel, ograniczenia i dane ćwiczeniowe we wskazanej bazie. Nie tworzy połączenia ani nowej bazy i nie wymaga przywracania backupu przez Restore. Wykonaj go raz w bazie bez schematu dab. Nie usuwa istniejącej pracy. Po błędzie wykonaj osobno ROLLBACK; i sprawdź pierwszy komunikat. Jeśli dab już istnieje, sprawdź jego stan zamiast ponawiać import.\nSzczegóły połączenia i pracy w edytorze: pgAdmin krok po kroku.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#kontrakt-projektu",
+    "href": "cwiczenia/postgresql/index.html#kontrakt-projektu",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Kontrakt projektu",
+    "text": "Kontrakt projektu\nKurs to pozycja oferty, np. „SQL od podstaw”. Edycja to konkretny termin tego kursu, z salą, prowadzącym i limitem miejsc. Osoba może zapisać się na wiele edycji, a edycja może nie mieć żadnego zapisu. Status należy do zapisu. Anulowanie nie usuwa osoby i nie usuwa historii zgłoszenia.\n\n\n\nRelacje i klucze projektu „Dąb”.\n\n\n\n\n\n\n\n\n\n\nTabela\nCo oznacza jeden wiersz?\nKlucz\n\n\n\n\nparticipants\nOsoba mogąca uczestniczyć w szkoleniu\nparticipant_id\n\n\ninstructors\nProwadzący\ninstructor_id\n\n\nrooms\nSala i jej pojemność\nroom_id\n\n\ncourses\nPozycja oferty, bieżąca cena i liczba godzin programu\ncourse_id\n\n\neditions\nZaplanowane spotkanie w ramach kursu\nedition_id\n\n\nenrollments\nZgłoszenie osoby na konkretną edycję\n(participant_id, edition_id)\n\n\n\nCzas spotkania nie musi obejmować całego programu kursu; hours opisuje program, a starts_at i ends_at slot danego spotkania. Dla uproszczenia pracujemy na lokalnych datach timestamp without time zone w jednej strefie Europe/Warsaw. Wszystkie dane są fikcyjne. Daty w lutym 2027 są stałymi danymi ćwiczeniowymi.\nReguły: wszystkie pola poza email są wymagane. Pojemność, limit i liczba godzin mają być dodatnie, cena nieujemna, koniec późniejszy od początku. Status to confirmed albo cancelled. Jedna para osoba–edycja może wystąpić tylko raz. Limit edycji nie powinien przekraczać pojemności sali. Prowadzący i sala nie powinni mieć nakładających się zajęć. Ostatnie dwie reguły wymagają osobnego mechanizmu: podstawowe klucze obce ich nie sprawdzają.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#dane-do-ręcznej-kontroli",
+    "href": "cwiczenia/postgresql/index.html#dane-do-ręcznej-kontroli",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Dane do ręcznej kontroli",
+    "text": "Dane do ręcznej kontroli\nTo rozszerzenie małego przykładu z wykładów; nie używamy tu plików SQLite.\n\n\n\nEdycja\nKurs\nLimit\nPotwierdzone\nAnulowane\nWolne\n\n\n\n\nE1\nK1 SQL od podstaw\n2\n2\n0\n0\n\n\nE2\nK1 SQL od podstaw\n4\n1\n1\n3\n\n\nE3\nK2 Modelowanie baz\n4\n0\n1\n4\n\n\nE4\nK2 Modelowanie baz\n4\n2\n0\n2\n\n\nE5\nK3 Pierwsza pomoc\n2\n1\n0\n1\n\n\nE6\nK3 Pierwsza pomoc\n4\n0\n0\n4\n\n\n\nW bazie jest 6 osób, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów. K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma żadnego zgłoszenia. Te przypadki rozróżniają poprawne i pozornie poprawne raporty.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#zasady-pracy",
+    "href": "cwiczenia/postgresql/index.html#zasady-pracy",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Zasady pracy",
+    "text": "Zasady pracy\n\nCzytamy dab.*, a własny model tworzymy w projekt.*. Zawsze podawaj prefiks schematu.\nZapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.\nModyfikacje ćwiczymy w BEGIN; ... ROLLBACK;. Po błędzie wykonaj osobno ROLLBACK;.\nNie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.\nUtwórz na komputerze folder Dokumenty\\PRBA. Zapisuj tam własne pliki 10_work.sql, 20_work.sql, 30_work.sql i 40_work.sql.\nZapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/index.html#kiedy-coś-nie-działa",
+    "href": "cwiczenia/postgresql/index.html#kiedy-coś-nie-działa",
+    "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
+    "section": "Kiedy coś nie działa?",
+    "text": "Kiedy coś nie działa?\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nBrak połączenia z serwerem\nHost, port, użytkownik i hasło; przy lokalnej instalacji stan usługi PostgreSQL w services.msc\n\n\nBrak własnej bazy\nRefresh na Databases; utwórz bazę, jeśli masz uprawnienia, albo wybierz przydzieloną\n\n\nrelation does not exist\ncurrent_database(), prefiks dab, poprawna nazwa tabeli\n\n\ncurrent transaction is aborted\nWykonaj osobno ROLLBACK, popraw pierwsze błędne polecenie\n\n\nschema dab already exists\nImport był już wykonany; wycofaj transakcję i sprawdź istniejące tabele\n\n\nTabela jest, ale nie w drzewie\nRefresh na Tables; nowy SELECT odczytuje aktualny stan\n\n\n\nPo zajęciach zapisz pliki SQL w swoim folderze i sprawdź je przez ponowne otwarcie. Zamknij pgAdmin; nie usuwaj bazy z pracą.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Laboratorium PostgreSQL: projekt bazy „Dąb”"
+    ]
+  },
+  {
     "objectID": "cwiczenia/sqlite-start.html",
     "href": "cwiczenia/sqlite-start.html",
     "title": "SQLite — środowisko, dane i zasady pracy",
@@ -691,7 +1493,7 @@
     "href": "lectures/wyklad1.html",
     "title": "Wprowadzenie do relacyjnych baz danych",
     "section": "",
-    "text": "Wyobraźmy sobie ośrodek szkoleniowy, który organizuje kilka kursów. Początkowo wystarcza arkusz: nazwisko uczestnika, temat kursu, termin, sala i nazwisko prowadzącego. Z czasem ten sam kurs odbywa się wielokrotnie, uczestnicy zmieniają decyzje, a kilka osób jednocześnie aktualizuje zapisy.\nWtedy pojawiają się pytania:\n\nKtóra lista uczestników jest aktualna?\nCzy rezygnacja z jednego terminu usuwa osobę również z pozostałych zajęć?\nCzy dwa wpisy o tej samej osobie oznaczają pomyłkę, czy dwa różne zapisy?\nJak policzyć wolne miejsca, jeśli część zapisów anulowano?\n\nProjektowanie bazy zaczyna się od ustalenia znaczenia danych i zasad ich zmieniania. Wybór programu i pisanie poleceń są kolejnymi krokami. Nawet sprawnie działający system może udzielać błędnych odpowiedzi, jeśli źle opisaliśmy rzeczywistość.\n\n\n\nCzym różnią się dane, informacja, baza danych i program zarządzający bazą.\nDlaczego model relacyjny oddziela logiczny opis danych od szczegółów ich przechowywania.\nPo co rozróżniamy perspektywę użytkownika, wspólny model bazy i fizyczny zapis.\nCo oznaczają tabela, wiersz, kolumna, dziedzina, schemat i stan danych.\nJak identyfikatory i ograniczenia pomagają wykrywać błędne zapisy.\n\nNa pierwszych zajęciach poznajemy pojęcia, ale zadaniem projektowym jest zebranie wymagań. Nie trzeba jeszcze samodzielnie projektować tabel, rysować formalnego diagramu ani pisać zapytań.\n\n\n\n\n\n\nW podejściu plikowym każdy program może utrzymywać własny zestaw danych i własne reguły ich odczytu. Jedna osoba prowadzi listę zgłoszeń, druga listę obecności, a trzecia zestawienie sal. Problemem nie jest sam plik, lecz brak wspólnie egzekwowanego opisu danych i zasad pracy.\nW naszym ośrodku nazwisko uczestnika może pojawić się w kilku arkuszach. Jeśli poprawimy je tylko w jednym miejscu, powstaną sprzeczne wersje. Jeśli dwa programy inaczej rozumieją „anulowanie”, jeden może usunąć zapis, a drugi całą osobę.\n\n\n\n\n\n\n\n\nProblem\nPrzykład w ośrodku\nCzego potrzebujemy?\n\n\n\n\nPowielanie faktów\nDane prowadzącego są przepisywane przy każdym zapisie\nJednego uzgodnionego miejsca przechowywania danego faktu\n\n\nSprzeczne aktualizacje\nDwie osoby inaczej zmieniają tę samą listę\nKontroli równoczesnej pracy\n\n\nBrak wspólnych ograniczeń\nZapis wskazuje nieistniejący termin\nSprawdzania poprawności powiązań\n\n\nZależność programu od formatu\nZmiana układu pliku wymaga poprawienia wielu programów\nOddzielenia sposobu użycia danych od ich fizycznego zapisu\n\n\n\nBaza danych również może korzystać z plików na dysku. Różnica polega na tym, że wyspecjalizowane oprogramowanie zarządza ich zawartością i udostępnia dane według określonych reguł. Nie chodzi więc o zastąpienie „złych plików” czymś, co nie używa plików.\nPytanie do przemyślenia: czy przeniesienie trzech sprzecznych arkuszy do jednego katalogu sprawi, że ich zawartość stanie się spójna?\n\n\n\nW latach 60. i 70. XX wieku rozwijały się systemy zarządzania dużymi zbiorami danych. Modele hierarchiczne organizowały dane w struktury przypominające drzewa. Modele sieciowe pozwalały opisywać bardziej rozbudowane powiązania i poruszać się po nich określonymi ścieżkami. Nie należy utożsamiać historycznego modelu sieciowego ze współczesną aplikacją działającą przez internet.\nIstotną trudnością była zależność programu od sposobu organizacji i dostępu do danych. Edgar F. Codd w pracy z 1970 roku zaproponował model relacyjny, oparty na relacjach matematycznych. Ważną ideą było umożliwienie pracy na logicznym opisie danych bez znajomości szczegółów ich wewnętrznej reprezentacji. Praca Codda — IBM Research.\nDla użytkownika oznacza to zmianę sposobu myślenia: zamiast wskazywać ścieżkę przejścia po fizycznych strukturach, opisuje on, jakich danych potrzebuje. Sposób ich znalezienia w dużej mierze dobiera system zarządzający bazą.\nModel relacyjny nie gwarantuje sam z siebie bezpieczeństwa ani poprawności wszystkich danych. Daje podstawy ich opisu i przetwarzania; projektant musi jeszcze określić właściwe reguły, a system musi je egzekwować.\n\n\n\n\n\n\nDane to zapisane wartości, takie jak liczba 4, oznaczenie E2 czy tekst cancelled. Informacja powstaje, gdy odczytujemy te wartości w odpowiednim kontekście.\nPrzykład:\n\n4 oznacza limit uczestników edycji E2;\nna E2 jest jeden potwierdzony zapis;\nz połączenia tych danych wynika informacja: na E2 pozostały trzy wolne miejsca.\n\nSam zapis liczby nie mówi, czy chodzi o liczbę sal, uczestników, czy wolnych miejsc. Dlatego w projekcie musimy ustalić znaczenie każdej informacji. Równie ważne jest znaczenie statusu: anulowany zapis istnieje w ewidencji, lecz nie zajmuje miejsca.\n\n\n\nBaza danych, w skrócie BD, to zorganizowany zbiór powiązanych danych dotyczących określonego obszaru rzeczywistości. Angielski termin to database, skrót DB.\nW ośrodku bazą są zapisane informacje o uczestnikach, kursach, edycjach i zgłoszeniach wraz z ich organizacją. Baza nie musi znajdować się na jednym fizycznym komputerze: centralny, uzgodniony opis danych nie oznacza obowiązkowo jednego miejsca ich przechowywania.\nNie wystarczy też nazwać zbioru „bazą”, aby automatycznie stał się trwały i bezpieczny. Trwałość, kontrola dostępu i możliwość odtworzenia danych wymagają odpowiednich mechanizmów oraz konfiguracji.\n\n\n\nDBMS — Database Management System oznacza system zarządzania bazą danych, po polsku SZBD. To oprogramowanie, które obsługuje tworzenie struktur, odczyt i modyfikowanie danych oraz kontrolę dostępu do nich.\nRozróżnijmy trzy rzeczy:\n\n\n\n\n\n\n\n\nElement\nCo oznacza?\nPrzykład\n\n\n\n\nBaza danych\nKonkretny zbiór danych i jego struktura\nDane naszego ośrodka\n\n\nDBMS / SZBD\nOprogramowanie zarządzające bazą\nPostgreSQL, MySQL, Oracle Database, Microsoft SQL Server, SQLite\n\n\nAplikacja\nNarzędzie realizujące potrzeby użytkownika\nFormularz zapisów i raport dla kierownika\n\n\n\nJeden system zarządzania może obsługiwać różne bazy, a z tych samych danych mogą korzystać różne aplikacje. SQLite jest przykładem silnika działającego wewnątrz aplikacji, a nie obowiązkowo jako osobny serwer. To nadal system zarządzający bazą.\nDo zadań DBMS należą między innymi:\n\nobsługa struktury: jakie dane przechowujemy i jakie ograniczenia obowiązują;\nodczyt i modyfikacja: znajdowanie, dodawanie, poprawianie i usuwanie danych;\nkontrola spójności: odrzucanie operacji naruszających zdefiniowane ograniczenia;\nkoordynowanie zmian: obsługa transakcji, czyli operacji wykonywanych jako jedna logiczna całość;\norganizacja dostępu: dobór sposobu wyszukania danych oraz mechanizmy uprawnień i odtwarzania właściwe danemu systemowi.\n\nOprogramowanie nie domyśli się jednak, że limit szkolenia powinien wynosić 12. Regułę trzeba najpierw uzgodnić, a dopiero później zapisać i egzekwować.\n\n\n\nCRUD — Create, Read, Update, Delete to nazwa czterech podstawowych rodzajów operacji na danych.\n\n\n\n\n\n\n\n\n\nLitera\nAngielska nazwa\nZnaczenie\nPrzykład\n\n\n\n\nC\nCreate\nUtworzenie danych\nDodanie nowej edycji kursu\n\n\nR\nRead\nOdczyt danych\nWyświetlenie zapisów na E1\n\n\nU\nUpdate\nAktualizacja danych\nZmiana statusu zapisu na anulowany\n\n\nD\nDelete\nUsunięcie danych\nUsunięcie omyłkowo utworzonego rekordu, jeśli pozwalają na to reguły\n\n\n\nRezygnacja uczestnika nie musi oznaczać operacji Delete. W naszym projekcie zachowujemy zapis i zmieniamy jego status, więc jest to Update. Wybór operacji wynika ze znaczenia zdarzenia.\n\n\n\nSQL — Structured Query Language, po polsku strukturalny język zapytań, służy między innymi do definiowania struktur, pobierania i zmieniania danych w systemach relacyjnych.\nPolecenia SELECT (wybierz dane), INSERT (wstaw dane), UPDATE (zaktualizuj dane) i DELETE (usuń dane) odpowiadają różnym operacjom. To angielskie słowa kluczowe, nie skróty. Litera C w CRUD oznacza tworzenie rekordu; nie należy jej utożsamiać wyłącznie z poleceniem CREATE TABLE, które tworzy strukturę tabeli.\nNa razie wystarczy rozumieć intencję: „pokaż potwierdzonych uczestników E1”. Składni zapytań będziemy uczyć się później. SQL jest językiem, PostgreSQL jest systemem zarządzającym, a dane ośrodka stanowią bazę.\n\n\n\n\nPoznaliśmy problem rozproszonych plików oraz rolę wspólnego systemu zarządzającego. Pozostaje pytanie: czy każdy użytkownik musi znać całą strukturę bazy i sposób zapisu na dysku?\nW ośrodku występują różne potrzeby:\n\nprowadzący chce listy potwierdzonych uczestników swojej edycji;\nkierownik chce zestawienia wszystkich terminów i wolnych miejsc;\nosoba administrująca bazą chce przyspieszyć odczyt dużej liczby zapisów.\n\nTo trzy spojrzenia na te same dane. Nie powinniśmy tworzyć trzech niezależnych, ręcznie uzgadnianych kopii tylko dlatego, że odbiorcy potrzebują innych zestawień. Nie chcemy też zmieniać raportu kierownika za każdym razem, gdy administrator zmieni organizację plików.\nWłaśnie temu rozdzieleniu służy architektura ANSI/SPARC. Łączy się z wcześniejszą częścią wykładu poprzez ideę niezależności danych: użytkownik opisuje potrzebną informację, a szczegóły przechowywania pozostają zadaniem systemu.\n\n\n\nANSI — American National Standards Institute: Amerykański Narodowy Instytut Normalizacyjny.\nSPARC — Standards Planning and Requirements Committee: komitet planowania standardów i wymagań.\n\nNazwa odnosi się do prac nad architekturą systemów baz danych. Wykorzystujemy ją jako model odniesienia, który porządkuje trzy poziomy opisu. Nie jest to dodatkowy program do instalacji ani obietnica, że każdy produkt ma trzy osobne moduły dokładnie o tych nazwach. Raport architektury ANSI/X3/SPARC.\n\n\n\n\n\n\n\n\n\n\n\n\nPoziom\nNazwa angielska\nPytanie\nPrzykład w ośrodku\n\n\n\n\nZewnętrzny\nExternal level\nJakich danych potrzebuje dany użytkownik lub aplikacja?\nLista uczestników E1 dla prowadzącego; raport wolnych miejsc dla kierownika\n\n\nPojęciowy, czyli logiczny opis całej bazy\nConceptual level\nJakie fakty przechowujemy i jak są ze sobą powiązane?\nUczestnicy, edycje i zapisy; zapis wskazuje uczestnika i edycję oraz ma status\n\n\nWewnętrzny, czyli fizyczny\nInternal level\nJak system zapisuje i odnajduje te dane?\nPliki, strony danych i indeksy przyspieszające wyszukiwanie\n\n\n\nPoziom zewnętrzny nie oznacza tylko wyglądu okienka. Określa zakres i postać danych dostępnych z danej perspektywy. Może być realizowany przez zapytania, raporty lub widoki bazy. Samo pominięcie kolumny w raporcie nie odbiera uprawnień do jej odczytu inną drogą — kontrolę dostępu trzeba skonfigurować.\nPoziom pojęciowy jest wspólnym opisem całej bazy, a nie osobną listą dla każdego odbiorcy. W systemie relacyjnym wyrażamy go za pomocą struktur relacyjnych i ograniczeń. Pytamy tutaj o znaczenie danych, a nie o położenie bajtów na dysku.\nPoziom wewnętrzny obejmuje technikę przechowywania. Indeks można na tym etapie wyobrazić sobie jako dodatkową strukturę ułatwiającą znalezienie danych, podobnie jak indeks haseł w książce. Szczegóły indeksowania nie są potrzebne do zrozumienia reguły zapisu na kurs.\n\n\n\n\n\nflowchart TB\n    A[\"Prowadzący: lista uczestników E1\"] --&gt; C[\"Wspólny opis: uczestnik — zapis — edycja\"]\n    B[\"Kierownik: terminy i wolne miejsca\"] --&gt; C\n    C --&gt; D[\"Zapis wewnętrzny: pliki i indeksy\"]\n\n\n\n\n\n\nStrzałki oznaczają powiązanie opisów, nie kopiowanie bazy ani kolejność przesyłania żądania przez sieć.\n\n\n\nFizyczna niezależność danych — physical data independence oznacza możliwość zmiany organizacji przechowywania bez zmiany logicznego opisu danych. Administrator może dodać indeks ułatwiający wyszukiwanie zapisów po edycji. Prowadzący nadal prosi o tę samą listę uczestników, a znaczenie jej kolumn pozostaje takie samo.\nLogiczna niezależność danych — logical data independence oznacza możliwość zmiany wspólnego schematu przy zachowaniu potrzebnych opisów zewnętrznych i współpracujących z nimi aplikacji. Przykładowo po rozdzieleniu opisu kursu i jego edycji można utrzymać dotychczasowy raport dzięki odpowiedniemu odwzorowaniu danych.\nTo cel projektowy, nie automatyczna ochrona przed każdą zmianą. Usunięcie informacji potrzebnej raportowi albo zmiana znaczenia kolumny może wymagać poprawienia aplikacji. Zachowanie zgodnego raportu po przebudowie schematu również wymaga pracy.\n\n\n\n\n\n\nNoteCo łączy ten model z resztą wykładu?\n\n\n\nPliki pokazały problem zależności programów od organizacji danych. DBMS dostarcza mechanizmy wspólnego zarządzania. ANSI/SPARC pomaga rozdzielić potrzeby odbiorcy, znaczenie danych i sposób ich zapisu. Za chwilę model relacyjny pokaże, jak opisać wspólną strukturę za pomocą relacji i kluczy.\nNie myl tych trzech poziomów z podziałem aplikacji na interfejs, serwer i bazę. ANSI/SPARC opisuje perspektywy danych, a nie trzy komputery lub procesy.\n\n\nSprawdź rozumienie: dodajemy indeks, przygotowujemy nowy raport dla prowadzącego i zmieniamy sposób powiązania zapisów z edycjami. Którego poziomu dotyczy każda z tych zmian?\n\n\n\n\n\n\nW matematycznym modelu relacyjnym relacja — relation jest zbiorem krotek o określonej strukturze. Praktycznym sposobem jej przedstawienia jest tabela. Tabele języka SQL nie odwzorowują wszystkich własności relacji idealnie: mogą między innymi zawierać powtórzenia wierszy, jeśli odpowiednie ograniczenia ich nie zabraniają.\nPrzykładowy fragment danych o zapisach:\n\n\n\nenrollment_id\nparticipant_id\nedition_id\nstatus\n\n\n\n\nZ1\nU1\nE1\nconfirmed\n\n\nZ2\nU2\nE1\nconfirmed\n\n\nZ3\nU3\nE2\nconfirmed\n\n\nZ4\nU2\nE2\ncancelled\n\n\n\nW nazwach kolumn id oznacza identifier, czyli identyfikator. U1 to Ada, U2 to Bartek, U3 to Celina. Każdy wiersz opisuje jeden zapis uczestnika na edycję, a nie całą osobę ani cały kurs.\nDobra tabela ma jasno ustalone znaczenie wiersza. Może opisywać obiekty, zdarzenia lub powiązania — tabela zapisów jest właśnie przykładem powiązania. Nie chodzi o to, żeby wszystkie kolumny miały ten sam typ danych, lecz żeby wspólnie opisywały ten sam rodzaj faktu.\nTabela nie jest uporządkowaną listą. Bez jawnego sortowania nie wolno zakładać kolejności wyników. Służy do tego między innymi ORDER BY — „uporządkuj według”. Nazwa tabeli musi być jednoznaczna w odpowiedniej przestrzeni nazw; różne schematy tej samej bazy mogą zawierać tabele o tej samej krótkiej nazwie.\n\n\n\n\nKrotka — tuple, w praktyce wiersz lub rekord: pojedynczy zapis zgodny ze strukturą relacji. Wiersz Z4 mówi o zapisie Bartka do E2, obecnie anulowanym.\nAtrybut — attribute, w praktyce kolumna: nazwana właściwość, np. status zapisu albo identyfikator edycji.\nDziedzina — domain: zbiór dopuszczalnych wartości atrybutu. Status w naszym projekcie przyjmuje confirmed albo cancelled.\n\nTyp „tekst” dopuszcza znacznie więcej wartości niż te dwa statusy. Typ danych i reguła dziedziny nie zawsze są tym samym. Podobnie liczba całkowita może być ujemna, ale limit uczestników ma być dodatni.\n\n\n\nSchemat relacji — relation schema opisuje jej strukturę: atrybuty, ich dziedziny oraz ograniczenia. Stan relacji — relation instance to zbiór krotek występujących w danym momencie.\n\nDopisanie kolejnego uczestnika zmienia stan danych, ale nie musi zmieniać schematu.\nDodanie nowego atrybutu opisującego zapis zmienia schemat.\nZmiana confirmed na cancelled zmienia stan konkretnego zapisu.\n\nSłowo „schemat” bywa też nazwą przestrzeni nazw w konkretnym systemie bazodanowym. Tutaj interesuje nas przede wszystkim schemat jako opis struktury, w odróżnieniu od aktualnej zawartości.\n\n\n\n\n\n\nDwie osoby mogą mieć takie samo imię i nazwisko. Potrzebujemy więc sposobu jednoznacznego wskazania rekordu, który nie zależy od jego miejsca na ekranie.\nKlucz kandydujący — candidate key jest minimalnym zestawem atrybutów jednoznacznie identyfikującym krotkę. „Minimalny” znaczy, że usunięcie któregokolwiek atrybutu z tego zestawu pozbawiłoby go tej własności. Klucz może składać się z jednej lub kilku kolumn.\nKlucz główny — primary key, PK to wybrany klucz kandydujący. Jego wartości mają być unikalne, a żaden składnik nie może być NULL. NULL nie jest skrótem: w SQL jest znacznikiem braku wartości, nie liczbą zero ani pustym tekstem.\nW tabeli uczestników możemy użyć participant_id. Adres e-mail nie staje się dobrym kluczem tylko dlatego, że w kilku przykładowych wierszach jest różny. Najpierw trzeba ustalić, czy jest wymagany i czy rzeczywiście ma być unikalny.\nW tabeli zapisów można nadać każdemu rekordowi enrollment_id, lecz nadal potrzebna jest reguła „najwyżej jeden zapis danej osoby do danej edycji”. Dwa różne identyfikatory zapisu same nie zapobiegną powtórzeniu pary uczestnik–edycja.\n\n\n\nKlucz obcy — foreign key, FK to atrybut lub zestaw atrybutów, którego wartości odwołują się do dopuszczonego klucza w tabeli wskazywanej. Najczęściej jest to jej klucz główny, ale może to być także odpowiedni klucz unikalny. Odwołanie może prowadzić również do tej samej tabeli.\nW naszym przykładzie participant_id w zapisie wskazuje istniejącego uczestnika, a edition_id istniejącą edycję. Próba zapisania osoby U99, której nie ma w ewidencji, powinna zostać odrzucona przez poprawnie zdefiniowane ograniczenie.\nKlucz obcy nie przechowuje kopii całej osoby. Przechowuje odwołanie, dzięki któremu możemy powiązać zapis z właściwym uczestnikiem. Nie sprawdza jednak sam, czy na edycji jest wolne miejsce. Przykłady ograniczeń w dokumentacji PostgreSQL.\n\n\n\nIntegralność danych — data integrity oznacza zgodność danych z ustalonymi ograniczeniami. Rozróżnimy trzy podstawowe grupy:\n\n\n\n\n\n\n\n\n\nRodzaj\nNazwa angielska\nSens\nPrzykład błędu\n\n\n\n\nIntegralność encji\nEntity integrity\nRekord ma jednoznaczną tożsamość; klucz główny jest unikalny i bez NULL\nDwie osoby otrzymały to samo participant_id\n\n\nIntegralność referencyjna\nReferential integrity\nOdwołania prowadzą do istniejących danych\nZapis wskazuje uczestnika U99, którego nie ma\n\n\nIntegralność dziedzinowa\nDomain integrity\nWartości spełniają ograniczenia dziedziny\nLimit wynosi −3 albo status ma niedopuszczalną wartość\n\n\n\nJeśli powiązanie jest opcjonalne, klucz obcy może dopuszczać brak wartości zgodnie z jego definicją. Gdy zapis obowiązkowo musi wskazywać uczestnika, oprócz odwołania wymagamy niepustej wartości. Te zasady należy ustalić jawnie.\nIstnieją też reguły biznesowe — business rules, np. nieprzekraczanie limitu potwierdzonych zapisów lub zakaz nakładających się zajęć w tej samej sali. Ich egzekwowanie może wymagać uwzględnienia wielu rekordów i odpowiedniej obsługi równoczesnych operacji. Nie każdą regułę da się wyrazić samym kluczem obcym czy typem kolumny.\nNa dzisiejszych zajęciach wystarczy umieć nazwać regułę i pokazać sytuację, która ją narusza. Dobór mechanizmu jej realizacji będzie kolejnym etapem projektu.\n\n\n\n\nPrzeszliśmy od problemu kilku ewidencji do wspólnego opisu danych:\n\nPotrzeby użytkownika mówią, na jakie pytania ma odpowiadać system.\nDane potrzebują ustalonego znaczenia i reguł.\nDBMS zarządza ich zapisem i przetwarzaniem.\nANSI/SPARC rozdziela perspektywę odbiorcy, strukturę logiczną i zapis fizyczny.\nModel relacyjny daje pojęcia potrzebne do opisu struktury, a klucze i ograniczenia pomagają pilnować poprawności.\n\nTeraz pracujecie w parach jako projektanci bazy dla ośrodka. Prowadzący odgrywa klienta. Najpierw ustalacie wymagania, nie próbujecie od razu zamieniać każdego słowa na tabelę.\nOtwórzcie opis projektu i formularz. Przygotujcie trzy pytania z uzasadnieniem. Po omówieniu odpowiedzi uzupełnicie pojęcia, reguły i analizę przypadku. Formularz zostawcie otwarty w osobnej karcie, a przed zamknięciem pobierzcie kopię notatki.\n\n\n\n\n\n\n\n\n\n\n\nSkrót lub zapis\nPełna nazwa angielska\nZnaczenie po polsku\n\n\n\n\nBD / DB\nDatabase\nBaza danych; BD jest skrótem polskim, DB angielskim\n\n\nSZBD / DBMS\nDatabase Management System\nSystem zarządzania bazą danych\n\n\nSQL\nStructured Query Language\nStrukturalny język zapytań\n\n\nCRUD\nCreate, Read, Update, Delete\nTworzenie, odczyt, aktualizacja i usuwanie danych\n\n\nANSI\nAmerican National Standards Institute\nAmerykański Narodowy Instytut Normalizacyjny\n\n\nSPARC\nStandards Planning and Requirements Committee\nKomitet planowania standardów i wymagań\n\n\nPK\nPrimary Key\nKlucz główny\n\n\nFK\nForeign Key\nKlucz obcy\n\n\nID / id\nIdentifier\nIdentyfikator\n\n\nNULL\nNie jest skrótem\nZnacznik braku wartości w SQL\n\n\n\nNazwy produktów, takie jak PostgreSQL czy SQLite, oznaczają konkretne oprogramowanie. confirmed znaczy „potwierdzony”, a cancelled — „anulowany”; są to wartości statusu w naszym przykładzie.\n\n\n\nTo powtórka po lekturze, a nie formularz punktowanego quizu.\n\n\n\nKto zaproponował model relacyjny w pracy z 1970 roku?\n\nDonald Knuth.\nEdgar F. Codd.\nBill Gates.\nCharles Bachman.\n\nCo opisuje poziom pojęciowy, czyli logiczny, w architekturze ANSI/SPARC?\n\nPołożenie danych w plikach.\nWyłącznie wygląd formularza użytkownika.\nWspólną strukturę danych i ich powiązania.\nSposób zestawiania połączenia sieciowego.\n\n\n\n\n\n\nWyjaśnij różnicę między daną i informacją na przykładzie wolnych miejsc.\nRozróżnij bazę ośrodka, DBMS i aplikację zapisów.\nRozwiń CRUD i wyjaśnij, dlaczego anulowanie zapisu jest w naszym projekcie aktualizacją.\nPo co model ANSI/SPARC wprowadza trzy poziomy? Podaj przykład dla każdego z nich.\nWyjaśnij różnicę między fizyczną i logiczną niezależnością danych. Czy każda zmiana jest przez to niewidoczna dla aplikacji?\nW tabeli zapisów wskaż krotkę, atrybut i przykład dziedziny. Czy kolejność wierszy określa ich tożsamość?\nCzym różni się schemat relacji od jej aktualnego stanu?\nDlaczego imię i nazwisko nie muszą być kluczem? Co znaczy minimalność klucza kandydującego?\nKtóra zasada zabroni zapisania oceny dla nieistniejącego studenta, jeśli tabela ocen odwołuje się do studentów kluczem obcym?\nPodaj regułę ośrodka, której nie sprawdzi samo istnienie klucza obcego.",
+    "text": "Wyobraźmy sobie ośrodek szkoleniowy, który organizuje kilka kursów. Początkowo wystarcza arkusz: nazwisko uczestnika, temat kursu, termin, sala i nazwisko prowadzącego. Z czasem ten sam kurs odbywa się wielokrotnie, uczestnicy zmieniają decyzje, a kilka osób jednocześnie aktualizuje zapisy.\nWtedy pojawiają się pytania:\n\nKtóra lista uczestników jest aktualna?\nCzy rezygnacja z jednego terminu usuwa osobę również z pozostałych zajęć?\nCzy dwa wpisy o tej samej osobie oznaczają pomyłkę, czy dwa różne zapisy?\nJak policzyć wolne miejsca, jeśli część zapisów anulowano?\n\nProjektowanie bazy zaczyna się od ustalenia znaczenia danych i zasad ich zmieniania. Wybór programu i pisanie poleceń są kolejnymi krokami. Nawet sprawnie działający system może udzielać błędnych odpowiedzi, jeśli źle opisaliśmy rzeczywistość.\n\n\n\nCzym różnią się dane, informacja, baza danych i program zarządzający bazą.\nDlaczego model relacyjny oddziela logiczny opis danych od szczegółów ich przechowywania.\nPo co rozróżniamy perspektywę użytkownika, wspólny model bazy i fizyczny zapis.\nCo oznaczają tabela, wiersz, kolumna, dziedzina, schemat i stan danych.\nJak identyfikatory i ograniczenia pomagają wykrywać błędne zapisy.\n\nNa pierwszych zajęciach poznajemy pojęcia, ale zadaniem projektowym jest zebranie wymagań. Nie trzeba jeszcze samodzielnie projektować tabel, rysować formalnego diagramu ani pisać zapytań.\n\n\n\n\n\n\nW podejściu plikowym każdy program może utrzymywać własny zestaw danych i własne reguły ich odczytu. Jedna osoba prowadzi listę zgłoszeń, druga listę obecności, a trzecia zestawienie sal. Problemem nie jest sam plik, lecz brak wspólnie egzekwowanego opisu danych i zasad pracy.\nW naszym ośrodku nazwisko uczestnika może pojawić się w kilku arkuszach. Jeśli poprawimy je tylko w jednym miejscu, powstaną sprzeczne wersje. Jeśli dwa programy inaczej rozumieją „anulowanie”, jeden może usunąć zapis, a drugi całą osobę.\n\n\n\n\n\n\n\n\nProblem\nPrzykład w ośrodku\nCzego potrzebujemy?\n\n\n\n\nPowielanie faktów\nDane prowadzącego są przepisywane przy każdym zapisie\nJednego uzgodnionego miejsca przechowywania danego faktu\n\n\nSprzeczne aktualizacje\nDwie osoby inaczej zmieniają tę samą listę\nKontroli równoczesnej pracy\n\n\nBrak wspólnych ograniczeń\nZapis wskazuje nieistniejący termin\nSprawdzania poprawności powiązań\n\n\nZależność programu od formatu\nZmiana układu pliku wymaga poprawienia wielu programów\nOddzielenia sposobu użycia danych od ich fizycznego zapisu\n\n\n\nBaza danych również może korzystać z plików na dysku. Różnica polega na tym, że wyspecjalizowane oprogramowanie zarządza ich zawartością i udostępnia dane według określonych reguł. Nie chodzi więc o zastąpienie „złych plików” czymś, co nie używa plików.\nPytanie do przemyślenia: czy przeniesienie trzech sprzecznych arkuszy do jednego katalogu sprawi, że ich zawartość stanie się spójna?\n\n\n\nW latach 60. i 70. XX wieku rozwijały się systemy zarządzania dużymi zbiorami danych. Modele hierarchiczne organizowały dane w struktury przypominające drzewa. Modele sieciowe pozwalały opisywać bardziej rozbudowane powiązania i poruszać się po nich określonymi ścieżkami. Nie należy utożsamiać historycznego modelu sieciowego ze współczesną aplikacją działającą przez internet.\nIstotną trudnością była zależność programu od sposobu organizacji i dostępu do danych. Edgar F. Codd w pracy z 1970 roku zaproponował model relacyjny, oparty na relacjach matematycznych. Ważną ideą było umożliwienie pracy na logicznym opisie danych bez znajomości szczegółów ich wewnętrznej reprezentacji. Praca Codda — IBM Research.\nDla użytkownika oznacza to zmianę sposobu myślenia: zamiast wskazywać ścieżkę przejścia po fizycznych strukturach, opisuje on, jakich danych potrzebuje. Sposób ich znalezienia w dużej mierze dobiera system zarządzający bazą.\nModel relacyjny nie gwarantuje sam z siebie bezpieczeństwa ani poprawności wszystkich danych. Daje podstawy ich opisu i przetwarzania; projektant musi jeszcze określić właściwe reguły, a system musi je egzekwować.\n\n\n\n\n\n\nDane to zapisane wartości, takie jak liczba 4, oznaczenie E2 czy tekst cancelled. Informacja powstaje, gdy odczytujemy te wartości w odpowiednim kontekście.\nPrzykład:\n\n4 oznacza limit uczestników edycji E2;\nna E2 jest jeden potwierdzony zapis;\nz połączenia tych danych wynika informacja: na E2 pozostały trzy wolne miejsca.\n\nSam zapis liczby nie mówi, czy chodzi o liczbę sal, uczestników, czy wolnych miejsc. Dlatego w projekcie musimy ustalić znaczenie każdej informacji. Równie ważne jest znaczenie statusu: anulowany zapis istnieje w ewidencji, lecz nie zajmuje miejsca.\n\n\n\nBaza danych, w skrócie BD, to zorganizowany zbiór powiązanych danych dotyczących określonego obszaru rzeczywistości. Angielski termin to database, skrót DB.\nW ośrodku bazą są zapisane informacje o uczestnikach, kursach, edycjach i zgłoszeniach wraz z ich organizacją. Baza nie musi znajdować się na jednym fizycznym komputerze: centralny, uzgodniony opis danych nie oznacza obowiązkowo jednego miejsca ich przechowywania.\nNie wystarczy też nazwać zbioru „bazą”, aby automatycznie stał się trwały i bezpieczny. Trwałość, kontrola dostępu i możliwość odtworzenia danych wymagają odpowiednich mechanizmów oraz konfiguracji.\n\n\n\nDBMS — Database Management System oznacza system zarządzania bazą danych, po polsku SZBD. To oprogramowanie, które obsługuje tworzenie struktur, odczyt i modyfikowanie danych oraz kontrolę dostępu do nich.\nRozróżnijmy trzy rzeczy:\n\n\n\n\n\n\n\n\nElement\nCo oznacza?\nPrzykład\n\n\n\n\nBaza danych\nKonkretny zbiór danych i jego struktura\nDane naszego ośrodka\n\n\nDBMS / SZBD\nOprogramowanie zarządzające bazą\nPostgreSQL, MySQL, Oracle Database, Microsoft SQL Server, SQLite\n\n\nAplikacja\nNarzędzie realizujące potrzeby użytkownika\nFormularz zapisów i raport dla kierownika\n\n\n\nJeden system zarządzania może obsługiwać różne bazy, a z tych samych danych mogą korzystać różne aplikacje. SQLite jest przykładem silnika działającego wewnątrz aplikacji, a nie obowiązkowo jako osobny serwer. To nadal system zarządzający bazą.\nDo zadań DBMS należą między innymi:\n\nobsługa struktury: jakie dane przechowujemy i jakie ograniczenia obowiązują;\nodczyt i modyfikacja: znajdowanie, dodawanie, poprawianie i usuwanie danych;\nkontrola spójności: odrzucanie operacji naruszających zdefiniowane ograniczenia;\nkoordynowanie zmian: obsługa transakcji, czyli operacji wykonywanych jako jedna logiczna całość;\norganizacja dostępu: dobór sposobu wyszukania danych oraz mechanizmy uprawnień i odtwarzania właściwe danemu systemowi.\n\nOprogramowanie nie domyśli się jednak, że limit szkolenia powinien wynosić 12. Regułę trzeba najpierw uzgodnić, a dopiero później zapisać i egzekwować.\n\n\n\nCRUD — Create, Read, Update, Delete to nazwa czterech podstawowych rodzajów operacji na danych.\n\n\n\n\n\n\n\n\n\nLitera\nAngielska nazwa\nZnaczenie\nPrzykład\n\n\n\n\nC\nCreate\nUtworzenie danych\nDodanie nowej edycji kursu\n\n\nR\nRead\nOdczyt danych\nWyświetlenie zapisów na E1\n\n\nU\nUpdate\nAktualizacja danych\nZmiana statusu zapisu na anulowany\n\n\nD\nDelete\nUsunięcie danych\nUsunięcie omyłkowo utworzonego rekordu, jeśli pozwalają na to reguły\n\n\n\nRezygnacja uczestnika nie musi oznaczać operacji Delete. W naszym projekcie zachowujemy zapis i zmieniamy jego status, więc jest to Update. Wybór operacji wynika ze znaczenia zdarzenia.\n\n\n\nSQL — Structured Query Language, po polsku strukturalny język zapytań, służy między innymi do definiowania struktur, pobierania i zmieniania danych w systemach relacyjnych.\nPolecenia SELECT (wybierz dane), INSERT (wstaw dane), UPDATE (zaktualizuj dane) i DELETE (usuń dane) odpowiadają różnym operacjom. To angielskie słowa kluczowe, nie skróty. Litera C w CRUD oznacza tworzenie rekordu; nie należy jej utożsamiać wyłącznie z poleceniem CREATE TABLE, które tworzy strukturę tabeli.\nNa razie wystarczy rozumieć intencję: „pokaż potwierdzonych uczestników E1”. Składni zapytań będziemy uczyć się później. SQL jest językiem, PostgreSQL jest systemem zarządzającym, a dane ośrodka stanowią bazę.\n\n\n\n\nPoznaliśmy problem rozproszonych plików oraz rolę wspólnego systemu zarządzającego. Pozostaje pytanie: czy każdy użytkownik musi znać całą strukturę bazy i sposób zapisu na dysku?\nW ośrodku występują różne potrzeby:\n\nprowadzący chce listy potwierdzonych uczestników swojej edycji;\nkierownik chce zestawienia wszystkich terminów i wolnych miejsc;\nosoba administrująca bazą chce przyspieszyć odczyt dużej liczby zapisów.\n\nTo trzy spojrzenia na te same dane. Nie powinniśmy tworzyć trzech niezależnych, ręcznie uzgadnianych kopii tylko dlatego, że odbiorcy potrzebują innych zestawień. Nie chcemy też zmieniać raportu kierownika za każdym razem, gdy administrator zmieni organizację plików.\nWłaśnie temu rozdzieleniu służy architektura ANSI/SPARC. Łączy się z wcześniejszą częścią wykładu poprzez ideę niezależności danych: użytkownik opisuje potrzebną informację, a szczegóły przechowywania pozostają zadaniem systemu.\n\n\n\nANSI — American National Standards Institute: Amerykański Narodowy Instytut Normalizacyjny.\nSPARC — Standards Planning and Requirements Committee: komitet planowania standardów i wymagań.\n\nNazwa odnosi się do prac nad architekturą systemów baz danych. Wykorzystujemy ją jako model odniesienia, który porządkuje trzy poziomy opisu. Nie jest to dodatkowy program do instalacji ani obietnica, że każdy produkt ma trzy osobne moduły dokładnie o tych nazwach. Raport architektury ANSI/X3/SPARC.\n\n\n\n\n\n\n\n\n\n\n\n\nPoziom\nNazwa angielska\nPytanie\nPrzykład w ośrodku\n\n\n\n\nZewnętrzny\nExternal level\nJakich danych potrzebuje dany użytkownik lub aplikacja?\nLista uczestników E1 dla prowadzącego; raport wolnych miejsc dla kierownika\n\n\nPojęciowy, czyli logiczny opis całej bazy\nConceptual level\nJakie fakty przechowujemy i jak są ze sobą powiązane?\nUczestnicy, edycje i zapisy; zapis wskazuje uczestnika i edycję oraz ma status\n\n\nWewnętrzny, czyli fizyczny\nInternal level\nJak system zapisuje i odnajduje te dane?\nPliki, strony danych i indeksy przyspieszające wyszukiwanie\n\n\n\nPoziom zewnętrzny nie oznacza tylko wyglądu okienka. Określa zakres i postać danych dostępnych z danej perspektywy. Może być realizowany przez zapytania, raporty lub widoki bazy. Samo pominięcie kolumny w raporcie nie odbiera uprawnień do jej odczytu inną drogą — kontrolę dostępu trzeba skonfigurować.\nPoziom pojęciowy jest wspólnym opisem całej bazy, a nie osobną listą dla każdego odbiorcy. W systemie relacyjnym wyrażamy go za pomocą struktur relacyjnych i ograniczeń. Pytamy tutaj o znaczenie danych, a nie o położenie bajtów na dysku.\nPoziom wewnętrzny obejmuje technikę przechowywania. Indeks można na tym etapie wyobrazić sobie jako dodatkową strukturę ułatwiającą znalezienie danych, podobnie jak indeks haseł w książce. Szczegóły indeksowania nie są potrzebne do zrozumienia reguły zapisu na kurs.\n\n\n\n\n\n\nflowchart TB\n    A[\"Prowadzący: lista uczestników E1\"] --&gt; C[\"Wspólny opis: uczestnik — zapis — edycja\"]\n    B[\"Kierownik: terminy i wolne miejsca\"] --&gt; C\n    C --&gt; D[\"Zapis wewnętrzny: pliki i indeksy\"]\n\n\n\n\n\n\nStrzałki oznaczają powiązanie opisów, nie kopiowanie bazy ani kolejność przesyłania żądania przez sieć.\n\n\n\nFizyczna niezależność danych — physical data independence oznacza możliwość zmiany organizacji przechowywania bez zmiany logicznego opisu danych. Administrator może dodać indeks ułatwiający wyszukiwanie zapisów po edycji. Prowadzący nadal prosi o tę samą listę uczestników, a znaczenie jej kolumn pozostaje takie samo.\nLogiczna niezależność danych — logical data independence oznacza możliwość zmiany wspólnego schematu przy zachowaniu potrzebnych opisów zewnętrznych i współpracujących z nimi aplikacji. Przykładowo po rozdzieleniu opisu kursu i jego edycji można utrzymać dotychczasowy raport dzięki odpowiedniemu odwzorowaniu danych.\nTo cel projektowy, nie automatyczna ochrona przed każdą zmianą. Usunięcie informacji potrzebnej raportowi albo zmiana znaczenia kolumny może wymagać poprawienia aplikacji. Zachowanie zgodnego raportu po przebudowie schematu również wymaga pracy.\n\n\n\n\n\n\nNoteCo łączy ten model z resztą wykładu?\n\n\n\nPliki pokazały problem zależności programów od organizacji danych. DBMS dostarcza mechanizmy wspólnego zarządzania. ANSI/SPARC pomaga rozdzielić potrzeby odbiorcy, znaczenie danych i sposób ich zapisu. Za chwilę model relacyjny pokaże, jak opisać wspólną strukturę za pomocą relacji i kluczy.\nNie myl tych trzech poziomów z podziałem aplikacji na interfejs, serwer i bazę. ANSI/SPARC opisuje perspektywy danych, a nie trzy komputery lub procesy.\n\n\nSprawdź rozumienie: dodajemy indeks, przygotowujemy nowy raport dla prowadzącego i zmieniamy sposób powiązania zapisów z edycjami. Którego poziomu dotyczy każda z tych zmian?\n\n\n\n\n\n\nW matematycznym modelu relacyjnym relacja — relation jest zbiorem krotek o określonej strukturze. Praktycznym sposobem jej przedstawienia jest tabela. Tabele języka SQL nie odwzorowują wszystkich własności relacji idealnie: mogą między innymi zawierać powtórzenia wierszy, jeśli odpowiednie ograniczenia ich nie zabraniają.\nPrzykładowy fragment danych o zapisach:\n\n\n\nenrollment_id\nparticipant_id\nedition_id\nstatus\n\n\n\n\nZ1\nU1\nE1\nconfirmed\n\n\nZ2\nU2\nE1\nconfirmed\n\n\nZ3\nU3\nE2\nconfirmed\n\n\nZ4\nU2\nE2\ncancelled\n\n\n\nW nazwach kolumn id oznacza identifier, czyli identyfikator. U1 to Ada, U2 to Bartek, U3 to Celina. Każdy wiersz opisuje jeden zapis uczestnika na edycję, a nie całą osobę ani cały kurs.\nDobra tabela ma jasno ustalone znaczenie wiersza. Może opisywać obiekty, zdarzenia lub powiązania — tabela zapisów jest właśnie przykładem powiązania. Nie chodzi o to, żeby wszystkie kolumny miały ten sam typ danych, lecz żeby wspólnie opisywały ten sam rodzaj faktu.\nTabela nie jest uporządkowaną listą. Bez jawnego sortowania nie wolno zakładać kolejności wyników. Służy do tego między innymi ORDER BY — „uporządkuj według”. Nazwa tabeli musi być jednoznaczna w odpowiedniej przestrzeni nazw; różne schematy tej samej bazy mogą zawierać tabele o tej samej krótkiej nazwie.\n\n\n\n\nKrotka — tuple, w praktyce wiersz lub rekord: pojedynczy zapis zgodny ze strukturą relacji. Wiersz Z4 mówi o zapisie Bartka do E2, obecnie anulowanym.\nAtrybut — attribute, w praktyce kolumna: nazwana właściwość, np. status zapisu albo identyfikator edycji.\nDziedzina — domain: zbiór dopuszczalnych wartości atrybutu. Status w naszym projekcie przyjmuje confirmed albo cancelled.\n\nTyp „tekst” dopuszcza znacznie więcej wartości niż te dwa statusy. Typ danych i reguła dziedziny nie zawsze są tym samym. Podobnie liczba całkowita może być ujemna, ale limit uczestników ma być dodatni.\n\n\n\nSchemat relacji — relation schema opisuje jej strukturę: atrybuty, ich dziedziny oraz ograniczenia. Stan relacji — relation instance to zbiór krotek występujących w danym momencie.\n\nDopisanie kolejnego uczestnika zmienia stan danych, ale nie musi zmieniać schematu.\nDodanie nowego atrybutu opisującego zapis zmienia schemat.\nZmiana confirmed na cancelled zmienia stan konkretnego zapisu.\n\nSłowo „schemat” bywa też nazwą przestrzeni nazw w konkretnym systemie bazodanowym. Tutaj interesuje nas przede wszystkim schemat jako opis struktury, w odróżnieniu od aktualnej zawartości.\n\n\n\n\n\n\nDwie osoby mogą mieć takie samo imię i nazwisko. Potrzebujemy więc sposobu jednoznacznego wskazania rekordu, który nie zależy od jego miejsca na ekranie.\nKlucz kandydujący — candidate key jest minimalnym zestawem atrybutów jednoznacznie identyfikującym krotkę. „Minimalny” znaczy, że usunięcie któregokolwiek atrybutu z tego zestawu pozbawiłoby go tej własności. Klucz może składać się z jednej lub kilku kolumn.\nKlucz główny — primary key, PK to wybrany klucz kandydujący. Jego wartości mają być unikalne, a żaden składnik nie może być NULL. NULL nie jest skrótem: w SQL jest znacznikiem braku wartości, nie liczbą zero ani pustym tekstem.\nW tabeli uczestników możemy użyć participant_id. Adres e-mail nie staje się dobrym kluczem tylko dlatego, że w kilku przykładowych wierszach jest różny. Najpierw trzeba ustalić, czy jest wymagany i czy rzeczywiście ma być unikalny.\nW tabeli zapisów można nadać każdemu rekordowi enrollment_id, lecz nadal potrzebna jest reguła „najwyżej jeden zapis danej osoby do danej edycji”. Dwa różne identyfikatory zapisu same nie zapobiegną powtórzeniu pary uczestnik–edycja.\n\n\n\nKlucz obcy — foreign key, FK to atrybut lub zestaw atrybutów, którego wartości odwołują się do dopuszczonego klucza w tabeli wskazywanej. Najczęściej jest to jej klucz główny, ale może to być także odpowiedni klucz unikalny. Odwołanie może prowadzić również do tej samej tabeli.\nW naszym przykładzie participant_id w zapisie wskazuje istniejącego uczestnika, a edition_id istniejącą edycję. Próba zapisania osoby U99, której nie ma w ewidencji, powinna zostać odrzucona przez poprawnie zdefiniowane ograniczenie.\nKlucz obcy nie przechowuje kopii całej osoby. Przechowuje odwołanie, dzięki któremu możemy powiązać zapis z właściwym uczestnikiem. Nie sprawdza jednak sam, czy na edycji jest wolne miejsce. Przykłady ograniczeń w dokumentacji PostgreSQL.\n\n\n\nIntegralność danych — data integrity oznacza zgodność danych z ustalonymi ograniczeniami. Rozróżnimy trzy podstawowe grupy:\n\n\n\n\n\n\n\n\n\nRodzaj\nNazwa angielska\nSens\nPrzykład błędu\n\n\n\n\nIntegralność encji\nEntity integrity\nRekord ma jednoznaczną tożsamość; klucz główny jest unikalny i bez NULL\nDwie osoby otrzymały to samo participant_id\n\n\nIntegralność referencyjna\nReferential integrity\nOdwołania prowadzą do istniejących danych\nZapis wskazuje uczestnika U99, którego nie ma\n\n\nIntegralność dziedzinowa\nDomain integrity\nWartości spełniają ograniczenia dziedziny\nLimit wynosi −3 albo status ma niedopuszczalną wartość\n\n\n\nJeśli powiązanie jest opcjonalne, klucz obcy może dopuszczać brak wartości zgodnie z jego definicją. Gdy zapis obowiązkowo musi wskazywać uczestnika, oprócz odwołania wymagamy niepustej wartości. Te zasady należy ustalić jawnie.\nIstnieją też reguły biznesowe — business rules, np. nieprzekraczanie limitu potwierdzonych zapisów lub zakaz nakładających się zajęć w tej samej sali. Ich egzekwowanie może wymagać uwzględnienia wielu rekordów i odpowiedniej obsługi równoczesnych operacji. Nie każdą regułę da się wyrazić samym kluczem obcym czy typem kolumny.\nNa dzisiejszych zajęciach wystarczy umieć nazwać regułę i pokazać sytuację, która ją narusza. Dobór mechanizmu jej realizacji będzie kolejnym etapem projektu.\n\n\n\n\nPrzeszliśmy od problemu kilku ewidencji do wspólnego opisu danych:\n\nPotrzeby użytkownika mówią, na jakie pytania ma odpowiadać system.\nDane potrzebują ustalonego znaczenia i reguł.\nDBMS zarządza ich zapisem i przetwarzaniem.\nANSI/SPARC rozdziela perspektywę odbiorcy, strukturę logiczną i zapis fizyczny.\nModel relacyjny daje pojęcia potrzebne do opisu struktury, a klucze i ograniczenia pomagają pilnować poprawności.\n\nTeraz pracujecie w parach jako projektanci bazy dla ośrodka. Prowadzący odgrywa klienta. Najpierw ustalacie wymagania, nie próbujecie od razu zamieniać każdego słowa na tabelę.\nOtwórzcie opis projektu i formularz. Przygotujcie trzy pytania z uzasadnieniem. Po omówieniu odpowiedzi uzupełnicie pojęcia, reguły i analizę przypadku. Formularz zostawcie otwarty w osobnej karcie, a przed zamknięciem pobierzcie kopię notatki.\n\n\n\n\n\n\n\n\n\n\n\nSkrót lub zapis\nPełna nazwa angielska\nZnaczenie po polsku\n\n\n\n\nBD / DB\nDatabase\nBaza danych; BD jest skrótem polskim, DB angielskim\n\n\nSZBD / DBMS\nDatabase Management System\nSystem zarządzania bazą danych\n\n\nSQL\nStructured Query Language\nStrukturalny język zapytań\n\n\nCRUD\nCreate, Read, Update, Delete\nTworzenie, odczyt, aktualizacja i usuwanie danych\n\n\nANSI\nAmerican National Standards Institute\nAmerykański Narodowy Instytut Normalizacyjny\n\n\nSPARC\nStandards Planning and Requirements Committee\nKomitet planowania standardów i wymagań\n\n\nPK\nPrimary Key\nKlucz główny\n\n\nFK\nForeign Key\nKlucz obcy\n\n\nID / id\nIdentifier\nIdentyfikator\n\n\nNULL\nNie jest skrótem\nZnacznik braku wartości w SQL\n\n\n\nNazwy produktów, takie jak PostgreSQL czy SQLite, oznaczają konkretne oprogramowanie. confirmed znaczy „potwierdzony”, a cancelled — „anulowany”; są to wartości statusu w naszym przykładzie.\n\n\n\nTo powtórka po lekturze, a nie formularz punktowanego quizu.\n\n\n\nKto zaproponował model relacyjny w pracy z 1970 roku?\n\nDonald Knuth.\nEdgar F. Codd.\nBill Gates.\nCharles Bachman.\n\nCo opisuje poziom pojęciowy, czyli logiczny, w architekturze ANSI/SPARC?\n\nPołożenie danych w plikach.\nWyłącznie wygląd formularza użytkownika.\nWspólną strukturę danych i ich powiązania.\nSposób zestawiania połączenia sieciowego.\n\n\n\n\n\n\nWyjaśnij różnicę między daną i informacją na przykładzie wolnych miejsc.\nRozróżnij bazę ośrodka, DBMS i aplikację zapisów.\nRozwiń CRUD i wyjaśnij, dlaczego anulowanie zapisu jest w naszym projekcie aktualizacją.\nPo co model ANSI/SPARC wprowadza trzy poziomy? Podaj przykład dla każdego z nich.\nWyjaśnij różnicę między fizyczną i logiczną niezależnością danych. Czy każda zmiana jest przez to niewidoczna dla aplikacji?\nW tabeli zapisów wskaż krotkę, atrybut i przykład dziedziny. Czy kolejność wierszy określa ich tożsamość?\nCzym różni się schemat relacji od jej aktualnego stanu?\nDlaczego imię i nazwisko nie muszą być kluczem? Co znaczy minimalność klucza kandydującego?\nKtóra zasada zabroni zapisania oceny dla nieistniejącego studenta, jeśli tabela ocen odwołuje się do studentów kluczem obcym?\nPodaj regułę ośrodka, której nie sprawdzi samo istnienie klucza obcego.",
     "crumbs": [
       "Wykłady",
       "Wprowadzenie do relacyjnych baz danych"
@@ -735,7 +1537,7 @@
     "href": "lectures/wyklad1.html#po-co-nam-trzy-poziomy-opisu-danych",
     "title": "Wprowadzenie do relacyjnych baz danych",
     "section": "",
-    "text": "Poznaliśmy problem rozproszonych plików oraz rolę wspólnego systemu zarządzającego. Pozostaje pytanie: czy każdy użytkownik musi znać całą strukturę bazy i sposób zapisu na dysku?\nW ośrodku występują różne potrzeby:\n\nprowadzący chce listy potwierdzonych uczestników swojej edycji;\nkierownik chce zestawienia wszystkich terminów i wolnych miejsc;\nosoba administrująca bazą chce przyspieszyć odczyt dużej liczby zapisów.\n\nTo trzy spojrzenia na te same dane. Nie powinniśmy tworzyć trzech niezależnych, ręcznie uzgadnianych kopii tylko dlatego, że odbiorcy potrzebują innych zestawień. Nie chcemy też zmieniać raportu kierownika za każdym razem, gdy administrator zmieni organizację plików.\nWłaśnie temu rozdzieleniu służy architektura ANSI/SPARC. Łączy się z wcześniejszą częścią wykładu poprzez ideę niezależności danych: użytkownik opisuje potrzebną informację, a szczegóły przechowywania pozostają zadaniem systemu.\n\n\n\nANSI — American National Standards Institute: Amerykański Narodowy Instytut Normalizacyjny.\nSPARC — Standards Planning and Requirements Committee: komitet planowania standardów i wymagań.\n\nNazwa odnosi się do prac nad architekturą systemów baz danych. Wykorzystujemy ją jako model odniesienia, który porządkuje trzy poziomy opisu. Nie jest to dodatkowy program do instalacji ani obietnica, że każdy produkt ma trzy osobne moduły dokładnie o tych nazwach. Raport architektury ANSI/X3/SPARC.\n\n\n\n\n\n\n\n\n\n\n\n\nPoziom\nNazwa angielska\nPytanie\nPrzykład w ośrodku\n\n\n\n\nZewnętrzny\nExternal level\nJakich danych potrzebuje dany użytkownik lub aplikacja?\nLista uczestników E1 dla prowadzącego; raport wolnych miejsc dla kierownika\n\n\nPojęciowy, czyli logiczny opis całej bazy\nConceptual level\nJakie fakty przechowujemy i jak są ze sobą powiązane?\nUczestnicy, edycje i zapisy; zapis wskazuje uczestnika i edycję oraz ma status\n\n\nWewnętrzny, czyli fizyczny\nInternal level\nJak system zapisuje i odnajduje te dane?\nPliki, strony danych i indeksy przyspieszające wyszukiwanie\n\n\n\nPoziom zewnętrzny nie oznacza tylko wyglądu okienka. Określa zakres i postać danych dostępnych z danej perspektywy. Może być realizowany przez zapytania, raporty lub widoki bazy. Samo pominięcie kolumny w raporcie nie odbiera uprawnień do jej odczytu inną drogą — kontrolę dostępu trzeba skonfigurować.\nPoziom pojęciowy jest wspólnym opisem całej bazy, a nie osobną listą dla każdego odbiorcy. W systemie relacyjnym wyrażamy go za pomocą struktur relacyjnych i ograniczeń. Pytamy tutaj o znaczenie danych, a nie o położenie bajtów na dysku.\nPoziom wewnętrzny obejmuje technikę przechowywania. Indeks można na tym etapie wyobrazić sobie jako dodatkową strukturę ułatwiającą znalezienie danych, podobnie jak indeks haseł w książce. Szczegóły indeksowania nie są potrzebne do zrozumienia reguły zapisu na kurs.\n\n\n\n\n\nflowchart TB\n    A[\"Prowadzący: lista uczestników E1\"] --&gt; C[\"Wspólny opis: uczestnik — zapis — edycja\"]\n    B[\"Kierownik: terminy i wolne miejsca\"] --&gt; C\n    C --&gt; D[\"Zapis wewnętrzny: pliki i indeksy\"]\n\n\n\n\n\n\nStrzałki oznaczają powiązanie opisów, nie kopiowanie bazy ani kolejność przesyłania żądania przez sieć.\n\n\n\nFizyczna niezależność danych — physical data independence oznacza możliwość zmiany organizacji przechowywania bez zmiany logicznego opisu danych. Administrator może dodać indeks ułatwiający wyszukiwanie zapisów po edycji. Prowadzący nadal prosi o tę samą listę uczestników, a znaczenie jej kolumn pozostaje takie samo.\nLogiczna niezależność danych — logical data independence oznacza możliwość zmiany wspólnego schematu przy zachowaniu potrzebnych opisów zewnętrznych i współpracujących z nimi aplikacji. Przykładowo po rozdzieleniu opisu kursu i jego edycji można utrzymać dotychczasowy raport dzięki odpowiedniemu odwzorowaniu danych.\nTo cel projektowy, nie automatyczna ochrona przed każdą zmianą. Usunięcie informacji potrzebnej raportowi albo zmiana znaczenia kolumny może wymagać poprawienia aplikacji. Zachowanie zgodnego raportu po przebudowie schematu również wymaga pracy.\n\n\n\n\n\n\nNoteCo łączy ten model z resztą wykładu?\n\n\n\nPliki pokazały problem zależności programów od organizacji danych. DBMS dostarcza mechanizmy wspólnego zarządzania. ANSI/SPARC pomaga rozdzielić potrzeby odbiorcy, znaczenie danych i sposób ich zapisu. Za chwilę model relacyjny pokaże, jak opisać wspólną strukturę za pomocą relacji i kluczy.\nNie myl tych trzech poziomów z podziałem aplikacji na interfejs, serwer i bazę. ANSI/SPARC opisuje perspektywy danych, a nie trzy komputery lub procesy.\n\n\nSprawdź rozumienie: dodajemy indeks, przygotowujemy nowy raport dla prowadzącego i zmieniamy sposób powiązania zapisów z edycjami. Którego poziomu dotyczy każda z tych zmian?",
+    "text": "Poznaliśmy problem rozproszonych plików oraz rolę wspólnego systemu zarządzającego. Pozostaje pytanie: czy każdy użytkownik musi znać całą strukturę bazy i sposób zapisu na dysku?\nW ośrodku występują różne potrzeby:\n\nprowadzący chce listy potwierdzonych uczestników swojej edycji;\nkierownik chce zestawienia wszystkich terminów i wolnych miejsc;\nosoba administrująca bazą chce przyspieszyć odczyt dużej liczby zapisów.\n\nTo trzy spojrzenia na te same dane. Nie powinniśmy tworzyć trzech niezależnych, ręcznie uzgadnianych kopii tylko dlatego, że odbiorcy potrzebują innych zestawień. Nie chcemy też zmieniać raportu kierownika za każdym razem, gdy administrator zmieni organizację plików.\nWłaśnie temu rozdzieleniu służy architektura ANSI/SPARC. Łączy się z wcześniejszą częścią wykładu poprzez ideę niezależności danych: użytkownik opisuje potrzebną informację, a szczegóły przechowywania pozostają zadaniem systemu.\n\n\n\nANSI — American National Standards Institute: Amerykański Narodowy Instytut Normalizacyjny.\nSPARC — Standards Planning and Requirements Committee: komitet planowania standardów i wymagań.\n\nNazwa odnosi się do prac nad architekturą systemów baz danych. Wykorzystujemy ją jako model odniesienia, który porządkuje trzy poziomy opisu. Nie jest to dodatkowy program do instalacji ani obietnica, że każdy produkt ma trzy osobne moduły dokładnie o tych nazwach. Raport architektury ANSI/X3/SPARC.\n\n\n\n\n\n\n\n\n\n\n\n\nPoziom\nNazwa angielska\nPytanie\nPrzykład w ośrodku\n\n\n\n\nZewnętrzny\nExternal level\nJakich danych potrzebuje dany użytkownik lub aplikacja?\nLista uczestników E1 dla prowadzącego; raport wolnych miejsc dla kierownika\n\n\nPojęciowy, czyli logiczny opis całej bazy\nConceptual level\nJakie fakty przechowujemy i jak są ze sobą powiązane?\nUczestnicy, edycje i zapisy; zapis wskazuje uczestnika i edycję oraz ma status\n\n\nWewnętrzny, czyli fizyczny\nInternal level\nJak system zapisuje i odnajduje te dane?\nPliki, strony danych i indeksy przyspieszające wyszukiwanie\n\n\n\nPoziom zewnętrzny nie oznacza tylko wyglądu okienka. Określa zakres i postać danych dostępnych z danej perspektywy. Może być realizowany przez zapytania, raporty lub widoki bazy. Samo pominięcie kolumny w raporcie nie odbiera uprawnień do jej odczytu inną drogą — kontrolę dostępu trzeba skonfigurować.\nPoziom pojęciowy jest wspólnym opisem całej bazy, a nie osobną listą dla każdego odbiorcy. W systemie relacyjnym wyrażamy go za pomocą struktur relacyjnych i ograniczeń. Pytamy tutaj o znaczenie danych, a nie o położenie bajtów na dysku.\nPoziom wewnętrzny obejmuje technikę przechowywania. Indeks można na tym etapie wyobrazić sobie jako dodatkową strukturę ułatwiającą znalezienie danych, podobnie jak indeks haseł w książce. Szczegóły indeksowania nie są potrzebne do zrozumienia reguły zapisu na kurs.\n\n\n\n\n\n\nflowchart TB\n    A[\"Prowadzący: lista uczestników E1\"] --&gt; C[\"Wspólny opis: uczestnik — zapis — edycja\"]\n    B[\"Kierownik: terminy i wolne miejsca\"] --&gt; C\n    C --&gt; D[\"Zapis wewnętrzny: pliki i indeksy\"]\n\n\n\n\n\n\nStrzałki oznaczają powiązanie opisów, nie kopiowanie bazy ani kolejność przesyłania żądania przez sieć.\n\n\n\nFizyczna niezależność danych — physical data independence oznacza możliwość zmiany organizacji przechowywania bez zmiany logicznego opisu danych. Administrator może dodać indeks ułatwiający wyszukiwanie zapisów po edycji. Prowadzący nadal prosi o tę samą listę uczestników, a znaczenie jej kolumn pozostaje takie samo.\nLogiczna niezależność danych — logical data independence oznacza możliwość zmiany wspólnego schematu przy zachowaniu potrzebnych opisów zewnętrznych i współpracujących z nimi aplikacji. Przykładowo po rozdzieleniu opisu kursu i jego edycji można utrzymać dotychczasowy raport dzięki odpowiedniemu odwzorowaniu danych.\nTo cel projektowy, nie automatyczna ochrona przed każdą zmianą. Usunięcie informacji potrzebnej raportowi albo zmiana znaczenia kolumny może wymagać poprawienia aplikacji. Zachowanie zgodnego raportu po przebudowie schematu również wymaga pracy.\n\n\n\n\n\n\nNoteCo łączy ten model z resztą wykładu?\n\n\n\nPliki pokazały problem zależności programów od organizacji danych. DBMS dostarcza mechanizmy wspólnego zarządzania. ANSI/SPARC pomaga rozdzielić potrzeby odbiorcy, znaczenie danych i sposób ich zapisu. Za chwilę model relacyjny pokaże, jak opisać wspólną strukturę za pomocą relacji i kluczy.\nNie myl tych trzech poziomów z podziałem aplikacji na interfejs, serwer i bazę. ANSI/SPARC opisuje perspektywy danych, a nie trzy komputery lub procesy.\n\n\nSprawdź rozumienie: dodajemy indeks, przygotowujemy nowy raport dla prowadzącego i zmieniamy sposób powiązania zapisów z edycjami. Którego poziomu dotyczy każda z tych zmian?",
     "crumbs": [
       "Wykłady",
       "Wprowadzenie do relacyjnych baz danych"
@@ -845,7 +1647,7 @@
     "href": "lectures/wyklad3.html#zapis-odwzorowanie-nm",
     "title": "Od modelu ER do modelu relacyjnego",
     "section": "Zapis: odwzorowanie N:M",
-    "text": "Zapis: odwzorowanie N:M\nJedna osoba może uczestniczyć w wielu edycjach, a edycja przyjmuje wiele osób. Jedna kolumna edition_id w uczestniku nie opisze tego bez utraty informacji. Tworzymy tabelę łączącą, która przechowuje również cechy związku.\nCREATE TABLE enrollments (\n    participant_id TEXT NOT NULL\n        REFERENCES participants(participant_id),\n    edition_id TEXT NOT NULL REFERENCES editions(edition_id),\n    status TEXT NOT NULL\n        CHECK (status IN ('confirmed', 'cancelled')),\n    PRIMARY KEY (participant_id, edition_id)\n);\nINSERT INTO enrollments VALUES\n    ('U1', 'E1', 'confirmed'),\n    ('U2', 'E1', 'confirmed'),\n    ('U3', 'E2', 'confirmed'),\n    ('U2', 'E2', 'cancelled');\nKlucz złożony obejmuje parę identyfikatorów. U2 może wystąpić w wielu wierszach; E2 również. Nie wolno jednak powtórzyć tej samej pary U2–E2. Dwa klucze obce same nie zapewniają unikalności pary.\nStatus opisuje zapis, nie całego uczestnika ani całą edycję. Bartek może mieć confirmed na E1 i cancelled na E2, podczas gdy Celina ma confirmed na E2. Ponowne zgłoszenie Bartka aktualizuje istniejący zapis po kontroli miejsc.\n\n\n\n\n\nerDiagram\n    courses ||--o{ editions : ma\n    participants ||--o{ enrollments : posiada\n    editions ||--o{ enrollments : obejmuje\n\n\n\n\n\n\nDiagram przedstawia powiązania czterech tabel. Nie pokazuje wszystkich ograniczeń, np. limitu liczby potwierdzonych zapisów. W pgAdmin strukturę oglądamy pod Schemas → public → Tables, a polecenia wykonujemy w Query Tool. Wyniki zapytań pojawiają się w Data Output, błędy w Messages. Po utworzeniu tabel może być potrzebne Refresh w drzewie obiektów. Ten rysunek jest ilustracją modelu, nie automatycznym widokiem programu.",
+    "text": "Zapis: odwzorowanie N:M\nJedna osoba może uczestniczyć w wielu edycjach, a edycja przyjmuje wiele osób. Jedna kolumna edition_id w uczestniku nie opisze tego bez utraty informacji. Tworzymy tabelę łączącą, która przechowuje również cechy związku.\nCREATE TABLE enrollments (\n    participant_id TEXT NOT NULL\n        REFERENCES participants(participant_id),\n    edition_id TEXT NOT NULL REFERENCES editions(edition_id),\n    status TEXT NOT NULL\n        CHECK (status IN ('confirmed', 'cancelled')),\n    PRIMARY KEY (participant_id, edition_id)\n);\nINSERT INTO enrollments VALUES\n    ('U1', 'E1', 'confirmed'),\n    ('U2', 'E1', 'confirmed'),\n    ('U3', 'E2', 'confirmed'),\n    ('U2', 'E2', 'cancelled');\nKlucz złożony obejmuje parę identyfikatorów. U2 może wystąpić w wielu wierszach; E2 również. Nie wolno jednak powtórzyć tej samej pary U2–E2. Dwa klucze obce same nie zapewniają unikalności pary.\nStatus opisuje zapis, nie całego uczestnika ani całą edycję. Bartek może mieć confirmed na E1 i cancelled na E2, podczas gdy Celina ma confirmed na E2. Ponowne zgłoszenie Bartka aktualizuje istniejący zapis po kontroli miejsc.\n\n\n\n\n\n\nerDiagram\n    courses ||--o{ editions : ma\n    participants ||--o{ enrollments : posiada\n    editions ||--o{ enrollments : obejmuje\n\n\n\n\n\n\nDiagram przedstawia powiązania czterech tabel. Nie pokazuje wszystkich ograniczeń, np. limitu liczby potwierdzonych zapisów. W pgAdmin strukturę oglądamy pod Schemas → public → Tables, a polecenia wykonujemy w Query Tool. Wyniki zapytań pojawiają się w Data Output, błędy w Messages. Po utworzeniu tabel może być potrzebne Refresh w drzewie obiektów. Ten rysunek jest ilustracją modelu, nie automatycznym widokiem programu.",
     "crumbs": [
       "Wykłady",
       "Od modelu ER do modelu relacyjnego"
@@ -1171,6 +1973,17 @@
     ]
   },
   {
+    "objectID": "lectures/wyklad7.html#pierwszy-program-w-bazie-plpgsql",
+    "href": "lectures/wyklad7.html#pierwszy-program-w-bazie-plpgsql",
+    "title": "Podzapytania, JOIN-y i widoki w SQL",
+    "section": "10. Pierwszy program w bazie — PL/pgSQL",
+    "text": "10. Pierwszy program w bazie — PL/pgSQL\nDotychczas polecenia SQL opisywały, jakie dane chcemy otrzymać. Język proceduralny pozwala zapisać także zmienne, obliczenia i wybór kolejnej instrukcji. W PostgreSQL używamy PL/pgSQL; podobny język Oracle nazywa się PL/SQL. Poniższy program wykonujemy w naszym dotychczasowym PostgreSQL.\n\nUruchomienie w pgAdmin\nOtwórz 10_program.sql z paczki wykładu w Query Tool bazy prba7_pokaz. Najpierw musi być wykonany 07_views.sql, który tworzy widok prba7_demo.edition_summary. Zaznacz cały blok od DO do końcowego $$ LANGUAGE plpgsql; i kliknij Execute / F5. Wynik komunikatu zobaczysz w zakładce Messages, a nie w tabeli Data Output.\n-- Run after 07_views.sql. Execute the entire DO block in pgAdmin Query Tool.\n-- This program reads the report and prints a message; it does not reserve a place.\nDO $$\nDECLARE\n    selected_edition text := 'E2';\n    available_places bigint;\nBEGIN\n    SELECT free_places INTO STRICT available_places\n    FROM prba7_demo.edition_summary\n    WHERE edition_id = selected_edition;\n\n    IF available_places &gt; 0 THEN\n        RAISE NOTICE 'Edycja %: wolne miejsca = %', selected_edition, available_places;\n    ELSE\n        RAISE NOTICE 'Edycja %: brak wolnych miejsc', selected_edition;\n    END IF;\nEND;\n$$ LANGUAGE plpgsql;\nDla początkowych danych program wypisze:\nNOTICE: Edycja E2: wolne miejsca = 2\nDECLARE deklaruje zmienne, a := nadaje wartość początkową. SELECT ... INTO STRICT zapisuje wynik do zmiennej i wymaga dokładnie jednego wiersza. IF ... THEN ... ELSE ... END IF wybiera jedną z dwóch instrukcji, a RAISE NOTICE wypisuje komunikat. BEGIN ... END wyznacza tutaj blok programu — nie jest poleceniem rozpoczęcia osobnej transakcji.\nZmień tylko 'E2' na 'E1' i uruchom cały blok ponownie. E1 nie ma wolnych miejsc, więc zobaczysz drugą gałąź:\nNOTICE: Edycja E1: brak wolnych miejsc\nBlok DO wykonuje program jednorazowo, bez zapisywania w bazie nazwanej funkcji. Nie zmienia danych ani nie rezerwuje miejsca. Jeśli podasz nieistniejący identyfikator edycji, INTO STRICT zgłosi błąd braku wiersza, zamiast po cichu przekazać NULL do warunku. Ten krótki przykład pokazuje przejście od wyniku SQL do prostej decyzji w programie.",
+    "crumbs": [
+      "Wykłady",
+      "Podzapytania, JOIN-y i widoki w SQL"
+    ]
+  },
+  {
     "objectID": "lectures/wyklad7.html#in-exists-czy-join-jak-wybrać",
     "href": "lectures/wyklad7.html#in-exists-czy-join-jak-wybrać",
     "title": "Podzapytania, JOIN-y i widoki w SQL",
@@ -1198,17 +2011,6 @@
     "title": "Podzapytania, JOIN-y i widoki w SQL",
     "section": "Dokumentacja PostgreSQL 16",
     "text": "Dokumentacja PostgreSQL 16\n\nPodzapytania: EXISTS, IN, NOT IN, ANY i ALL.\nCREATE VIEW: aktualizowalność, CHECK OPTION i uprawnienia.\nZłączenia i wyrażenia tabelowe.",
-    "crumbs": [
-      "Wykłady",
-      "Podzapytania, JOIN-y i widoki w SQL"
-    ]
-  },
-  {
-    "objectID": "lectures/wyklad7.html#pierwszy-program-w-bazie-plpgsql",
-    "href": "lectures/wyklad7.html#pierwszy-program-w-bazie-plpgsql",
-    "title": "Podzapytania, JOIN-y i widoki w SQL",
-    "section": "10. Pierwszy program w bazie — PL/pgSQL",
-    "text": "10. Pierwszy program w bazie — PL/pgSQL\nDotychczas polecenia SQL opisywały, jakie dane chcemy otrzymać. Język proceduralny pozwala zapisać także zmienne, obliczenia i wybór kolejnej instrukcji. W PostgreSQL używamy PL/pgSQL; podobny język Oracle nazywa się PL/SQL. Poniższy program wykonujemy w naszym dotychczasowym PostgreSQL.\n\nUruchomienie w pgAdmin\nOtwórz 10_program.sql z paczki wykładu w Query Tool bazy prba7_pokaz. Najpierw musi być wykonany 07_views.sql, który tworzy widok prba7_demo.edition_summary. Zaznacz cały blok od DO do końcowego $$ LANGUAGE plpgsql; i kliknij Execute / F5. Wynik komunikatu zobaczysz w zakładce Messages, a nie w tabeli Data Output.\n-- Run after 07_views.sql. Execute the entire DO block in pgAdmin Query Tool.\n-- This program reads the report and prints a message; it does not reserve a place.\nDO $$\nDECLARE\n    selected_edition text := 'E2';\n    available_places bigint;\nBEGIN\n    SELECT free_places INTO STRICT available_places\n    FROM prba7_demo.edition_summary\n    WHERE edition_id = selected_edition;\n\n    IF available_places &gt; 0 THEN\n        RAISE NOTICE 'Edycja %: wolne miejsca = %', selected_edition, available_places;\n    ELSE\n        RAISE NOTICE 'Edycja %: brak wolnych miejsc', selected_edition;\n    END IF;\nEND;\n$$ LANGUAGE plpgsql;\nDla początkowych danych program wypisze:\nNOTICE: Edycja E2: wolne miejsca = 2\nDECLARE deklaruje zmienne, a := nadaje wartość początkową. SELECT ... INTO STRICT zapisuje wynik do zmiennej i wymaga dokładnie jednego wiersza. IF ... THEN ... ELSE ... END IF wybiera jedną z dwóch instrukcji, a RAISE NOTICE wypisuje komunikat. BEGIN ... END wyznacza tutaj blok programu — nie jest poleceniem rozpoczęcia osobnej transakcji.\nZmień tylko 'E2' na 'E1' i uruchom cały blok ponownie. E1 nie ma wolnych miejsc, więc zobaczysz drugą gałąź:\nNOTICE: Edycja E1: brak wolnych miejsc\nBlok DO wykonuje program jednorazowo, bez zapisywania w bazie nazwanej funkcji. Nie zmienia danych ani nie rezerwuje miejsca. Jeśli podasz nieistniejący identyfikator edycji, INTO STRICT zgłosi błąd braku wiersza, zamiast po cichu przekazać NULL do warunku. Ten krótki przykład pokazuje przejście od wyniku SQL do prostej decyzji w programie.",
     "crumbs": [
       "Wykłady",
       "Podzapytania, JOIN-y i widoki w SQL"

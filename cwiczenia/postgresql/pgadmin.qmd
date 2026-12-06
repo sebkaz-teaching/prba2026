@@ -1,0 +1,193 @@
+---
+title: "pgAdmin krok po kroku"
+lang: pl
+---
+
+[Plan laboratorium](index.qmd) · [Blok 1](blok1.qmd)
+
+## 1. Uruchom pgAdmin na Windowsie
+
+W menu Start wyszukaj **pgAdmin 4** i uruchom aplikację. Jeżeli pojawi się
+prośba o hasło główne pgAdmin, użyj hasła ustalonego na stanowisku; nie jest to
+hasło użytkownika PostgreSQL. **PostgreSQL przechowuje dane i wykonuje SQL;
+pgAdmin jest klientem**, przez który wydajesz polecenia. Zamknięcie aplikacji
+nie usuwa tabel.
+
+![Mapa orientacyjna pgAdmin, przygotowana do tego laboratorium. To schemat, nie zrzut lokalnej sesji.](../../assets/labs/pgadmin-map.svg){fig-alt="Po lewej drzewo baz, po prawej pasek wykonania i edytor SQL, pod nim zakładki Data Output i Messages."}
+
+Nazwy przycisków sprawdzaj po najechaniu kursorem. Układ paneli może się różnić
+w zależności od szerokości okna i zapisanych preferencji. Na początku korzystamy
+z Object Explorer i Query Tool.
+
+## 2. Rozwiń serwer i wybierz bazę
+
+1. W lewym panelu rozwiń `Servers` i serwer PostgreSQL dostępny na stanowisku.
+   Podaj hasło użytkownika bazy, jeżeli pgAdmin o nie poprosi.
+2. Rozwiń `Databases`. Jeżeli baza nie jest przydzielona, kliknij prawym
+   przyciskiem `Databases → Create → Database`, wpisz `prba_lab` i wybierz Save.
+   Na wspólnym serwerze użyj nazwy przydzielonej parze przez prowadzącego.
+3. Kliknij swoją bazę. Jeśli jej nie widać, wybierz **Refresh** na `Databases`.
+4. Schemat `dab` pojawi się dopiero po imporcie z kroku 4 tej instrukcji.
+   Wtedy rozwiń `Schemas → dab → Tables` i odszukaj `courses` i `enrollments`.
+
+![Hierarchia obiektów i ich znaczenie.](../../assets/labs/connection.svg){fig-alt="Serwer zawiera bazy; baza prba_lab zawiera schematy dab i projekt; schemat zawiera tabele."}
+
+Nie zakładaj, że kliknięcie innej bazy przełącza połączenie już otwartej karty
+Query Tool. Każda karta ma własne połączenie. W razie wątpliwości wykonaj:
+
+```sql
+SELECT current_database(), current_user;
+```
+
+Oczekujemy nazwy Twojej bazy, np. `prba_lab` lub `prba_lab_07`, oraz użytkownika
+przydzielonego na stanowisku. Nie zakładaj konkretnej nazwy użytkownika.
+
+::: {.callout-note title="Gdy serwer nie jest zarejestrowany"}
+Kliknij prawym przyciskiem `Servers → Register → Server`. W `General` wpisz
+nazwę wyświetlaną, np. `PostgreSQL — laboratorium`. W `Connection` wpisz dane
+prowadzącego: host, port, maintenance database, username i password.
+Dla PostgreSQL działającego na tym samym komputerze host to zwykle `localhost`,
+port zwykle `5432`, a maintenance database `postgres`. Na serwerze wspólnym
+host i port mogą być inne. Nie zgaduj hasła; użyj danych stanowiska.
+:::
+
+## 3. Otwórz Query Tool
+
+Kliknij prawym przyciskiem **swoją bazę**, np. `prba_lab`, i wybierz **Query Tool**.
+Alternatywnie zaznacz bazę i użyj `Tools → Query Tool`.
+W edytorze wpisz:
+
+```sql
+SELECT 'Dąb' AS project, 2 + 3 AS result;
+```
+
+Zaznacz całe polecenie wraz ze średnikiem. Kliknij **Execute script** na pasku
+narzędzi. W **Data Output** powinien pojawić się jeden wiersz: `Dąb`, `5`.
+Przy następnym wykonaniu zaznacz inny fragment i zobacz, że wynik odpowiada
+wyłącznie wysłanemu SQL.
+
+pgAdmin rozróżnia wykonanie skryptu i zapytania pod kursorem. Na tych zajęciach
+**zaznaczaj kod i używaj Execute script**, aby zawsze wiedzieć, co wysyłasz.
+Skróty klawiaturowe mogą zależeć od platformy i preferencji; posługuj się
+nazwą przycisku w podpowiedzi.
+
+Dla porównania zobacz rzeczywisty ekran w oficjalnej dokumentacji:
+[okno Query Tool](https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool.png)
+i [edytor SQL](https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_sql_editor.png).
+Te obrazy wymagają Internetu; schematy orientacyjne są częścią strony kursu.
+
+![Rzeczywiste okno Query Tool. Źródło: dokumentacja pgAdmin 4 9.18; przykład nie przedstawia bazy „Dąb”.](https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool.png){fig-alt="Oficjalny zrzut pgAdmin Query Tool z edytorem i panelem wyników."}
+
+## 4. Wgraj strukturę i dane z pliku SQL
+
+1. Pobierz **[prba-lab-baza.sql](../../assets/sql/prba-lab-baza.sql)** do folderu
+   `Pobrane`. To zwykły plik tekstowy SQL, nie backup do opcji Restore.
+2. W Query Tool otwartym na **Twojej pustej bazie** wybierz **Open File**.
+3. Wskaż plik w Windowsie, np. `C:\Users\Student\Downloads\prba-lab-baza.sql`.
+   Dokładna nazwa użytkownika i folderu zależy od stanowiska.
+4. Usuń zaznaczenie fragmentu tekstu, aby Execute script wysłał cały plik,
+   i kliknij **Execute script**. Nie wybieraj wykonania tylko zapytania pod kursorem.
+5. Sprawdź Messages i wynik końcowego SELECT. Jeśli nie ma błędów, odśwież
+   `Schemas → dab → Tables` w swojej bazie.
+
+Oczekiwane liczby tabel: participants 6, instructors 3, rooms 2, courses 4,
+editions 6, enrollments 8. Skrypt tworzy tabele i wstawia dane w jednej transakcji.
+Końcowy SELECT jest kontrolą, a nie kolejnym importem.
+
+Import wykonujemy **raz**. Gdy `dab` już istnieje, nie ponawiaj całego pliku.
+Po błędzie w transakcji wykonaj osobno `ROLLBACK;`, odczytaj pierwszy błąd
+w Messages i zgłoś go prowadzącemu. Nie kasuj bazy ani schematu, żeby zacząć ponownie.
+
+Możesz osobno sprawdzić statusy:
+
+```sql
+SELECT status, count(*)
+FROM dab.enrollments
+GROUP BY status
+ORDER BY status;
+```
+
+**Kontrola:** `confirmed` = 6, `cancelled` = 2.
+
+## 5. Obejrzyj tabelę przez interfejs
+
+W `Schemas → dab → Tables` kliknij prawym przyciskiem `participants`.
+Wybierz **View/Edit Data → All Rows**. Obejrzyj sześć rekordów i brakujące
+adresy email. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:
+
+```sql
+SELECT participant_id, name, email
+FROM dab.participants
+ORDER BY participant_id;
+```
+
+Interfejs i SQL pokazują te same fakty, lecz bez `ORDER BY` kolejność wierszy
+nie jest gwarantowana. Rozwiń `participants → Columns`, a potem `Constraints`.
+Odszukaj PK i unikalność email. W `enrollments → Constraints` zobaczysz także
+klucze obce i ograniczenie statusu.
+
+## 6. Rozróżnij wynik, komunikat i błąd
+
+- **Data Output**: wiersze ostatnio odczytanego wyniku.
+- **Messages**: komunikaty serwera, liczba zmienionych wierszy i błędy.
+- **Query History**: historia wysłanych poleceń; nie zastępuje własnego pliku SQL.
+
+Wykonaj celowo:
+
+```sql
+SELECT missing_column FROM dab.courses;
+```
+
+Odczytaj `column ... does not exist` w Messages. Popraw nazwę na `name` i wykonaj
+ponownie. Stary wynik w Data Output nie jest dowodem sukcesu nowego polecenia.
+[Przykład panelu Messages w dokumentacji](https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png).
+
+![Panel Messages w pgAdmin. Źródło: dokumentacja pgAdmin 4 9.18; zawartość przykładu różni się od naszego zadania.](https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png){fig-alt="Oficjalny zrzut panelu Messages pokazującego komunikat wykonania SQL."}
+
+## 7. Sprawdź Auto commit i przećwicz wycofanie
+
+Na pasku Query Tool odszukaj opcję **Auto commit** i sprawdź, czy jest włączona.
+Jeżeli menu oferuje Auto rollback, nie polegaj na tej opcji w zadaniach:
+po błędzie jawnej transakcji zawsze sprawdź stan i wykonaj `ROLLBACK`.
+
+Włączony Auto commit zatwierdza samodzielne instrukcje; jawne `BEGIN` nadal
+otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kolejno:
+
+```sql
+BEGIN;
+UPDATE dab.participants SET name = 'Test' WHERE participant_id = 'U6';
+SELECT participant_id, name FROM dab.participants WHERE participant_id = 'U6';
+ROLLBACK;
+SELECT participant_id, name FROM dab.participants WHERE participant_id = 'U6';
+```
+
+W środku widzisz `Test`, po wycofaniu znowu `Filip`. **Zamknięcie edytora,
+zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.**
+
+## 8. Zapisz własny SQL i wynik
+
+Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez **Save As**,
+np. jako `Dokumenty\PRBA\pair_07_10.sql`. Kolejne bloki zapisuj w osobnych
+plikach z końcówkami `_20.sql`, `_30.sql` i `_40.sql`. W oknie zapisu wybierz
+własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź
+zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj
+swoje pliki w miejsce wskazane przez prowadzącego.
+
+Wynik tabelaryczny można wyeksportować przyciskiem **Save results to file**
+w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.
+
+## 9. Pokaż strukturę własnego schematu
+
+Po bloku 2 odśwież `Schemas → projekt → Tables`. W menu kontekstowym schematu
+odszukaj **ERD For Schema**, jeśli jest dostępne w danym układzie pgAdmin.
+Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z
+własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki?
+Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz
+kontrola kluczy w `Constraints`.
+
+## Kontrola przed pierwszym blokiem
+
+Pokaż prowadzącemu bazę połączenia, sześć tabel `dab`, wynik `SELECT 2 + 3`,
+komunikat celowego błędu i własny zapisany plik. Potem otwórz [blok 1](blok1.qmd).
+
+Podstawa opisów interfejsu: [pgAdmin 4 9.18 — Query Tool](https://www.pgadmin.org/docs/pgadmin4/9.18/query_tool.html).

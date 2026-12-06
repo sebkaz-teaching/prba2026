@@ -1,0 +1,10 @@
+PRBA — laboratorium PostgreSQL, 4 bloki po 90 minut
+
+Korzystaj z PostgreSQL i pgAdmin zainstalowanych na Windowsie.
+Główny plik do pobrania: prba-lab-baza.sql (jeden poziom wyżej).
+Utwórz lub wybierz własną pustą bazę i wykonaj cały plik w Query Tool raz.
+Nie używaj Restore. Nie ponawiaj importu w bazie z istniejącym schematem dab.
+Dane referencyjne znajdują się w dab; własne tabele twórz w projekt.
+Odpowiedzi zapisuj przez Save As w lokalnym folderze Dokumenty\PRBA.
+Po błędzie jawnej transakcji wykonaj osobno ROLLBACK.
+Nie usuwaj istniejącej bazy ani schematów do ponownego rozpoczęcia pracy.

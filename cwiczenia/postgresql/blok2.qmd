@@ -1,0 +1,193 @@
+---
+title: "Blok 2: od wymagań do własnego schematu"
+lang: pl
+---
+
+[Plan i dane](index.qmd) · [Poprzedni blok](blok1.qmd) · [Dalej: raporty](blok3.qmd)
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–15 | Model, klucze i zależności |
+| 15–30 | Pokaz DDL i przygotowanie czterech tabel |
+| 30–60 | Własne editions i enrollments, import i kontrola |
+| 60–80 | INSERT, UPDATE, DELETE i próby błędów |
+| 80–90 | Obrona jednej decyzji projektu |
+
+**Historia:** kierownik chce zachować anulowane zgłoszenia i publikować terminy
+jeszcze przed pierwszym zapisem. Projekt ma przechować te fakty i odrzucać
+proste błędy. Odpowiedzi zapisuj w `20_work.sql`.
+
+## Zadanie 2.1 — Ustal jednostkę informacji
+
+Narysuj sześć pojęć z [kontraktu](index.qmd#kontrakt-projektu). Zaznacz klucze,
+FK i liczności, w tym możliwość zera zapisów. Odpowiedz:
+
+1. Dlaczego status nie jest kolumną uczestnika?
+2. Dlaczego kurs i edycja są dwiema tabelami?
+3. Jak odróżnisz limit edycji od pojemności sali?
+4. Jak wykluczysz drugi rekord tej samej pary osoba–edycja?
+
+**Dowód modelu:** wskaż U2, który ma confirmed na E1 i cancelled na E2.
+Model z jednym statusem osoby nie odtworzyłby obu faktów.
+
+## Pokaz: deklaracja jest regułą wykonywaną przez bazę
+
+```sql
+CREATE TABLE example_room (
+    room_id text PRIMARY KEY,
+    name text NOT NULL,
+    capacity integer NOT NULL CHECK (capacity > 0)
+);
+```
+
+To przykład składni, nie dodatkowa tabela projektu do wykonania. PK identyfikuje
+wiersz i wyklucza NULL oraz powtórzenie klucza. `NOT NULL` wymaga wartości;
+`CHECK` sprawdza warunek dla wiersza. Sam CHECK nie zastępuje NOT NULL, ponieważ
+wynik nieznany nie jest naruszeniem CHECK. FK wymaga istnienia wskazanego obiektu.
+
+## Zadanie 2.2 — Przygotuj schemat projektu
+
+Wykonaj **raz**. Cztery tabele słownikowe przejmujemy z referencji, aby skupić
+pracę projektową na edycji i zapisie. `LIKE ... INCLUDING ALL` kopiuje definicję,
+a poniższy INSERT osobno kopiuje dane. Ten wzorzec nie służy do automatycznego
+przenoszenia całej sieci kluczy obcych; używamy go tu dla tabel bez FK.
+
+```sql
+BEGIN;
+CREATE SCHEMA projekt;
+CREATE TABLE projekt.participants (LIKE dab.participants INCLUDING ALL);
+CREATE TABLE projekt.instructors (LIKE dab.instructors INCLUDING ALL);
+CREATE TABLE projekt.rooms (LIKE dab.rooms INCLUDING ALL);
+CREATE TABLE projekt.courses (LIKE dab.courses INCLUDING ALL);
+INSERT INTO projekt.participants SELECT * FROM dab.participants;
+INSERT INTO projekt.instructors SELECT * FROM dab.instructors;
+INSERT INTO projekt.rooms SELECT * FROM dab.rooms;
+INSERT INTO projekt.courses SELECT * FROM dab.courses;
+COMMIT;
+```
+
+Odśwież drzewo `Schemas`. Jeśli `projekt` już istnieje, **nie usuwaj go**.
+Sprawdź, co zostało wykonane. Po błędzie wewnątrz BEGIN wykonaj `ROLLBACK`.
+
+## Zadanie 2.3 — Zaprojektuj tabelę edycji
+
+Napisz pełne `CREATE TABLE projekt.editions` z kolumnami:
+
+| Kolumna | Typ i reguła |
+|---|---|
+| `edition_id` | text, PK |
+| `course_id` | text, wymagane, FK do `projekt.courses` |
+| `room_id` | text, wymagane, FK do `projekt.rooms` |
+| `instructor_id` | text, wymagane, FK do `projekt.instructors` |
+| `starts_at`, `ends_at` | timestamp, wymagane, koniec późniejszy od początku |
+| `seat_limit` | integer, wymagane, dodatnie |
+
+Przykład fragmentu: `course_id text NOT NULL REFERENCES projekt.courses(course_id)`.
+Przy kontroli dwóch kolumn umieść `CHECK (ends_at > starts_at)` na poziomie tabeli.
+
+**Kontrola:** wszystkie FK wskazują `projekt`, nie `dab`. Czy usunięcie nazwy
+kursu z tabeli edycji powoduje utratę informacji, jeśli mamy jego identyfikator?
+
+## Zadanie 2.4 — Zaprojektuj tabelę zapisów
+
+Utwórz `projekt.enrollments`: `participant_id text`, `edition_id text`,
+`status text`. Wymagaj wszystkich wartości, ustaw oba FK i ograniczenie
+`CHECK (status IN ('confirmed', 'cancelled'))`.
+Zdefiniuj **złożony PK**: `PRIMARY KEY (participant_id, edition_id)`.
+Nie dodawaj `ON DELETE CASCADE`: nie przyjmujemy automatycznego kasowania historii.
+
+Wczytaj dane dopiero po utworzeniu obu tabel:
+
+```sql
+BEGIN;
+INSERT INTO projekt.editions
+SELECT * FROM dab.editions;
+INSERT INTO projekt.enrollments
+SELECT * FROM dab.enrollments;
+COMMIT;
+SELECT count(*) FROM projekt.editions;
+SELECT count(*) FROM projekt.enrollments;
+```
+
+**Kontrola:** 6 i 8. Obejrzyj Columns i Constraints w drzewie pgAdmin.
+Dlaczego kolejność importu ma znaczenie?
+
+## Zadanie 2.5 — Dodaj osobę i zgłoszenie
+
+Wykonaj w jednej wycofywanej transakcji:
+
+```sql
+BEGIN;
+INSERT INTO projekt.participants (participant_id, name, email)
+VALUES ('U7', 'Gaja', NULL);
+INSERT INTO projekt.enrollments (participant_id, edition_id, status)
+VALUES ('U7', 'E6', 'confirmed');
+SELECT * FROM projekt.enrollments WHERE participant_id = 'U7';
+ROLLBACK;
+```
+
+**Kontrola:** w środku jeden zapis, po wycofaniu brak U7 i jej zgłoszenia.
+Nazwy kolumn w INSERT chronią przed pomyleniem znaczenia wartości.
+
+## Zadanie 2.6 — Anulowanie to UPDATE
+
+W `BEGIN ... ROLLBACK` zmień **wyłącznie U2–E1** na cancelled. Użyj obu
+części klucza w WHERE i dodaj `RETURNING *` do UPDATE. Obejrzyj potem wszystkie
+zapisy U2. Przed UPDATE wykonaj SELECT z tym samym WHERE.
+
+**Kontrola:** UPDATE zwraca jeden zmieniony wiersz; w środku oba zapisy U2 są
+cancelled. Po ROLLBACK E1 znów confirmed, E2 nadal cancelled.
+Dlaczego `WHERE participant_id = 'U2'` wskazuje inny zakres operacji?
+
+## Zadanie 2.7 — DELETE ma inne znaczenie
+
+Na osobnej wycofywanej transakcji usuń zapis U2–E2 przez `DELETE ... RETURNING *`.
+Sprawdź, że uczestnik U2 nadal istnieje. Wycofaj zmianę.
+
+**Kontrola:** w transakcji zniknęło zgłoszenie, nie osoba. W naszym kontrakcie
+rezygnację zapisujemy przez UPDATE, ponieważ DELETE gubi fakt zgłoszenia.
+Nie próbuj usuwać uczestnika z aktywnymi FK jako sposobu anulowania udziału.
+
+## Zadanie 2.8 — Cztery próby odrzucenia danych
+
+Przygotuj osobne polecenia INSERT, które próbują dodać:
+
+| Próba | Dane | Oczekiwanie |
+|---|---|---|
+| Nieznana osoba | U99–E6, confirmed | Błąd FK |
+| Drugi raz ta sama para | U1–E1, confirmed | Błąd PK |
+| Nieznany status | U6–E6, unknown | Błąd CHECK |
+| Niepoprawny limit | Nowa E7 z poprawnymi FK i limitem 0 | Błąd CHECK |
+
+Dla **każdej próby osobno** wykonaj BEGIN, potem tylko testowany INSERT.
+Odczytaj Messages i wykonaj osobno ROLLBACK. Nie wysyłaj czterech INSERT naraz:
+pierwszy błąd przerwie jawną transakcję, a następne instrukcje nie sprawdzą
+kolejnych ograniczeń. Potwierdź niezmienność liczby edycji i zapisów: 6 i 8.
+
+## Zadanie 2.9 — Co zachował podział tabel?
+
+Dla płaskiej ewidencji przyjmij klucz `(participant_id, edition_id)`.
+Zapisz zależności:
+
+- `participant_id → name, email`;
+- `edition_id → course_id, room_id, instructor_id, starts_at, ends_at, seat_limit`;
+- `course_id → course name, fee, hours`;
+- `room_id → room name, capacity`.
+
+Wyjaśnij na przykładzie zmianę nazwy K1: w płaskiej tabeli byłaby powielona przy
+zgłoszeniach, w naszym modelu jest jednym faktem. Osobna tabela edycji pozwala
+zachować E6 bez zapisów. Podział nie eliminuje faktów; zmienia sposób ich łączenia.
+W następnym bloku sprawdzisz to przez JOIN.
+
+## Minimum i granice projektu
+
+Minimum: 2.1–2.4, jedna kontrolowana modyfikacja i cztery próby 2.8.
+Jeżeli DDL nie działa, pokaż prowadzącemu pierwszy komunikat błędu; do kolejnego
+bloku możesz przejść na referencji `dab`.
+
+Zaznacz dwie reguły, których podstawowy schemat jeszcze **nie egzekwuje**:
+limit edycji względem pojemności sali i liczba confirmed względem limitu.
+Zapytanie audytowe wykrywa naruszenie, lecz samo go nie blokuje.
+Kolizje sal i prowadzących również wymagają osobnego rozwiązania.

@@ -29,11 +29,20 @@ Semestr: zimowy
 | Termin | Wymiar | Informacja |
 |---|---|---|
 | 17 listopada 2026 | — | Zajęcia zostaną przeniesione lub odrobione w innym terminie. Termin zastępczy zostanie podany. |
-| 7 grudnia 2026 | 6 × 45 min | Zgodnie z planem. |
+| 7 grudnia 2026 | 4 × 90 min | Laboratorium PostgreSQL i pgAdmin — aktualny plan zajęć. |
 | 25 stycznia 2027 | 6 × 45 min | Zgodnie z planem. |
 
 Informacja o przeniesieniu dotyczy wyłącznie zajęć z 17 listopada.
 Godziny rozpoczęcia i sale sprawdźcie w planie zajęć swojej grupy.
+
+## Laboratorium — 7 grudnia
+
+[Otwórz pakiet czterech bloków po 90 minut](cwiczenia/postgresql/index.qmd):
+pgAdmin krok po kroku, podstawy SQL, projekt schematu, JOIN, grupowanie
+i podzapytania na bazie ośrodka „Dąb”.
+
+[Pobierz bazę ćwiczeniową — jeden plik SQL](assets/sql/prba-lab-baza.sql).
+Pracujemy w pgAdmin i PostgreSQL zainstalowanych na komputerach z Windowsem.
 
 ## Scenariusze zajęć
 
