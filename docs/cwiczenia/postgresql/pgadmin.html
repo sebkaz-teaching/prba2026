@@ -265,8 +265,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#rozróżnij-wynik-komunikat-i-błąd" id="toc-rozróżnij-wynik-komunikat-i-błąd" class="nav-link" data-scroll-target="#rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</a></li>
   <li><a href="#sprawdź-auto-commit-i-przećwicz-wycofanie" id="toc-sprawdź-auto-commit-i-przećwicz-wycofanie" class="nav-link" data-scroll-target="#sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</a></li>
   <li><a href="#zapisz-własny-sql-i-wynik" id="toc-zapisz-własny-sql-i-wynik" class="nav-link" data-scroll-target="#zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</a></li>
-  <li><a href="#pokaż-strukturę-własnego-schematu" id="toc-pokaż-strukturę-własnego-schematu" class="nav-link" data-scroll-target="#pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</a></li>
-  <li><a href="#kontrola-przed-lab-1" id="toc-kontrola-przed-lab-1" class="nav-link" data-scroll-target="#kontrola-przed-lab-1">Kontrola przed lab 1</a></li>
+  <li><a href="#sprawdź-strukturę-utworzonej-tabeli" id="toc-sprawdź-strukturę-utworzonej-tabeli" class="nav-link" data-scroll-target="#sprawdź-strukturę-utworzonej-tabeli">9. Sprawdź strukturę utworzonej tabeli</a></li>
+  <li><a href="#kontrola-po-wprowadzeniu" id="toc-kontrola-po-wprowadzeniu" class="nav-link" data-scroll-target="#kontrola-po-wprowadzeniu">Kontrola po wprowadzeniu</a></li>
   </ul>
 </nav>
     </div>
@@ -361,7 +361,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>Schemat</td>
-<td>Przestrzeń nazw w bazie: <code>dab</code> zawiera tabele tworzone przez Ciebie podczas ćwiczeń</td>
+<td>Przestrzeń nazw w bazie: <code>intro</code> służy do tego wprowadzenia, a <code>dab</code> do projektu na laboratoriach</td>
 </tr>
 <tr class="odd">
 <td>Tabela</td>
@@ -470,7 +470,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>W menu Start wpisz <strong>Notatnik</strong> i otwórz aplikację.</li>
 <li>Przepisz <code>SELECT 2 + 3 AS result;</code>.</li>
 <li>Wybierz <strong>Plik → Zapisz jako</strong>. Utwórz własny folder, np. <code>Dokumenty\PRBA</code>.</li>
-<li>Nazwij plik <strong><code>lab1.sql</code></strong>. Wybierz typ <strong>Wszystkie pliki</strong> i kodowanie <strong>UTF-8</strong>, aby zachować polskie znaki. Jeśli Notatnik dopisał <code>.txt</code>, popraw rozszerzenie.</li>
+<li>Nazwij plik <strong><code>wprowadzenie.sql</code></strong>. Wybierz typ <strong>Wszystkie pliki</strong> i kodowanie <strong>UTF-8</strong>, aby zachować polskie znaki. Jeśli Notatnik dopisał <code>.txt</code>, popraw rozszerzenie.</li>
 <li>Włącz pokazywanie rozszerzeń nazw plików w Eksploratorze, jeśli nie widzisz końcówki.</li>
 </ol>
 </section>
@@ -491,14 +491,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>pgAdmin potrafi otworzyć Twój plik także przez <strong>Open File</strong>, ale przy ponownym wykonaniu nadal wybierasz potrzebny fragment. Opcja Restore nie służy do wykonywania notatek SQL. Nie instalujesz niczego dodatkowego.</p>
 <p>Po błędzie jawnej transakcji wykonaj osobno <code>ROLLBACK;</code> i odczytaj pierwszy błąd. Nie kasuj bazy ani tabel, aby „zacząć od nowa”.</p>
 </section>
+<section id="utwórz-prostą-tabelę-do-dalszych-kroków" class="level3">
+<h3 class="anchored" data-anchor-id="utwórz-prostą-tabelę-do-dalszych-kroków">Utwórz prostą tabelę do dalszych kroków</h3>
+<p>Żeby od razu przećwiczyć interfejs, utwórz <strong>we własnej bazie</strong> małą tabelę kursów. Nie musisz jeszcze wykonywać lab 1. Schemat <code>intro</code> oddziela ten przykład od docelowego projektu <code>dab</code>, który zbudujesz podczas laboratoriów.</p>
+<p>Dopisz w Notatniku poniższy kod. Zaznacz <strong>tylko ten nowy fragment</strong>, skopiuj go do Query Tool swojej bazy i wykonaj <strong>raz</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">SCHEMA</span> intro;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> intro.courses (</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    course_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    fee <span class="dt">numeric</span>(<span class="dv">8</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (fee <span class="op">&gt;=</span> <span class="dv">0</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> intro.courses (course_id, name, fee)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K1'</span>, <span class="st">'SQL od podstaw'</span>, <span class="dv">300</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K2'</span>, <span class="st">'Modelowanie baz'</span>, <span class="dv">450</span>);</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> intro.courses</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> w Data Output widzisz dwa kursy: K1 z ceną 300.00 i K2 z ceną 450.00. Jeden wiersz to jedna pozycja oferty. PK identyfikuje kurs, NOT NULL wymaga nazwy i ceny, a CHECK wyklucza cenę ujemną.</p>
+<p>Odśwież <code>Schemas</code>: powinien pojawić się <code>intro</code>, a w nim <code>Tables → courses</code>. Jeżeli wykonywałeś już ten fragment, nie ponawiaj CREATE i INSERT — odczytaj istniejące dane przez końcowy SELECT. Zapisz kod w <code>wprowadzenie.sql</code>.</p>
+</section>
 </section>
 <section id="obejrzyj-tabelę-przez-interfejs" class="level2">
 <h2 class="anchored" data-anchor-id="obejrzyj-tabelę-przez-interfejs">5. Obejrzyj tabelę przez interfejs</h2>
-<p>Ten krok wykonaj <strong>po utworzeniu i wypełnieniu tabeli courses w lab 1</strong>. W <code>Schemas → dab → Tables</code> kliknij prawym przyciskiem <code>courses</code>. Wybierz <strong>View/Edit Data → All Rows</strong>. Obejrzyj cztery pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>courses → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i ograniczenie ceny. Po lab 2 w <code>enrollments → Constraints</code> zobaczysz również klucze obce i ograniczenie statusu.</p>
+<p>Masz już tabelę z poprzedniego kroku. W <code>Schemas → intro → Tables</code> kliknij prawym przyciskiem <code>courses</code>. Wybierz <strong>View/Edit Data → All Rows</strong>. Obejrzyj dwie pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> intro.courses</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>courses → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych. W lab 2 dodasz związki między tabelami w docelowym schemacie <code>dab</code>.</p>
 </section>
 <section id="rozróżnij-wynik-komunikat-i-błąd" class="level2">
 <h2 class="anchored" data-anchor-id="rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</h2>
@@ -508,7 +531,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Query History</strong>: historia wysłanych poleceń; nie zastępuje własnego pliku SQL.</li>
 </ul>
 <p>Wykonaj celowo:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> missing_column <span class="kw">FROM</span> dab.courses;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> missing_column <span class="kw">FROM</span> intro.courses;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Odczytaj <code>column ... does not exist</code> w Messages. Popraw nazwę na <code>name</code> i wykonaj ponownie. Stary wynik w Data Output nie jest dowodem sukcesu nowego polecenia. <a href="https://www.pgadmin.org/static/docs/pgadmin4-9.18-docs/_images/query_tool_message.png">Przykład panelu Messages w dokumentacji</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -521,12 +544,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="sprawdź-auto-commit-i-przećwicz-wycofanie">7. Sprawdź Auto commit i przećwicz wycofanie</h2>
 <p>Na pasku Query Tool odszukaj opcję <strong>Auto commit</strong> i sprawdź, czy jest włączona. Jeżeli menu oferuje Auto rollback, nie polegaj na tej opcji w zadaniach: po błędzie jawnej transakcji zawsze sprawdź stan i wykonaj <code>ROLLBACK</code>.</p>
 <p>Włączony Auto commit zatwierdza samodzielne instrukcje; jawne <code>BEGIN</code> nadal otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kolejno:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> dab.courses <span class="kw">SET</span> fee <span class="op">=</span> <span class="dv">999</span> <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> dab.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ROLLBACK</span>;</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> dab.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>To ćwiczenie wykonaj po wprowadzeniu kursów w lab 1. W środku widzisz cenę 999, po wycofaniu znowu 300. <strong>Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> intro.courses <span class="kw">SET</span> fee <span class="op">=</span> <span class="dv">999</span> <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> intro.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ROLLBACK</span>;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, fee <span class="kw">FROM</span> intro.courses <span class="kw">WHERE</span> course_id <span class="op">=</span> <span class="st">'K1'</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>W środku widzisz cenę 999, po wycofaniu znowu 300. <strong>Zamknięcie edytora, zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.</strong></p>
 <section id="co-zapisuje-każda-operacja" class="level3">
 <h3 class="anchored" data-anchor-id="co-zapisuje-każda-operacja">Co zapisuje każda operacja?</h3>
 <table class="caption-top table">
@@ -563,16 +586,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="zapisz-własny-sql-i-wynik" class="level2">
 <h2 class="anchored" data-anchor-id="zapisz-własny-sql-i-wynik">8. Zapisz własny SQL i wynik</h2>
-<p>Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez <strong>Save As</strong>, np. jako <code>Dokumenty\PRBA\lab1.sql</code>. Kolejne laboratoria zapisuj w osobnych plikach <code>lab2.sql</code>, <code>lab3.sql</code> i <code>lab4.sql</code>. W oknie zapisu wybierz własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj swoje pliki w miejsce wskazane przez prowadzącego.</p>
+<p>W Query Tool użyj <strong>Save As</strong> i zapisz kod z tego wprowadzenia jako <code>wprowadzenie.sql</code> w swoim folderze Dokumenty → PRBA. Zadania laboratoryjne zapisuj osobno w <code>lab1.sql</code>, <code>lab2.sql</code>, <code>lab3.sql</code> i <code>lab4.sql</code>. Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj pliki w miejsce wskazane przez prowadzącego.</p>
 <p>Wynik tabelaryczny można wyeksportować przyciskiem <strong>Save results to file</strong> w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.</p>
 </section>
-<section id="pokaż-strukturę-własnego-schematu" class="level2">
-<h2 class="anchored" data-anchor-id="pokaż-strukturę-własnego-schematu">9. Pokaż strukturę własnego schematu</h2>
-<p>Po laboratorium 2 odśwież <code>Schemas → dab → Tables</code>. W menu kontekstowym schematu odszukaj <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki? Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz kontrola kluczy w <code>Constraints</code>.</p>
+<section id="sprawdź-strukturę-utworzonej-tabeli" class="level2">
+<h2 class="anchored" data-anchor-id="sprawdź-strukturę-utworzonej-tabeli">9. Sprawdź strukturę utworzonej tabeli</h2>
+<p>W <code>Schemas → intro → Tables → courses</code> obejrzyj <strong>Columns</strong> i <strong>Constraints</strong>. Sprawdź trzy kolumny, klucz główny i warunek ceny. W menu kontekstowym schematu możesz także odszukać <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram tego przykładu zawiera jedną tabelę, bez powiązań z innymi.</p>
+<p>Po lab 2 powtórz tę czynność dla schematu <code>dab</code>: zobaczysz wtedy sześć tabel z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy z modelem ośrodka „Dąb”.</p>
 </section>
-<section id="kontrola-przed-lab-1" class="level2">
-<h2 class="anchored" data-anchor-id="kontrola-przed-lab-1">Kontrola przed lab 1</h2>
-<p>Przed rozpoczęciem lab 1 wystarczy własna utworzona baza, nazwa aktywnego połączenia oraz wynik <code>SELECT 2 + 3</code>. Tabele utworzysz podczas ćwiczeń. Pokaż również własny zapisany plik w Notatniku. Potem otwórz <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a>.</p>
+<section id="kontrola-po-wprowadzeniu" class="level2">
+<h2 class="anchored" data-anchor-id="kontrola-po-wprowadzeniu">Kontrola po wprowadzeniu</h2>
+<p>Pokaż swoją bazę, tabelę <code>intro.courses</code>, dwa kursy i zapisany plik <code>wprowadzenie.sql</code>. Wyjaśnij, gdzie widzisz dane, gdzie komunikat błędu i co zrobiło ROLLBACK. Nie oddajesz pliku — służy do własnej pracy.</p>
+<p>Następnie otwórz <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a>. W tej samej bazie utworzysz osobny schemat <code>dab</code> i zaczniesz właściwy projekt. Nie kopiuj tam tabeli z <code>intro</code>: wykonuj kolejne kroki zadań. Przykład wprowadzenia możesz zachować; nie koliduje z projektem.</p>
 <p>Podstawa opisów interfejsu: <a href="https://www.pgadmin.org/docs/pgadmin4/9.18/query_tool.html">pgAdmin 4 9.18 — Query Tool</a>.</p>
 
 

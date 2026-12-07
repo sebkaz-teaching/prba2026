@@ -37,7 +37,7 @@ Powyższe dane dotyczą przygotowanych stanowisk laboratoryjnych.
 | Serwer PostgreSQL | Proces przyjmujący połączenia i wykonujący SQL; lokalnie działa jako usługa Windows |
 | Połączenie | Sesja konkretnego użytkownika z konkretną bazą; Query Tool korzysta z takiej sesji |
 | Baza danych | Miejsce naszych tabel, np. `prba_kowalski_j`; inne bazy na serwerze mają osobne obiekty |
-| Schemat | Przestrzeń nazw w bazie: `dab` zawiera tabele tworzone przez Ciebie podczas ćwiczeń |
+| Schemat | Przestrzeń nazw w bazie: `intro` służy do tego wprowadzenia, a `dab` do projektu na laboratoriach |
 | Tabela | Definicja kolumn i ograniczeń wraz z aktualnymi wierszami |
 | Widok | Nazwana definicja zapytania; wrócimy do niej w lab 4 |
 
@@ -143,7 +143,7 @@ Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.
 1. W menu Start wpisz **Notatnik** i otwórz aplikację.
 2. Przepisz `SELECT 2 + 3 AS result;`.
 3. Wybierz **Plik → Zapisz jako**. Utwórz własny folder, np. `Dokumenty\PRBA`.
-4. Nazwij plik **`lab1.sql`**. Wybierz typ **Wszystkie pliki** i kodowanie **UTF-8**,
+4. Nazwij plik **`wprowadzenie.sql`**. Wybierz typ **Wszystkie pliki** i kodowanie **UTF-8**,
    aby zachować polskie znaki. Jeśli Notatnik dopisał `.txt`, popraw rozszerzenie.
 5. Włącz pokazywanie rozszerzeń nazw plików w Eksploratorze, jeśli nie widzisz końcówki.
 
@@ -175,22 +175,58 @@ wykonywania notatek SQL. Nie instalujesz niczego dodatkowego.
 Po błędzie jawnej transakcji wykonaj osobno `ROLLBACK;` i odczytaj pierwszy błąd.
 Nie kasuj bazy ani tabel, aby „zacząć od nowa”.
 
+### Utwórz prostą tabelę do dalszych kroków
+
+Żeby od razu przećwiczyć interfejs, utwórz **we własnej bazie** małą tabelę
+kursów. Nie musisz jeszcze wykonywać lab 1. Schemat `intro` oddziela ten przykład
+od docelowego projektu `dab`, który zbudujesz podczas laboratoriów.
+
+Dopisz w Notatniku poniższy kod. Zaznacz **tylko ten nowy fragment**, skopiuj go
+do Query Tool swojej bazy i wykonaj **raz**:
+
+```sql
+CREATE SCHEMA intro;
+
+CREATE TABLE intro.courses (
+    course_id text PRIMARY KEY,
+    name text NOT NULL,
+    fee numeric(8,2) NOT NULL CHECK (fee >= 0)
+);
+
+INSERT INTO intro.courses (course_id, name, fee)
+VALUES
+    ('K1', 'SQL od podstaw', 300),
+    ('K2', 'Modelowanie baz', 450);
+
+SELECT course_id, name, fee
+FROM intro.courses
+ORDER BY course_id;
+```
+
+**Kontrola:** w Data Output widzisz dwa kursy: K1 z ceną 300.00 i K2 z ceną
+450.00. Jeden wiersz to jedna pozycja oferty. PK identyfikuje kurs, NOT NULL
+wymaga nazwy i ceny, a CHECK wyklucza cenę ujemną.
+
+Odśwież `Schemas`: powinien pojawić się `intro`, a w nim `Tables → courses`.
+Jeżeli wykonywałeś już ten fragment, nie ponawiaj CREATE i INSERT — odczytaj
+istniejące dane przez końcowy SELECT. Zapisz kod w `wprowadzenie.sql`.
+
 ## 5. Obejrzyj tabelę przez interfejs
 
-Ten krok wykonaj **po utworzeniu i wypełnieniu tabeli courses w lab 1**.
-W `Schemas → dab → Tables` kliknij prawym przyciskiem `courses`.
-Wybierz **View/Edit Data → All Rows**. Obejrzyj cztery pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:
+Masz już tabelę z poprzedniego kroku.
+W `Schemas → intro → Tables` kliknij prawym przyciskiem `courses`.
+Wybierz **View/Edit Data → All Rows**. Obejrzyj dwie pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:
 
 ```sql
 SELECT course_id, name, fee
-FROM dab.courses
+FROM intro.courses
 ORDER BY course_id;
 ```
 
 Interfejs i SQL pokazują te same fakty, lecz bez `ORDER BY` kolejność wierszy
 nie jest gwarantowana. Rozwiń `courses → Columns`, a potem `Constraints`.
-Odszukaj PK i ograniczenie ceny. Po lab 2 w `enrollments → Constraints`
-zobaczysz również klucze obce i ograniczenie statusu.
+Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych.
+W lab 2 dodasz związki między tabelami w docelowym schemacie `dab`.
 
 ## 6. Rozróżnij wynik, komunikat i błąd
 
@@ -201,7 +237,7 @@ zobaczysz również klucze obce i ograniczenie statusu.
 Wykonaj celowo:
 
 ```sql
-SELECT missing_column FROM dab.courses;
+SELECT missing_column FROM intro.courses;
 ```
 
 Odczytaj `column ... does not exist` w Messages. Popraw nazwę na `name` i wykonaj
@@ -221,13 +257,12 @@ otwiera transakcję, którą trzeba zakończyć. Wykonaj poniższe polecenia kol
 
 ```sql
 BEGIN;
-UPDATE dab.courses SET fee = 999 WHERE course_id = 'K1';
-SELECT course_id, fee FROM dab.courses WHERE course_id = 'K1';
+UPDATE intro.courses SET fee = 999 WHERE course_id = 'K1';
+SELECT course_id, fee FROM intro.courses WHERE course_id = 'K1';
 ROLLBACK;
-SELECT course_id, fee FROM dab.courses WHERE course_id = 'K1';
+SELECT course_id, fee FROM intro.courses WHERE course_id = 'K1';
 ```
 
-To ćwiczenie wykonaj po wprowadzeniu kursów w lab 1.
 W środku widzisz cenę 999, po wycofaniu znowu 300. **Zamknięcie edytora,
 zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.**
 
@@ -242,30 +277,34 @@ zapis pliku i odświeżenie drzewa nie zastępują COMMIT ani ROLLBACK.**
 
 ## 8. Zapisz własny SQL i wynik
 
-Otwórz nową kartę Query Tool i zapisz pierwsze odpowiedzi przez **Save As**,
-np. jako `Dokumenty\PRBA\lab1.sql`. Kolejne laboratoria zapisuj w osobnych
-plikach `lab2.sql`, `lab3.sql` i `lab4.sql`. W oknie zapisu wybierz
-własny folder na komputerze Windows. Otwórz zapisany plik ponownie i sprawdź
-zawartość. Jeśli korzystasz z konta pracownianego, przed wylogowaniem skopiuj
-swoje pliki w miejsce wskazane przez prowadzącego.
+W Query Tool użyj **Save As** i zapisz kod z tego wprowadzenia jako
+`wprowadzenie.sql` w swoim folderze Dokumenty → PRBA. Zadania laboratoryjne
+zapisuj osobno w `lab1.sql`, `lab2.sql`, `lab3.sql` i `lab4.sql`.
+Otwórz zapisany plik ponownie i sprawdź zawartość. Jeśli korzystasz z konta
+pracownianego, przed wylogowaniem skopiuj pliki w miejsce wskazane przez prowadzącego.
 
 Wynik tabelaryczny można wyeksportować przyciskiem **Save results to file**
 w panelu wyników. CSV dokumentuje wynik, ale nie zastępuje zapytania.
 
-## 9. Pokaż strukturę własnego schematu
+## 9. Sprawdź strukturę utworzonej tabeli
 
-Po laboratorium 2 odśwież `Schemas → dab → Tables`. W menu kontekstowym schematu
-odszukaj **ERD For Schema**, jeśli jest dostępne w danym układzie pgAdmin.
-Diagram wygenerowany z bazy pokaże zadeklarowane klucze obce. Porównaj go z
-własnym modelem: czy baza rzeczywiście zawiera wszystkie zaplanowane związki?
-Jeżeli ERD nie jest dostępny, wystarczy diagram narysowany samodzielnie oraz
-kontrola kluczy w `Constraints`.
+W `Schemas → intro → Tables → courses` obejrzyj **Columns** i **Constraints**.
+Sprawdź trzy kolumny, klucz główny i warunek ceny. W menu kontekstowym schematu
+możesz także odszukać **ERD For Schema**, jeśli jest dostępne w danym układzie
+pgAdmin. Diagram tego przykładu zawiera jedną tabelę, bez powiązań z innymi.
 
-## Kontrola przed lab 1
+Po lab 2 powtórz tę czynność dla schematu `dab`: zobaczysz wtedy sześć tabel
+z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy
+z modelem ośrodka „Dąb”.
 
-Przed rozpoczęciem lab 1 wystarczy własna utworzona baza, nazwa aktywnego
-połączenia oraz wynik `SELECT 2 + 3`. Tabele utworzysz podczas ćwiczeń.
-Pokaż również
-własny zapisany plik w Notatniku. Potem otwórz [lab 1](lab1.qmd).
+## Kontrola po wprowadzeniu
+
+Pokaż swoją bazę, tabelę `intro.courses`, dwa kursy i zapisany plik
+`wprowadzenie.sql`. Wyjaśnij, gdzie widzisz dane, gdzie komunikat błędu i co
+zrobiło ROLLBACK. Nie oddajesz pliku — służy do własnej pracy.
+
+Następnie otwórz [lab 1](lab1.qmd). W tej samej bazie utworzysz osobny schemat
+`dab` i zaczniesz właściwy projekt. Nie kopiuj tam tabeli z `intro`: wykonuj
+kolejne kroki zadań. Przykład wprowadzenia możesz zachować; nie koliduje z projektem.
 
 Podstawa opisów interfejsu: [pgAdmin 4 9.18 — Query Tool](https://www.pgadmin.org/docs/pgadmin4/9.18/query_tool.html).
