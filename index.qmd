@@ -42,8 +42,9 @@ Wprowadzenie do pgAdmin, podstawy SQL, projekt schematu, JOIN, grupowanie
 i podzapytania na bazie ośrodka „Dąb”.
 
 Pracujemy w pgAdmin i PostgreSQL zainstalowanych na Windowsie.
-Studenci samodzielnie tworzą własną bazę, wpisują kolejne fragmenty SQL
-i rozbudowują ją przez cztery laboratoria.
+Studenci samodzielnie tworzą własną bazę i wpisują kolejne fragmenty SQL.
+W lab 1 tworzą sześć tabel, zapisują SQL i ćwiczą usunięcie oraz odtworzenie
+schematu z własnego pliku. Następne laboratoria wykorzystują odzyskane dane.
 
 ## Scenariusze zajęć
 

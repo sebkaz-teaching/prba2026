@@ -48,7 +48,7 @@
     "href": "cwiczenia/postgresql/pgadmin.html#notatnik-query-tool-wykonanie-sql",
     "title": "Wprowadzenie do pgAdmin",
     "section": "4. Notatnik → Query Tool → wykonanie SQL",
-    "text": "4. Notatnik → Query Tool → wykonanie SQL\nBazę budujesz kolejnymi poleceniami z lab 1 i lab 2. Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.\n\nPierwszy zapis w Notatniku\n\nW menu Start wpisz Notatnik i otwórz aplikację.\nPrzepisz SELECT 2 + 3 AS result;.\nWybierz Plik → Zapisz jako. Utwórz własny folder, np. Dokumenty\\PRBA.\nNazwij plik wprowadzenie.sql. Wybierz typ Wszystkie pliki i kodowanie UTF-8, aby zachować polskie znaki. Jeśli Notatnik dopisał .txt, popraw rozszerzenie.\nWłącz pokazywanie rozszerzeń nazw plików w Eksploratorze, jeśli nie widzisz końcówki.\n\n\n\nWykonaj pierwszy fragment\n\nW Notatniku zaznacz kod Ctrl+A i skopiuj go Ctrl+C.\nW pgAdmin otwórz Query Tool na swojej własnej bazie.\nW pustym edytorze wklej kod Ctrl+V. Zaznacz to polecenie i kliknij Execute script. Odczytaj Data Output: wynik 5.\nDopisz w Notatniku kolejne polecenie z zadania. Tym razem zaznacz i kopiuj tylko nowy fragment, nie całą dotychczasową zawartość.\nW Query Tool wklej go do pustej karty albo zaznacz wyłącznie nowy kod do wykonania. Sprawdź Messages i wynik. Zapisz dopisane notatki przez Ctrl+S.\n\nCREATE tworzy obiekt, INSERT dodaje dane, SELECT je odczytuje. Nie wykonuj ponownie wcześniejszych CREATE ani INSERT tylko dlatego, że dopisałeś nowy SELECT. Przy kilku instrukcjach w edytorze zaznacz dokładnie to, co zamierzasz wykonać.\n\n\nJak ponownie otworzyć swój plik?\nKliknij plik prawym przyciskiem w Eksploratorze → Otwórz za pomocą → Notatnik. W Windows 11 opcja może być w Pokaż więcej opcji. Możesz też wybrać Plik → Otwórz w Notatniku i ustawić filtr Wszystkie pliki.\npgAdmin potrafi otworzyć Twój plik także przez Open File, ale przy ponownym wykonaniu nadal wybierasz potrzebny fragment. Opcja Restore nie służy do wykonywania notatek SQL. Nie instalujesz niczego dodatkowego.\nPo błędzie jawnej transakcji wykonaj osobno ROLLBACK; i odczytaj pierwszy błąd. Nie kasuj bazy ani tabel, aby „zacząć od nowa”.\n\n\nUtwórz prostą tabelę do dalszych kroków\nŻeby od razu przećwiczyć interfejs, utwórz we własnej bazie małą tabelę kursów. Nie musisz jeszcze wykonywać lab 1. Schemat intro oddziela ten przykład od docelowego projektu dab, który zbudujesz podczas laboratoriów.\nDopisz w Notatniku poniższy kod. Zaznacz tylko ten nowy fragment, skopiuj go do Query Tool swojej bazy i wykonaj raz:\nCREATE SCHEMA intro;\n\nCREATE TABLE intro.courses (\n    course_id text PRIMARY KEY,\n    name text NOT NULL,\n    fee numeric(8,2) NOT NULL CHECK (fee &gt;= 0)\n);\n\nINSERT INTO intro.courses (course_id, name, fee)\nVALUES\n    ('K1', 'SQL od podstaw', 300),\n    ('K2', 'Modelowanie baz', 450);\n\nSELECT course_id, name, fee\nFROM intro.courses\nORDER BY course_id;\nKontrola: w Data Output widzisz dwa kursy: K1 z ceną 300.00 i K2 z ceną 450.00. Jeden wiersz to jedna pozycja oferty. PK identyfikuje kurs, NOT NULL wymaga nazwy i ceny, a CHECK wyklucza cenę ujemną.\nOdśwież Schemas: powinien pojawić się intro, a w nim Tables → courses. Jeżeli wykonywałeś już ten fragment, nie ponawiaj CREATE i INSERT — odczytaj istniejące dane przez końcowy SELECT. Zapisz kod w wprowadzenie.sql.",
+    "text": "4. Notatnik → Query Tool → wykonanie SQL\nWłaściwą bazę projektu zbudujesz kolejnymi poleceniami z lab 1. Tutaj zaczniesz od małej, niezależnej tabeli do poznania interfejsu. Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.\n\nPierwszy zapis w Notatniku\n\nW menu Start wpisz Notatnik i otwórz aplikację.\nPrzepisz SELECT 2 + 3 AS result;.\nWybierz Plik → Zapisz jako. Utwórz własny folder, np. Dokumenty\\PRBA.\nNazwij plik wprowadzenie.sql. Wybierz typ Wszystkie pliki i kodowanie UTF-8, aby zachować polskie znaki. Jeśli Notatnik dopisał .txt, popraw rozszerzenie.\nWłącz pokazywanie rozszerzeń nazw plików w Eksploratorze, jeśli nie widzisz końcówki.\n\n\n\nWykonaj pierwszy fragment\n\nW Notatniku zaznacz kod Ctrl+A i skopiuj go Ctrl+C.\nW pgAdmin otwórz Query Tool na swojej własnej bazie.\nW pustym edytorze wklej kod Ctrl+V. Zaznacz to polecenie i kliknij Execute script. Odczytaj Data Output: wynik 5.\nDopisz w Notatniku kolejne polecenie z zadania. Tym razem zaznacz i kopiuj tylko nowy fragment, nie całą dotychczasową zawartość.\nW Query Tool wklej go do pustej karty albo zaznacz wyłącznie nowy kod do wykonania. Sprawdź Messages i wynik. Zapisz dopisane notatki przez Ctrl+S.\n\nCREATE tworzy obiekt, INSERT dodaje dane, SELECT je odczytuje. Nie wykonuj ponownie wcześniejszych CREATE ani INSERT tylko dlatego, że dopisałeś nowy SELECT. Przy kilku instrukcjach w edytorze zaznacz dokładnie to, co zamierzasz wykonać.\n\n\nJak ponownie otworzyć swój plik?\nKliknij plik prawym przyciskiem w Eksploratorze → Otwórz za pomocą → Notatnik. W Windows 11 opcja może być w Pokaż więcej opcji. Możesz też wybrać Plik → Otwórz w Notatniku i ustawić filtr Wszystkie pliki.\npgAdmin potrafi otworzyć Twój plik także przez Open File, ale przy ponownym wykonaniu nadal wybierasz potrzebny fragment. Opcja Restore nie służy do wykonywania notatek SQL. Nie instalujesz niczego dodatkowego.\nPo błędzie jawnej transakcji wykonaj osobno ROLLBACK; i odczytaj pierwszy błąd. Nie kasuj bazy ani tabel, aby „zacząć od nowa”.\n\n\nUtwórz prostą tabelę do dalszych kroków\nŻeby od razu przećwiczyć interfejs, utwórz we własnej bazie małą tabelę kursów. Nie musisz jeszcze wykonywać lab 1. Schemat intro oddziela ten przykład od docelowego projektu dab, który zbudujesz podczas laboratoriów.\nDopisz w Notatniku poniższy kod. Zaznacz tylko ten nowy fragment, skopiuj go do Query Tool swojej bazy i wykonaj raz:\nCREATE SCHEMA intro;\n\nCREATE TABLE intro.courses (\n    course_id text PRIMARY KEY,\n    name text NOT NULL,\n    fee numeric(8,2) NOT NULL CHECK (fee &gt;= 0)\n);\n\nINSERT INTO intro.courses (course_id, name, fee)\nVALUES\n    ('K1', 'SQL od podstaw', 300),\n    ('K2', 'Modelowanie baz', 450);\n\nSELECT course_id, name, fee\nFROM intro.courses\nORDER BY course_id;\nKontrola: w Data Output widzisz dwa kursy: K1 z ceną 300.00 i K2 z ceną 450.00. Jeden wiersz to jedna pozycja oferty. PK identyfikuje kurs, NOT NULL wymaga nazwy i ceny, a CHECK wyklucza cenę ujemną.\nOdśwież Schemas: powinien pojawić się intro, a w nim Tables → courses. Jeżeli wykonywałeś już ten fragment, nie ponawiaj CREATE i INSERT — odczytaj istniejące dane przez końcowy SELECT. Zapisz kod w wprowadzenie.sql.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Wprowadzenie do pgAdmin"
@@ -59,7 +59,7 @@
     "href": "cwiczenia/postgresql/pgadmin.html#obejrzyj-tabelę-przez-interfejs",
     "title": "Wprowadzenie do pgAdmin",
     "section": "5. Obejrzyj tabelę przez interfejs",
-    "text": "5. Obejrzyj tabelę przez interfejs\nMasz już tabelę z poprzedniego kroku. W Schemas → intro → Tables kliknij prawym przyciskiem courses. Wybierz View/Edit Data → All Rows. Obejrzyj dwie pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:\nSELECT course_id, name, fee\nFROM intro.courses\nORDER BY course_id;\nInterfejs i SQL pokazują te same fakty, lecz bez ORDER BY kolejność wierszy nie jest gwarantowana. Rozwiń courses → Columns, a potem Constraints. Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych. W lab 2 dodasz związki między tabelami w docelowym schemacie dab.",
+    "text": "5. Obejrzyj tabelę przez interfejs\nMasz już tabelę z poprzedniego kroku. W Schemas → intro → Tables kliknij prawym przyciskiem courses. Wybierz View/Edit Data → All Rows. Obejrzyj dwie pozycje oferty. Nie zmieniaj danych w siatce. Wróć do Query Tool i wykonaj:\nSELECT course_id, name, fee\nFROM intro.courses\nORDER BY course_id;\nInterfejs i SQL pokazują te same fakty, lecz bez ORDER BY kolejność wierszy nie jest gwarantowana. Rozwiń courses → Columns, a potem Constraints. Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych. W lab 1 dodasz związki między tabelami w docelowym schemacie dab.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Wprowadzenie do pgAdmin"
@@ -103,7 +103,7 @@
     "href": "cwiczenia/postgresql/pgadmin.html#sprawdź-strukturę-utworzonej-tabeli",
     "title": "Wprowadzenie do pgAdmin",
     "section": "9. Sprawdź strukturę utworzonej tabeli",
-    "text": "9. Sprawdź strukturę utworzonej tabeli\nW Schemas → intro → Tables → courses obejrzyj Columns i Constraints. Sprawdź trzy kolumny, klucz główny i warunek ceny. W menu kontekstowym schematu możesz także odszukać ERD For Schema, jeśli jest dostępne w danym układzie pgAdmin. Diagram tego przykładu zawiera jedną tabelę, bez powiązań z innymi.\nPo lab 2 powtórz tę czynność dla schematu dab: zobaczysz wtedy sześć tabel z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy z modelem ośrodka „Dąb”.",
+    "text": "9. Sprawdź strukturę utworzonej tabeli\nW Schemas → intro → Tables → courses obejrzyj Columns i Constraints. Sprawdź trzy kolumny, klucz główny i warunek ceny. W menu kontekstowym schematu możesz także odszukać ERD For Schema, jeśli jest dostępne w danym układzie pgAdmin. Diagram tego przykładu zawiera jedną tabelę, bez powiązań z innymi.\nPo lab 1 powtórz tę czynność dla schematu dab: zobaczysz wtedy sześć tabel z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy z modelem ośrodka „Dąb”.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Wprowadzenie do pgAdmin"
@@ -288,166 +288,155 @@
   {
     "objectID": "cwiczenia/postgresql/lab1.html",
     "href": "cwiczenia/postgresql/lab1.html",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
     "section": "",
     "text": "Plan laboratoriów · Wprowadzenie do pgAdmin · Lab 2",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab1.html#plan-90-minut",
     "href": "cwiczenia/postgresql/lab1.html#plan-90-minut",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
     "section": "Plan — 90 minut",
-    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–30\npgAdmin, dwa hasła, własna baza, Query Tool i Notatnik\n\n\n30–45\nSchemat i dwie pierwsze tabele\n\n\n45–60\nRęczne wprowadzenie danych i sprawdzenie ograniczenia\n\n\n60–80\nSELECT, filtrowanie, sortowanie i obliczenia\n\n\n80–90\nPokazanie wyników i ustne zaliczenie\n\n\n\nHistoria: budujesz bazę ośrodka „Dąb”. Zaczynasz od sal i oferty kursów. Dzisiaj nie ma jeszcze edycji ani zapisów. W lab 2 połączysz te obiekty z konkretnymi terminami i uczestnikami.\nNie importujesz gotowej bazy. Wpisuj i wykonuj kolejne krótkie fragmenty. Po każdym sprawdzaj wynik. Własny SQL zapisuj w Notatniku w pliku lab1.sql. Nic nie oddajesz; wyniki pokazujesz prowadzącemu na stanowisku.",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–10\nWłasna baza, diagram i ustalenie sześciu tabel\n\n\n10–35\nSchemat dab i definicje tabel\n\n\n35–55\nDodawanie danych i kontrola stanu\n\n\n55–70\nZłożenie i zapis własnego skryptu odtworzeniowego\n\n\n70–85\nUsunięcie schematu i odtworzenie z pliku\n\n\n85–90\nPorównanie wyników i ustne zaliczenie\n\n\n\nCel: przejść od diagramu ośrodka „Dąb” do sześciu tabel z danymi. Następnie zapisać własny kod SQL, usunąć utworzony schemat i odzyskać jego strukturę oraz dane z tego pliku.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.1-połącz-się-i-utwórz-własną-bazę",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.1-połącz-się-i-utwórz-własną-bazę",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.1 — Połącz się i utwórz własną bazę",
-    "text": "Zadanie 1.1 — Połącz się i utwórz własną bazę\n\nUruchom pgAdmin. Jeżeli pojawi się Master Password, wpisz postgres.\nPołącz się z lokalnym serwerem PostgreSQL, podając hasło otrzymane od prowadzącego.\nKliknij prawym przyciskiem Databases → Create → Database.\nUtwórz własną bazę, np. prba_kowalski_j. Zastąp nazwisko i inicjał własnymi; używaj małych liter, bez spacji i polskich znaków.\nPrzed Save zajrzyj do zakładki SQL i odszukaj CREATE DATABASE.\nOtwórz Query Tool z menu swojej nowej bazy i wykonaj:\n\nSELECT current_database() AS database_name,\n       current_user AS database_user;\nKontrola: nazwa jest Twoja, a nie postgres; użytkownik na stanowisku to postgres. Hasło główne pgAdmin i hasło serwera służą do innych czynności. Szczegóły okien są we wprowadzeniu.",
+    "objectID": "cwiczenia/postgresql/lab1.html#ile-tabel-ma-powstać",
+    "href": "cwiczenia/postgresql/lab1.html#ile-tabel-ma-powstać",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Ile tabel ma powstać?",
+    "text": "Ile tabel ma powstać?\nW schemacie dab mają być dokładnie 6 tabel:\n\n\n\nTabela\nCo oznacza wiersz?\nWiersze po wprowadzeniu danych\n\n\n\n\nparticipants\nUczestnik\n6\n\n\ninstructors\nProwadzący\n3\n\n\nrooms\nSala\n2\n\n\ncourses\nKurs w ofercie\n4\n\n\neditions\nKonkretny termin kursu\n6\n\n\nenrollments\nZapis osoby na edycję\n8\n\n\n\nJeśli wykonałeś wprowadzenie, masz również intro.courses. To osobna tabela ćwiczeniowa: 1 tabela w intro + 6 tabel w dab = 7 własnych tabel w tej bazie, o ile nie tworzyłeś innych. Tabel systemowych nie wliczamy. Nie łącz obu tabel courses: prefiks schematu odróżnia przykład z wprowadzenia od projektu.\n\n\n\nSześć tabel projektu, które utworzysz w schemacie dab.\n\n\nPracujecie w parach, ale każdy zachowuje własny plik. Niczego nie oddajecie; wyniki i odtworzenie pokazujecie prowadzącemu na stanowisku.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.2 — Notatnik i pierwsze wykonanie SQL",
-    "text": "Zadanie 1.2 — Notatnik i pierwsze wykonanie SQL\nOtwórz Notatnik z menu Start. Wpisz:\nSELECT 'Dąb' AS project, 2 + 3 AS result;\nZaznacz tekst przez Ctrl+A, skopiuj przez Ctrl+C i wklej przez Ctrl+V do pustego Query Tool swojej bazy. Zaznacz to polecenie i kliknij Execute script. Odczytaj Data Output: jeden wiersz, Dąb i 5. Zapisz notatnik jako lab1.sql, typ Wszystkie pliki, kodowanie UTF-8.\nPrzy kolejnych zadaniach dopisuj SQL w Notatniku i kopiuj tylko nowy fragment. Nie wykonuj ponownie całego pliku zawierającego wykonane już CREATE lub INSERT. Zapisanie pliku nie wykonuje SQL, a wykonanie SQL nie zapisuje pliku.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.1-wybierz-własną-bazę",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.1-wybierz-własną-bazę",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.1 — Wybierz własną bazę",
+    "text": "Zadanie 1.1 — Wybierz własną bazę\nJeśli utworzyłeś już bazę podczas wprowadzenia, korzystaj z niej dalej. Jeśli nie: połącz się z serwerem i wybierz Databases → Create → Database. Nadaj własną nazwę, np. prba_kowalski_j. Otwórz Query Tool z menu tej bazy. Dane połączenia i rozróżnienie haseł opisuje wprowadzenie.\nSELECT current_database() AS database_name,\n       current_user AS database_user;\nKontrola: database_name to Twoja baza, a nie administracyjna postgres. Wszystkie dalsze polecenia wykonujesz właśnie tutaj.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.3-utwórz-schemat",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.3-utwórz-schemat",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.3 — Utwórz schemat",
-    "text": "Zadanie 1.3 — Utwórz schemat\nWpisz i wykonaj raz:\nCREATE SCHEMA dab;\nOdśwież Schemas w swojej bazie. Kontrola: widzisz dab; nie ma w nim jeszcze naszych tabel. Schemat jest przestrzenią nazw w bazie, nie nową bazą. Jeżeli dab już istnieje, obejrzyj jego zawartość i zgłoś to prowadzącemu. Nie usuwaj istniejącej pracy.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.2-przygotuj-plik-roboczy",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.2-przygotuj-plik-roboczy",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.2 — Przygotuj plik roboczy",
+    "text": "Zadanie 1.2 — Przygotuj plik roboczy\nOtwórz Notatnik. Zapisz pusty plik lab1.sql w swoim folderze Dokumenty → PRBA, wybierając typ Wszystkie pliki i kodowanie UTF-8. Sprawdź, czy plik nie nazywa się lab1.sql.txt.\nDopisuj do niego kod zadań 1.3–1.7. Po każdym kroku kopiuj tylko nowy fragment do Query Tool i wykonuj go. CREATE oraz INSERT wykonujemy po jednym razie; SELECT można powtarzać. Włącz Auto commit na pasku Query Tool.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.4-pierwsza-tabela-sala",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.4-pierwsza-tabela-sala",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.4 — Pierwsza tabela: sala",
-    "text": "Zadanie 1.4 — Pierwsza tabela: sala\nNajpierw ustal: jeden wiersz oznacza jedną salę, a nie jedne zajęcia w sali. Wpisz i wykonaj:\nCREATE TABLE dab.rooms (\n    room_id text PRIMARY KEY,\n    name text NOT NULL,\n    capacity integer NOT NULL CHECK (capacity &gt; 0)\n);\nW pgAdmin odśwież dab → Tables, rozwiń rooms → Columns i Constraints. Wykonaj SELECT * FROM dab.rooms;.\nKontrola: tabela istnieje, ale wynik ma 0 wierszy. Definicja tabeli i jej aktualne dane to dwie różne rzeczy. PK identyfikuje salę; nazwa nie jest kluczem. NOT NULL wymaga wartości, a CHECK ogranicza dopuszczalną pojemność.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.3-utwórz-schemat-projektu",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.3-utwórz-schemat-projektu",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.3 — Utwórz schemat projektu",
+    "text": "Zadanie 1.3 — Utwórz schemat projektu\nCREATE SCHEMA IF NOT EXISTS dab;\nOdśwież Schemas w swojej bazie. Kontrola: widzisz dab, na początku bez naszych tabel. Poprawna składnia to IF NOT EXISTS, czyli „jeśli nie istnieje”. Dotyczy ona tylko tworzenia schematu. Nie usuwa tabel, nie wczytuje danych ani nie sprawia, że późniejsze INSERT można wykonywać wielokrotnie. Jeżeli w dab są już tabele z wcześniejszej pracy, zgłoś to prowadzącemu przed ponawianiem CREATE. W tym kroku niczego nie kasujemy.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.5-wprowadź-sale",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.5-wprowadź-sale",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.5 — Wprowadź sale",
-    "text": "Zadanie 1.5 — Wprowadź sale\nWpisz osobno i wykonaj:\nINSERT INTO dab.rooms (room_id, name, capacity)\nVALUES ('S1', 'Brzoza', 2);\n\nINSERT INTO dab.rooms (room_id, name, capacity)\nVALUES ('S2', 'Sosna', 4);\n\nSELECT room_id, name, capacity\nFROM dab.rooms\nORDER BY room_id;\nKontrola: dwa wiersze, pojemności 2 i 4. Apostrofy wyznaczają tekst; liczby wpisujemy bez apostrofów. Dlaczego identyfikatory S1/S2 są typu text?",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.4-cztery-tabele-niezależnych-obiektów",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.4-cztery-tabele-niezależnych-obiektów",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.4 — Cztery tabele niezależnych obiektów",
+    "text": "Zadanie 1.4 — Cztery tabele niezależnych obiektów\nNajpierw tworzymy uczestników, prowadzących, sale i ofertę kursów. Każdy wiersz opisuje jeden obiekt; identyfikator jest jego kluczem, a nie imieniem lub nazwą. Wpisuj i wykonuj poniższe definicje kolejno.\n\nUczestnicy\nCREATE TABLE dab.participants (\n    participant_id text PRIMARY KEY,\n    name text NOT NULL,\n    email text UNIQUE\n);\nEmail może być NULL. Domyślne UNIQUE w PostgreSQL dopuszcza wiele NULL, lecz wyklucza powtórzenie konkretnego adresu.\n\n\nProwadzący\nCREATE TABLE dab.instructors (\n    instructor_id text PRIMARY KEY,\n    name text NOT NULL\n);\n\n\nSale\nCREATE TABLE dab.rooms (\n    room_id text PRIMARY KEY,\n    name text NOT NULL,\n    capacity integer NOT NULL CHECK (capacity &gt; 0)\n);\nNOT NULL wymaga wartości; CHECK sprawdza dodatnią pojemność. CHECK nie zastępuje NOT NULL, ponieważ warunek o wyniku nieznanym nie jest naruszeniem CHECK.\n\n\nKursy\nCREATE TABLE dab.courses (\n    course_id text PRIMARY KEY,\n    name text NOT NULL,\n    fee numeric(8,2) NOT NULL CHECK (fee &gt;= 0),\n    hours integer NOT NULL CHECK (hours &gt; 0)\n);\nKurs to pozycja oferty. Termin kursu będzie w osobnej tabeli editions. Cena numeric(8,2) ma dwa miejsca po przecinku, hours opisuje długość programu.\nKontrola: odśwież dab → Tables. Masz 4 tabele, jeszcze bez danych. Obejrzyj Columns i Constraints jednej z nich. SELECT * FROM dab.rooms; pokazuje istniejącą tabelę z zerem wierszy: utworzenie struktury nie dodaje danych.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.6-druga-tabela-oferta-kursów",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.6-druga-tabela-oferta-kursów",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.6 — Druga tabela: oferta kursów",
-    "text": "Zadanie 1.6 — Druga tabela: oferta kursów\nKurs jest pozycją oferty. Termin jego realizacji dojdzie dopiero w lab 2. Wpisz i wykonaj:\nCREATE TABLE dab.courses (\n    course_id text PRIMARY KEY,\n    name text NOT NULL,\n    fee numeric(8,2) NOT NULL CHECK (fee &gt;= 0),\n    hours integer NOT NULL CHECK (hours &gt; 0)\n);\nPotem wpisz dane, wskazując nazwy kolumn:\nINSERT INTO dab.courses (course_id, name, fee, hours)\nVALUES\n    ('K1', 'SQL od podstaw', 300, 6),\n    ('K2', 'Modelowanie baz', 450, 8),\n    ('K3', 'Pierwsza pomoc', 200, 4),\n    ('K4', 'Cyberbezpieczeństwo', 600, 10);\nKontrola: SELECT * FROM dab.courses ORDER BY course_id; daje cztery kursy. Kwoty zapisujemy z kropką dziesiętną. numeric(8,2) przechowuje liczbę z dwoma miejscami po przecinku, a nie przybliżenie typu floating point.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.5-piąta-tabela-edycje-kursów",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.5-piąta-tabela-edycje-kursów",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.5 — Piąta tabela: edycje kursów",
+    "text": "Zadanie 1.5 — Piąta tabela: edycje kursów\nCREATE TABLE dab.editions (\n    edition_id text PRIMARY KEY,\n    course_id text NOT NULL REFERENCES dab.courses(course_id),\n    room_id text NOT NULL REFERENCES dab.rooms(room_id),\n    instructor_id text NOT NULL REFERENCES dab.instructors(instructor_id),\n    starts_at timestamp NOT NULL,\n    ends_at timestamp NOT NULL,\n    seat_limit integer NOT NULL CHECK (seat_limit &gt; 0),\n    CHECK (ends_at &gt; starts_at)\n);\nWskaż trzy FK na diagramie. Każda edycja odnosi się do istniejącego kursu, sali i prowadzącego; dlatego ich tabele utworzyliśmy wcześniej. CHECK czasu porównuje początek i koniec jednego wiersza. Nie kontroluje kolizji z innymi edycjami ani pojemności sali. Kontrola: masz 5 tabel w dab.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.7-baza-ma-również-odmawiać",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.7-baza-ma-również-odmawiać",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.7 — Baza ma również odmawiać",
-    "text": "Zadanie 1.7 — Baza ma również odmawiać\nPrzewidź, co się stanie, i wykonaj tylko to jedno polecenie:\nINSERT INTO dab.rooms (room_id, name, capacity)\nVALUES ('S3', 'Test', 0);\nW Messages odszukaj informację o CHECK. Sprawdź ponownie tabelę sal: pozostały dwa poprawne wiersze. Na pasku Query Tool ma być włączone Auto commit. Jeśli wcześniej otworzyłeś transakcję lub widzisz current transaction is aborted, wykonaj osobno ROLLBACK;. Nie kopiuj błędnego INSERT do kolejnego wykonania.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.6-szósta-tabela-zapisy",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.6-szósta-tabela-zapisy",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.6 — Szósta tabela: zapisy",
+    "text": "Zadanie 1.6 — Szósta tabela: zapisy\nCREATE TABLE dab.enrollments (\n    participant_id text NOT NULL REFERENCES dab.participants(participant_id),\n    edition_id text NOT NULL REFERENCES dab.editions(edition_id),\n    status text NOT NULL CHECK (status IN ('confirmed', 'cancelled')),\n    PRIMARY KEY (participant_id, edition_id)\n);\nPK jest parą osoba–edycja. Nie wymusza osobnej unikalności każdej kolumny: osoba może mieć wiele edycji, a edycja wiele osób. Status należy do tego związku. Nie dodajemy ON DELETE CASCADE: usuwanie osoby nie ma automatycznie usuwać historii.\nWykonaj zapytanie kontrolne:\nSELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'dab' AND table_type = 'BASE TABLE'\nORDER BY table_name;\nKontrola: dokładnie 6 nazw tabel — courses, editions, enrollments, instructors, participants, rooms. Tabela intro.courses nie należy do tego wyniku, bo filtr dotyczy tylko dab. To wszystkie tabele z diagramu; nie kończymy na dwóch ani trzech.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.8-od-tabeli-do-odpowiedzi",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.8-od-tabeli-do-odpowiedzi",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.8 — Od tabeli do odpowiedzi",
-    "text": "Zadanie 1.8 — Od tabeli do odpowiedzi\nWykonuj kolejno i porównuj wyniki:\nSELECT * FROM dab.courses;\n\nSELECT course_id, name, fee\nFROM dab.courses\nORDER BY fee DESC, course_id;\n\nSELECT course_id, name, fee\nFROM dab.courses\nWHERE fee &gt;= 300\nORDER BY fee DESC, course_id\nLIMIT 2;\nKontrola: ostatnie zapytanie daje K4 i K2. SELECT wybiera kolumny, WHERE wybiera wiersze, ORDER BY ustala kolejność, LIMIT ogranicza wynik. Bez ORDER BY nie deklarujesz, które wiersze są „pierwsze”.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.7-dodaj-dane-w-kolejności-zależności",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.7-dodaj-dane-w-kolejności-zależności",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.7 — Dodaj dane w kolejności zależności",
+    "text": "Zadanie 1.7 — Dodaj dane w kolejności zależności\nNajpierw wypełnij cztery tabele obiektów, potem edycje i na końcu zapisy. Każdy INSERT wykonaj raz. Nazwy kolumn wskazują znaczenie kolejnych wartości.\n\nUczestnicy\nINSERT INTO dab.participants (participant_id, name, email)\nVALUES\n('U1','Ada','ada@example.test'), ('U2','Bartek',NULL),\n('U3','Celina','celina@example.test'), ('U4','Dawid',NULL),\n('U5','Ewa','ewa@example.test'), ('U6','Filip','filip@example.test');\n\n\nProwadzący\nINSERT INTO dab.instructors (instructor_id, name)\nVALUES ('I1','Igor'),('I2','Hanna'),('I3','Jan');\n\n\nSale\nINSERT INTO dab.rooms (room_id, name, capacity)\nVALUES ('S1','Brzoza',2),('S2','Sosna',4);\n\n\nKursy\nINSERT INTO dab.courses (course_id, name, fee, hours)\nVALUES\n('K1','SQL od podstaw',300,6), ('K2','Modelowanie baz',450,8),\n('K3','Pierwsza pomoc',200,4), ('K4','Cyberbezpieczeństwo',600,10);\n\n\nEdycje\nINSERT INTO dab.editions (edition_id, course_id, room_id, instructor_id, starts_at, ends_at, seat_limit)\nVALUES\n('E1','K1','S1','I1','2027-02-01 08:00','2027-02-01 10:00',2),\n('E2','K1','S2','I2','2027-02-01 10:00','2027-02-01 12:00',4),\n('E3','K2','S2','I2','2027-02-01 12:00','2027-02-01 14:00',4),\n('E4','K2','S2','I1','2027-02-02 08:00','2027-02-02 10:00',4),\n('E5','K3','S1','I2','2027-02-02 10:00','2027-02-02 12:00',2),\n('E6','K3','S2','I1','2027-02-02 12:00','2027-02-02 14:00',4);\n\n\nZapisy\nINSERT INTO dab.enrollments (participant_id, edition_id, status)\nVALUES\n('U1','E1','confirmed'),('U2','E1','confirmed'),\n('U3','E2','confirmed'),('U2','E2','cancelled'),\n('U4','E3','cancelled'),('U1','E4','confirmed'),\n('U4','E4','confirmed'),('U5','E5','confirmed');\nU2 ma confirmed na E1, ale cancelled na E2. E6 nie ma zapisów, a E3 ma tylko zapis anulowany. Te fakty będą potrzebne do raportów na kolejnych laboratoriach.\nWykonaj kontrolę liczby rekordów; szczegóły agregacji omówimy później:\nSELECT 'participants' AS table_name, count(*) AS row_count FROM dab.participants\nUNION ALL SELECT 'instructors', count(*) FROM dab.instructors\nUNION ALL SELECT 'rooms', count(*) FROM dab.rooms\nUNION ALL SELECT 'courses', count(*) FROM dab.courses\nUNION ALL SELECT 'editions', count(*) FROM dab.editions\nUNION ALL SELECT 'enrollments', count(*) FROM dab.enrollments;\nKontrola: participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8. Jeśli wynik się nie zgadza, znajdź pierwszy błąd w Messages; nie naprawiaj go ponawianiem wszystkich INSERT.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.9-wyrażenie-i-alias",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.9-wyrażenie-i-alias",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.9 — Wyrażenie i alias",
-    "text": "Zadanie 1.9 — Wyrażenie i alias\nSELECT course_id, name, fee,\n       round(fee * 1.10, 2) AS increased_fee,\n       round(fee / hours, 2) AS fee_per_hour\nFROM dab.courses\nORDER BY course_id;\nKontrola: dla K1 increased_fee wynosi 330.00. Oryginalne fee nadal 300.00. AS nadaje nazwę kolumnie wyniku; SELECT nie aktualizuje ceny w tabeli. hours jest liczbą godzin programu, a nie pojemnością sali.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.8 — Zapisz kompletny skrypt odtworzeniowy",
+    "text": "Zadanie 1.8 — Zapisz kompletny skrypt odtworzeniowy\nZ własnego poprawnie wykonanego kodu złóż w Notatniku osobny plik dab_odtworzenie.sql. Ma zawierać, w tej kolejności:\n\nBEGIN i CREATE SCHEMA IF NOT EXISTS dab.\nSześć pełnych CREATE TABLE z zadań 1.4–1.6, z kluczami i ograniczeniami.\nSześć INSERT z zadania 1.7, z wszystkimi wierszami.\nCOMMIT. Po nim możesz umieścić zapytanie kontrolne z liczbami rekordów.\n\nSzkielet poniżej uzupełnij własnymi definicjami i danymi; dwa komentarze wskazują miejsca wklejenia kodu, a nie gotową zawartość pliku:\nBEGIN;\nCREATE SCHEMA IF NOT EXISTS dab;\n\n-- Paste the six complete CREATE TABLE statements from tasks 1.4–1.6 here.\n-- Paste the six complete INSERT statements from task 1.7 here.\n\nCOMMIT;\nW BEGIN…COMMIT cała budowa jest jedną transakcją. Błąd przed COMMIT wymaga osobnego ROLLBACK; po poprawieniu błędu możesz ponowić cały skrypt w pustym dab. Plik nie ma zawierać DROP, celowych błędów ani próbnych UPDATE i DELETE.\nZapisz go jako Wszystkie pliki, UTF-8. Otwórz zapisany plik ponownie w Notatniku i sprawdź z drugą osobą, czy są w nim 6 CREATE TABLE oraz 6 INSERT. To jest warunek rozpoczęcia zadania 1.9. Zachowaj też oryginalny lab1.sql.\nPlik odtwarza stan zapisany w jego INSERT. Późniejsze zmiany niezapisane w tym kodzie nie zostaną odzyskane. To ręczny skrypt odtworzeniowy SQL; automatyczny eksport bieżącego stanu bazy jest osobnym sposobem tworzenia kopii.\nBaza o Twojej nazwie pozostaje utworzona. CREATE DATABASE nie dopisujemy do tego pliku: Query Tool działa już na wybranej bazie, a CREATE DATABASE nie może być częścią tej transakcji. Przy odtwarzaniu na innym stanowisku najpierw utworzysz pustą bazę, potem wykonasz w niej zapisany skrypt.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.10-samodzielne-filtry",
-    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.10-samodzielne-filtry",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Zadanie 1.10 — Samodzielne filtry",
-    "text": "Zadanie 1.10 — Samodzielne filtry\nNapisz po jednym zapytaniu:\n\nKursy z ceną od 250 do 500 włącznie i programem co najmniej 6 godzin. Użyj BETWEEN i AND. Kontrola: K1, K2.\nKursy K1 lub K3 o cenie poniżej 250. Użyj nawiasów przy OR. Kontrola: K3; bez nawiasów warunek może dać również K1.\nKursy o identyfikatorze należącym do ('K1', 'K3'), używając IN.\nNazwa zawierająca sql, używając ILIKE i wzorca '%sql%'. Kontrola: K1 mimo wielkich liter w nazwie.",
+    "objectID": "cwiczenia/postgresql/lab1.html#zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku",
+    "href": "cwiczenia/postgresql/lab1.html#zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
+    "section": "Zadanie 1.9 — Usuń schemat i odzyskaj dane z własnego pliku",
+    "text": "Zadanie 1.9 — Usuń schemat i odzyskaj dane z własnego pliku\n\nA. Sprawdź miejsce pracy i gotowy plik\nW nowej karcie Query Tool swojej bazy wykonaj:\nSELECT current_database();\nSprawdź własną nazwę i otwarty w Notatniku kompletny dab_odtworzenie.sql. Polecenia usuwające wykonasz wyłącznie w swojej bazie laboratoryjnej, w tej osobnej karcie. Nie dodawaj ich do pliku odtworzeniowego.\n\n\nB. Zobacz, dlaczego samo DROP SCHEMA nie wystarczy\nWykonaj tylko to polecenie:\nDROP SCHEMA dab;\nOczekiwanie: PostgreSQL odmawia, ponieważ schemat zawiera obiekty. Domyślnie DROP SCHEMA działa jak RESTRICT. Odczytaj Messages; jeśli połączenie jest w przerwanej jawnej transakcji, wykonaj osobno ROLLBACK.\n\n\nC. Usuń własny schemat razem z tabelami\nPo potwierdzeniu punktu A wykonaj:\nDROP SCHEMA dab CASCADE;\nCASCADE usuwa schemat i zależne od niego obiekty: w tym ćwiczeniu sześć tabel, ich ograniczenia i dane. Może usunąć także zależne obiekty w innych schematach, np. widok czytający te tabele. Dlatego używamy go tylko na swoim schemacie ćwiczeniowym, przed dalszymi labami. Baza nadal istnieje; osobny schemat intro nie ma zależności od dab i pozostaje.\nOdśwież Schemas. Następnie wykonaj kontrolę z zadania 1.6:\nSELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'dab' AND table_type = 'BASE TABLE'\nORDER BY table_name;\nKontrola: 0 wierszy. SELECT * FROM dab.courses; zgłosi teraz brak tabeli. Jeśli masz intro.courses, sprawdź, że jego dwa rekordy nadal są dostępne.\n\n\nD. Wczytaj plik i wykonaj odtworzenie\n\nNa swojej bazie otwórz nową kartę Query Tool.\nWybierz Open File i wskaż zapisany dab_odtworzenie.sql. Możesz też otworzyć plik w Notatniku, nacisnąć Ctrl+A, Ctrl+C i wkleić całość do pustego Query Tool.\nSprawdź początek BEGIN i koniec COMMIT oraz sześć CREATE TABLE i sześć INSERT.\nWykonaj cały plik przez Execute script, bez zaznaczenia pojedynczego fragmentu.\nSprawdź Messages i odśwież Schemas → dab → Tables.\nPowtórz kontrolę sześciu tabel z 1.6 i kontrolę liczby rekordów z 1.7.\n\nSukces: wróciło 6 tabel i rekordy 6 / 3 / 2 / 4 / 6 / 8 według tabeli na początku instrukcji. Sprawdź także dwa konkretne fakty:\nSELECT participant_id, edition_id, status\nFROM dab.enrollments\nWHERE participant_id = 'U2'\nORDER BY edition_id;\nU2–E1 jest confirmed, a U2–E2 cancelled — odzyskaliśmy również znaczenie danych, a nie tylko istnienie pustych tabel. Nie wykonuj pliku odtworzeniowego drugi raz na już odtworzonych tabelach. IF NOT EXISTS przy schemacie nie pomija CREATE TABLE ani ponownego wstawiania tych samych kluczy.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
-    ]
-  },
-  {
-    "objectID": "cwiczenia/postgresql/lab1.html#dodatkowe-klasyfikacja-i-powtórzenie-nazw",
-    "href": "cwiczenia/postgresql/lab1.html#dodatkowe-klasyfikacja-i-powtórzenie-nazw",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
-    "section": "Dodatkowe — klasyfikacja i powtórzenie nazw",
-    "text": "Dodatkowe — klasyfikacja i powtórzenie nazw\nDodaj do SELECT:\nCASE WHEN fee &gt;= 400 THEN 'premium' ELSE 'standard' END AS price_group\nK2 i K4 należą do premium. Porównaj LIKE z ILIKE. Sprawdź też upper(name) i length(name); funkcje obliczają wynik, nie zmieniają danych.",
-    "crumbs": [
-      "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab1.html#kontrola-przed-zaliczeniem",
     "href": "cwiczenia/postgresql/lab1.html#kontrola-przed-zaliczeniem",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
     "section": "Kontrola przed zaliczeniem",
-    "text": "Kontrola przed zaliczeniem\nPokaż własną bazę, schemat dab, dwie sale i cztery kursy oraz wykonanie jednego samodzielnego filtra. Wyjaśnij różnicę między utworzeniem tabeli, wstawieniem danych i odczytem. Zachowaj lab1.sql do dalszej pracy, niczego nie oddajesz. Nie usuwaj bazy: w lab 2 rozbudujesz właśnie tę strukturę.",
+    "text": "Kontrola przed zaliczeniem\nPokaż schemat dab z sześcioma tabelami, plik odtworzeniowy i poprawne dane po usunięciu oraz odzyskaniu schematu. Wyjaśnij różnicę między DROP SCHEMA bez CASCADE i z CASCADE oraz wskaż, które instrukcje przywróciły strukturę, a które rekordy. Niczego nie oddajesz; zapisany plik zachowaj. Kończysz z odtworzoną, działającą bazą — będzie punktem startowym lab 2.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab1.html#potwierdzenie-zaliczenia-laboratorium",
     "href": "cwiczenia/postgresql/lab1.html#potwierdzenie-zaliczenia-laboratorium",
-    "title": "Lab 1: pgAdmin, własna baza i pierwsze zapytania",
+    "title": "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL",
     "section": "Potwierdzenie zaliczenia laboratorium",
     "text": "Potwierdzenie zaliczenia laboratorium\nPokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrany fragment SQL. Nie oddajesz plików ani sprawozdania. Po ustnym zaliczeniu całego laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył to laboratorium. Potwierdzasz całość, nie osobne zadania.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe lab 1.\nProwadzący zaliczył lab 1 — zapisz potwierdzenie\n\nWłącz JavaScript, aby wysłać potwierdzenie.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 1: pgAdmin, własna baza i pierwsze zapytania"
+      "Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL"
     ]
   },
   {
@@ -1013,7 +1002,7 @@
     "href": "index.html#laboratorium-7-grudnia",
     "title": "Informacje ogólne",
     "section": "Laboratorium — 7 grudnia",
-    "text": "Laboratorium — 7 grudnia\nOtwórz pakiet czterech laboratoriów po 90 minut: Wprowadzenie do pgAdmin, podstawy SQL, projekt schematu, JOIN, grupowanie i podzapytania na bazie ośrodka „Dąb”.\nPracujemy w pgAdmin i PostgreSQL zainstalowanych na Windowsie. Studenci samodzielnie tworzą własną bazę, wpisują kolejne fragmenty SQL i rozbudowują ją przez cztery laboratoria.",
+    "text": "Laboratorium — 7 grudnia\nOtwórz pakiet czterech laboratoriów po 90 minut: Wprowadzenie do pgAdmin, podstawy SQL, projekt schematu, JOIN, grupowanie i podzapytania na bazie ośrodka „Dąb”.\nPracujemy w pgAdmin i PostgreSQL zainstalowanych na Windowsie. Studenci samodzielnie tworzą własną bazę i wpisują kolejne fragmenty SQL. W lab 1 tworzą sześć tabel, zapisują SQL i ćwiczą usunięcie oraz odtworzenie schematu z własnego pliku. Następne laboratoria wykorzystują odzyskane dane.",
     "crumbs": [
       "Informacje ogólne"
     ]
@@ -1509,7 +1498,7 @@
     "href": "cwiczenia/postgresql/index.html#organizacja-pracy-i-zaliczenie-laboratoriów",
     "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
     "section": "Organizacja pracy i zaliczenie laboratoriów",
-    "text": "Organizacja pracy i zaliczenie laboratoriów\nBaza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy, sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym laboratorium zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.\nNie oddajecie plików SQL, diagramów ani sprawozdań. Zachowujecie je do własnej pracy i pokazujecie wyniki na stanowisku. Po sprawdzeniu i ustnym zaliczeniu każdego laboratorium przez prowadzącego wysyłacie potwierdzenie tego laboratorium: e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył laboratorium. Samo wysłanie potwierdzenia nie zastępuje zaliczenia przez prowadzącego.\n\n\n\nLaboratorium\nTemat\nEfekt\n\n\n\n\nLab 1. pgAdmin i SELECT\nPołączenie, Query Tool, filtrowanie, sortowanie, NULL\nSamodzielny odczyt danych\n\n\nLab 2. Projekt i zmiany danych\nModel, klucze, DDL, INSERT, UPDATE, DELETE\nSześć powiązanych tabel z ograniczeniami\n\n\nLab 3. JOIN i grupowanie\nŁączenie tabel, COUNT, SUM, GROUP BY, HAVING\nRaport uwzględniający zera\n\n\nLab 4. Podzapytania i kontrola projektu\nIN, EXISTS, NOT EXISTS, CTE, widok\nSprawdzenie raportów własnej bazy",
+    "text": "Organizacja pracy i zaliczenie laboratoriów\nBaza ma obsłużyć ośrodek szkoleniowy: ofertę kursów, ich konkretne terminy, sale, prowadzących i zapisy uczestników. Pracujecie w parach; po każdym laboratorium zamieniacie się rolami osoby piszącej i sprawdzającej. Każdy zachowuje własne SQL.\nNie oddajecie plików SQL, diagramów ani sprawozdań. Zachowujecie je do własnej pracy i pokazujecie wyniki na stanowisku. Po sprawdzeniu i ustnym zaliczeniu każdego laboratorium przez prowadzącego wysyłacie potwierdzenie tego laboratorium: e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył laboratorium. Samo wysłanie potwierdzenia nie zastępuje zaliczenia przez prowadzącego.\n\n\n\nLaboratorium\nTemat\nEfekt\n\n\n\n\nLab 1. Tabele i odtworzenie SQL\nDiagram, 6 tabel, INSERT, własny plik SQL, DROP i odtworzenie\nCały schemat dab z danymi odzyskanymi z pliku\n\n\nLab 2. SELECT i zmiany danych\nFiltrowanie, sortowanie, NULL, UPDATE, DELETE, ograniczenia\nPoprawne zapytania i kontrolowane zmiany danych\n\n\nLab 3. JOIN i grupowanie\nŁączenie tabel, COUNT, SUM, GROUP BY, HAVING\nRaport uwzględniający zera\n\n\nLab 4. Podzapytania i kontrola projektu\nIN, EXISTS, NOT EXISTS, CTE, widok\nSprawdzenie raportów własnej bazy",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Laboratorium PostgreSQL: projekt bazy „Dąb”"
@@ -1520,7 +1509,7 @@
     "href": "cwiczenia/postgresql/index.html#jak-pracujemy-na-windowsie",
     "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
     "section": "Jak pracujemy na Windowsie?",
-    "text": "Jak pracujemy na Windowsie?\nKorzystamy z PostgreSQL i pgAdmin 4 zainstalowanych w sali. Bazę zbudujesz samodzielnie, wykonując kolejne krótkie fragmenty SQL z lab 1 i lab 2.\n\nUruchom pgAdmin. Master Password: postgres — jeśli aplikacja o nie zapyta.\nPołącz się z lokalnym serwerem, używając hasła podanego przez prowadzącego dla roli postgres.\nW Lab 1 samodzielnie utwórz własną bazę, np. prba_kowalski_j.\nW Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL. Kopiuj nowy fragment do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.\nW tej samej bazie wykonuj kolejne laboratoria. Schemat dab i jego tabele powstaną podczas ćwiczeń; nie są przygotowane wcześniej.\n\nSzczegóły okien, Notatnika i przenoszenia SQL: Wprowadzenie do pgAdmin. Zaczynasz od Lab 1. Kolejne CREATE i INSERT wykonujemy po jednym razie; SELECT można powtarzać. Nie uruchamiaj całego pliku notatek po każdym dopisanym zadaniu.",
+    "text": "Jak pracujemy na Windowsie?\nKorzystamy z PostgreSQL i pgAdmin 4 zainstalowanych w sali. Bazę zbudujesz samodzielnie, wykonując kolejne krótkie fragmenty SQL w lab 1. Na koniec zapiszesz je do pliku, usuniesz własny schemat i odtworzysz go z tego pliku.\n\nUruchom pgAdmin. Master Password: postgres — jeśli aplikacja o nie zapyta.\nPołącz się z lokalnym serwerem, używając hasła podanego przez prowadzącego dla roli postgres.\nW Lab 1 samodzielnie utwórz własną bazę, np. prba_kowalski_j.\nW Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL. Kopiuj nowy fragment do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.\nW lab 1 tworzysz wszystkie 6 tabel schematu dab, dodajesz dane i ćwiczysz ich odtworzenie. W tej samej, odtworzonej bazie wykonujesz lab 2–4.\n\nSzczegóły okien, Notatnika i przenoszenia SQL: Wprowadzenie do pgAdmin. Zaczynasz od Lab 1. Kolejne CREATE i INSERT wykonujemy po jednym razie; SELECT można powtarzać. Nie uruchamiaj całego pliku notatek po każdym dopisanym zadaniu.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Laboratorium PostgreSQL: projekt bazy „Dąb”"
@@ -1542,7 +1531,7 @@
     "href": "cwiczenia/postgresql/index.html#dane-do-ręcznej-kontroli",
     "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
     "section": "Dane do ręcznej kontroli",
-    "text": "Dane do ręcznej kontroli\nTo rozszerzenie małego przykładu z wykładów. Poniższy stan otrzymasz po wykonaniu wszystkich kroków lab 1 i lab 2. Wcześniej część tabel jeszcze nie istnieje — to oczekiwany etap budowy bazy.\n\n\n\nEdycja\nKurs\nLimit\nPotwierdzone\nAnulowane\nWolne\n\n\n\n\nE1\nK1 SQL od podstaw\n2\n2\n0\n0\n\n\nE2\nK1 SQL od podstaw\n4\n1\n1\n3\n\n\nE3\nK2 Modelowanie baz\n4\n0\n1\n4\n\n\nE4\nK2 Modelowanie baz\n4\n2\n0\n2\n\n\nE5\nK3 Pierwsza pomoc\n2\n1\n0\n1\n\n\nE6\nK3 Pierwsza pomoc\n4\n0\n0\n4\n\n\n\nW bazie jest 6 osób, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów. K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma żadnego zgłoszenia. Te przypadki rozróżniają poprawne i pozornie poprawne raporty.",
+    "text": "Dane do ręcznej kontroli\nTo rozszerzenie małego przykładu z wykładów. Poniższy stan otrzymasz po zakończeniu lab 1, również po odtworzeniu z pliku SQL. W trakcie budowy część tabel jeszcze nie istnieje — to oczekiwany etap ćwiczenia.\n\n\n\nEdycja\nKurs\nLimit\nPotwierdzone\nAnulowane\nWolne\n\n\n\n\nE1\nK1 SQL od podstaw\n2\n2\n0\n0\n\n\nE2\nK1 SQL od podstaw\n4\n1\n1\n3\n\n\nE3\nK2 Modelowanie baz\n4\n0\n1\n4\n\n\nE4\nK2 Modelowanie baz\n4\n2\n0\n2\n\n\nE5\nK3 Pierwsza pomoc\n2\n1\n0\n1\n\n\nE6\nK3 Pierwsza pomoc\n4\n0\n0\n4\n\n\n\nW schemacie dab jest 6 tabel: 6 osób, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów. Opcjonalna tabela intro.courses z wprowadzenia jest osobnym przykładem i nie wchodzi do tych sześciu tabel. K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma żadnego zgłoszenia. Te przypadki rozróżniają poprawne i pozornie poprawne raporty.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Laboratorium PostgreSQL: projekt bazy „Dąb”"
@@ -1553,7 +1542,7 @@
     "href": "cwiczenia/postgresql/index.html#zasady-pracy",
     "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
     "section": "Zasady pracy",
-    "text": "Zasady pracy\n\nWszystkie tabele tworzymy we własnej bazie, w schemacie dab. Zawsze podawaj prefiks schematu.\nZapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.\nModyfikacje ćwiczymy w BEGIN; ... ROLLBACK;. Po błędzie wykonaj osobno ROLLBACK;.\nNie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.\nUtwórz na komputerze folder Dokumenty\\PRBA. Zapisuj tam własne pliki lab1.sql, lab2.sql, lab3.sql i lab4.sql.\nZapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.",
+    "text": "Zasady pracy\n\nWszystkie tabele tworzymy we własnej bazie, w schemacie dab. Zawsze podawaj prefiks schematu.\nZapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.\nModyfikacje ćwiczymy w BEGIN; ... ROLLBACK;. Po błędzie wykonaj osobno ROLLBACK;.\nDROP wykonujemy w kontrolowanym zadaniu 1.9, dopiero po zapisaniu pliku odtworzeniowego. Poza tym ćwiczeniem nie usuwaj schematów ani baz do ponownego rozpoczęcia pracy.\nUtwórz na komputerze folder Dokumenty\\PRBA. Zapisuj tam własne pliki lab1.sql, lab2.sql, lab3.sql i lab4.sql.\nZapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Laboratorium PostgreSQL: projekt bazy „Dąb”"
@@ -1564,7 +1553,7 @@
     "href": "cwiczenia/postgresql/index.html#kiedy-coś-nie-działa",
     "title": "Laboratorium PostgreSQL: projekt bazy „Dąb”",
     "section": "Kiedy coś nie działa?",
-    "text": "Kiedy coś nie działa?\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nBrak połączenia\nHasło główne pgAdmin i hasło serwera to różne pola; użyj danych podanych przez prowadzącego i sprawdź usługę PostgreSQL\n\n\nNie ma własnej bazy\nRefresh na Databases; wróć do Create → Database z lab 1\n\n\nrelation does not exist\nNazwa bieżącej bazy, prefiks dab i to, czy wykonałeś już odpowiednie CREATE\n\n\nalready exists lub powtórzony klucz\nPrawdopodobnie ponawiasz wykonane CREATE/INSERT; sprawdź stan i wykonuj tylko nowy fragment\n\n\ncurrent transaction is aborted\nWykonaj osobno ROLLBACK, odczytaj i popraw pierwszy błąd\n\n\nTabela nie pojawia się w drzewie\nRefresh na Tables po udanym CREATE\n\n\n\nPo zajęciach zapisz własny SQL i zachowaj bazę. Nie usuwaj pracy z poprzedniego laboratorium, ponieważ następne zadania ją rozbudowują.",
+    "text": "Kiedy coś nie działa?\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nBrak połączenia\nHasło główne pgAdmin i hasło serwera to różne pola; użyj danych podanych przez prowadzącego i sprawdź usługę PostgreSQL\n\n\nNie ma własnej bazy\nRefresh na Databases; wróć do Create → Database z lab 1\n\n\nrelation does not exist\nNazwa bieżącej bazy, prefiks dab i to, czy wykonałeś już odpowiednie CREATE\n\n\nalready exists lub powtórzony klucz\nPrawdopodobnie ponawiasz wykonane CREATE/INSERT; sprawdź stan i wykonuj tylko nowy fragment\n\n\ncurrent transaction is aborted\nWykonaj osobno ROLLBACK, odczytaj i popraw pierwszy błąd\n\n\nTabela nie pojawia się w drzewie\nRefresh na Tables po udanym CREATE\n\n\n\nPo lab 1 zachowaj plik dab_odtworzenie.sql i działającą bazę po odtworzeniu. Na kolejnych laboratoriach pracujesz na tych samych sześciu tabelach.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Laboratorium PostgreSQL: projekt bazy „Dąb”"
@@ -1573,155 +1562,155 @@
   {
     "objectID": "cwiczenia/postgresql/lab2.html",
     "href": "cwiczenia/postgresql/lab2.html",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "",
     "text": "Plan laboratoriów · Lab 1 · Lab 3",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#plan-90-minut",
     "href": "cwiczenia/postgresql/lab2.html#plan-90-minut",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Plan — 90 minut",
-    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nModel: kurs, edycja i zapis\n\n\n15–30\nUczestnicy i prowadzący\n\n\n30–55\nEdycje, zapisy i klucze obce\n\n\n55–65\nWprowadzenie danych i kontrole\n\n\n65–80\nUPDATE, DELETE, transakcja i próby błędów\n\n\n80–90\nOmówienie projektu i ustne zaliczenie\n\n\n\nKontynuuj w swojej bazie z lab 1. W dab istnieją już rooms (2 wiersze) i courses (4). Nie wykonuj ponownie ich CREATE ani INSERT. Dopisuj nowe fragmenty do lab2.sql w Notatniku i wysyłaj je kolejno do Query Tool.",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–10\nKontrola danych odtworzonych w lab 1\n\n\n10–35\nSELECT, aliasy, warunki i sortowanie\n\n\n35–50\nNULL, DISTINCT i przedziały czasu\n\n\n50–70\nINSERT, UPDATE, DELETE i ROLLBACK\n\n\n70–85\nCztery próby ograniczeń\n\n\n85–90\nOmówienie i ustne zaliczenie\n\n\n\nW swojej bazie z lab 1 masz już wszystkie 6 tabel schematu dab i dane po odtworzeniu z pliku. Nie wykonuj ponownie CREATE ani początkowych INSERT. Jeśli nie ma schematu po próbie DROP, dokończ odtworzenie z zadania 1.9. Odpowiedzi zapisuj w Notatniku jako lab2.sql. Pokazujesz wyniki na stanowisku, nie oddajesz plików ani sprawozdania.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.1-co-reprezentuje-zapis",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.1-co-reprezentuje-zapis",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.1 — Co reprezentuje zapis?",
-    "text": "Zadanie 2.1 — Co reprezentuje zapis?\nObejrzyj diagram i kontrakt. Kierownik chce zaplanować edycję bez zgłoszeń i zachować rezygnację uczestnika. Wskaż klucze i odczytaj związki w obie strony. Odpowiedz:\n\nDlaczego kurs i konkretna edycja to dwa obiekty?\nDlaczego status należy do zapisu, a nie do osoby?\nCzy edycja może istnieć bez zapisów? Czy osoba może istnieć bez zgłoszeń?\nDlaczego pojemność sali i limit edycji to dwa fakty?",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.1-sprawdź-punkt-startowy-i-model",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.1-sprawdź-punkt-startowy-i-model",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.1 — Sprawdź punkt startowy i model",
+    "text": "Zadanie 2.1 — Sprawdź punkt startowy i model\nPowtórz zapytanie kontrolne z lab 1. Powinno być: participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8.\nNa diagramie wyjaśnij, dlaczego kurs i edycja są osobnymi tabelami, status należy do zapisu, a jedna osoba może mieć różne statusy na różnych edycjach. Wskaż parę kolumn stanowiącą PK zapisu.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.2-osoby-i-brakujące-dane",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.2-osoby-i-brakujące-dane",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.2 — Osoby i brakujące dane",
-    "text": "Zadanie 2.2 — Osoby i brakujące dane\nWpisz i wykonaj dwie definicje:\nCREATE TABLE dab.participants (\n    participant_id text PRIMARY KEY,\n    name text NOT NULL,\n    email text UNIQUE\n);\n\nCREATE TABLE dab.instructors (\n    instructor_id text PRIMARY KEY,\n    name text NOT NULL\n);\nNastępnie wprowadź dane:\nINSERT INTO dab.participants VALUES\n('U1','Ada','ada@example.test'), ('U2','Bartek',NULL),\n('U3','Celina','celina@example.test'), ('U4','Dawid',NULL),\n('U5','Ewa','ewa@example.test'), ('U6','Filip','filip@example.test');\n\nINSERT INTO dab.instructors VALUES ('I1','Igor'),('I2','Hanna'),('I3','Jan');\nKontrola: 6 osób i 3 prowadzących. Kolejność VALUES odpowiada tu kolejności kolumn w definicji. Dla samodzielnego kodu warto jawnie wypisać nazwy kolumn. Email może być NULL; pozostałe kolumny tego kontraktu są wymagane. Domyślne UNIQUE w PostgreSQL dopuszcza wiele NULL, lecz nie powtórzony adres.\nWpisz i wykonaj:\nSELECT participant_id, name\nFROM dab.participants\nWHERE email IS NULL\nORDER BY participant_id;\nKontrola: U2 i U4. Zamień warunek na email = NULL i porównaj wynik. WHERE zachowuje prawdę, a porównanie z NULL daje wynik nieznany. Wyświetl wszystkich z coalesce(email, 'brak adresu') AS contact.",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.2-wybierz-kolumny-i-oblicz-wynik",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.2-wybierz-kolumny-i-oblicz-wynik",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.2 — Wybierz kolumny i oblicz wynik",
+    "text": "Zadanie 2.2 — Wybierz kolumny i oblicz wynik\nWykonaj kolejno:\nSELECT * FROM dab.courses;\n\nSELECT course_id, name, fee,\n       round(fee * 1.10, 2) AS increased_fee,\n       round(fee / hours, 2) AS fee_per_hour\nFROM dab.courses\nORDER BY course_id;\nKontrola: 4 wiersze; dla K1 increased_fee = 330.00. Oryginalna cena nadal wynosi 300.00. AS nadaje nazwę kolumnie wyniku; SELECT nie aktualizuje tabeli. Dzielenie fee typu numeric zachowuje część ułamkową.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.3-edycja-wskazuje-kurs-salę-i-prowadzącego",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.3-edycja-wskazuje-kurs-salę-i-prowadzącego",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.3 — Edycja wskazuje kurs, salę i prowadzącego",
-    "text": "Zadanie 2.3 — Edycja wskazuje kurs, salę i prowadzącego\nWpisz i wykonaj:\nCREATE TABLE dab.editions (\n    edition_id text PRIMARY KEY,\n    course_id text NOT NULL REFERENCES dab.courses(course_id),\n    room_id text NOT NULL REFERENCES dab.rooms(room_id),\n    instructor_id text NOT NULL REFERENCES dab.instructors(instructor_id),\n    starts_at timestamp NOT NULL,\n    ends_at timestamp NOT NULL,\n    seat_limit integer NOT NULL CHECK (seat_limit &gt; 0),\n    CHECK (ends_at &gt; starts_at)\n);\nOdśwież Tables, obejrzyj Columns i Constraints. Wyjaśnij, do czego odnoszą się trzy FK. Na tym etapie tabela jest pusta. Dlaczego sale, kursy i prowadzących utworzyliśmy wcześniej? CHECK końca względem początku porównuje dwie wartości tego samego wiersza; nie kontroluje innych terminów ani pojemności sali.",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.3-warunki-i-nawiasy",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.3-warunki-i-nawiasy",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.3 — Warunki i nawiasy",
+    "text": "Zadanie 2.3 — Warunki i nawiasy\nNapisz po jednym zapytaniu:\n\nKursy z ceną od 250 do 500 włącznie i programem co najmniej 6 godzin. Użyj BETWEEN i AND. Kontrola: K1 i K2.\nKursy K1 lub K3 o cenie poniżej 250. Użyj nawiasów przy OR. Kontrola: K3. Bez nawiasów warunek może dać również K1, bo AND wiąże silniej.\nKursy o identyfikatorze należącym do ('K1', 'K3'), używając IN.\nNazwa zawierająca sql, używając ILIKE i '%sql%'. Kontrola: K1 mimo wielkich liter SQL. Porównaj z LIKE.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.4-wprowadź-sześć-edycji",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.4-wprowadź-sześć-edycji",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.4 — Wprowadź sześć edycji",
-    "text": "Zadanie 2.4 — Wprowadź sześć edycji\nWpisz poniższy INSERT i wykonaj raz. Każdy nawias po VALUES opisuje jedną edycję:\nINSERT INTO dab.editions VALUES\n('E1','K1','S1','I1','2027-02-01 08:00','2027-02-01 10:00',2),\n('E2','K1','S2','I2','2027-02-01 10:00','2027-02-01 12:00',4),\n('E3','K2','S2','I2','2027-02-01 12:00','2027-02-01 14:00',4),\n('E4','K2','S2','I1','2027-02-02 08:00','2027-02-02 10:00',4),\n('E5','K3','S1','I2','2027-02-02 10:00','2027-02-02 12:00',2),\n('E6','K3','S2','I1','2027-02-02 12:00','2027-02-02 14:00',4);\nKontrola: SELECT * FROM dab.editions ORDER BY edition_id; daje 6 wierszy. E1 i E2 odnoszą się do K1, lecz opisują różne terminy. Wybierz edycje z 1 lutego 2027:\nSELECT edition_id, starts_at, ends_at, ends_at - starts_at AS duration\nFROM dab.editions\nWHERE starts_at &gt;= TIMESTAMP '2027-02-01 00:00'\n  AND starts_at &lt;  TIMESTAMP '2027-02-02 00:00'\nORDER BY starts_at, edition_id;\nKontrola: E1–E3. Jednolity timestamp pozwala wykonywać porównania i odejmowanie czasu. Daty ćwiczeniowe są stałe; nie sprawdzamy, czy termin jest „w przyszłości”.",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.4-sortowanie-limit-i-distinct",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.4-sortowanie-limit-i-distinct",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.4 — Sortowanie, LIMIT i DISTINCT",
+    "text": "Zadanie 2.4 — Sortowanie, LIMIT i DISTINCT\nSELECT course_id, name, fee\nFROM dab.courses\nWHERE fee &gt;= 300\nORDER BY fee DESC, course_id\nLIMIT 2;\nKontrola: K4 i K2. Bez ORDER BY nie definiujesz, które wiersze są pierwsze; drugi klucz ustala kolejność przy remisie.\nNastępnie wypisz course_id z dab.editions, z ORDER BY, najpierw bez DISTINCT, potem z nim. Kontrola: 6 wierszy, potem 3 różne kursy. Oferta ma 4 kursy: brak edycji K4 nie oznacza braku tego kursu w tabeli courses.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.5-zapis-jako-osobna-relacja",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.5-zapis-jako-osobna-relacja",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.5 — Zapis jako osobna relacja",
-    "text": "Zadanie 2.5 — Zapis jako osobna relacja\nWpisz i wykonaj:\nCREATE TABLE dab.enrollments (\n    participant_id text NOT NULL REFERENCES dab.participants(participant_id),\n    edition_id text NOT NULL REFERENCES dab.editions(edition_id),\n    status text NOT NULL CHECK (status IN ('confirmed', 'cancelled')),\n    PRIMARY KEY (participant_id, edition_id)\n);\nKlucz jest parą osoba–edycja. Nie oznacza osobnej unikalności każdej kolumny. Ta sama osoba może mieć wiele edycji, a edycja wiele osób. Nie dodajemy ON DELETE CASCADE: usuwanie osoby nie ma automatycznie kasować historii zgłoszeń.\nWprowadź zapisy:\nINSERT INTO dab.enrollments VALUES\n('U1','E1','confirmed'),('U2','E1','confirmed'),\n('U3','E2','confirmed'),('U2','E2','cancelled'),\n('U4','E3','cancelled'),('U1','E4','confirmed'),\n('U4','E4','confirmed'),('U5','E5','confirmed');\nKontrola: 8 zapisów; U2 ma confirmed na E1 i cancelled na E2. Dlaczego jeden status w tabeli participants nie odtworzyłby tych faktów?",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.5-null-i-wartość-zastępcza",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.5-null-i-wartość-zastępcza",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.5 — NULL i wartość zastępcza",
+    "text": "Zadanie 2.5 — NULL i wartość zastępcza\nSELECT participant_id, name\nFROM dab.participants\nWHERE email IS NULL\nORDER BY participant_id;\nKontrola: U2 i U4. Zamień warunek na email = NULL i porównaj wynik: porównanie daje wynik nieznany, a WHERE zachowuje tylko prawdę.\nWyświetl wszystkich uczestników z coalesce(email, 'brak adresu') AS contact. Pusty napis i NULL to różne wartości. Domyślne UNIQUE w naszej definicji PostgreSQL dopuszcza wiele NULL, lecz nie powtórzony adres email.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.6-sprawdź-stan-przed-dalszymi-ćwiczeniami",
-    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.6-sprawdź-stan-przed-dalszymi-ćwiczeniami",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Zadanie 2.6 — Sprawdź stan przed dalszymi ćwiczeniami",
-    "text": "Zadanie 2.6 — Sprawdź stan przed dalszymi ćwiczeniami\nSELECT status, count(*) AS enrollment_count\nFROM dab.enrollments\nGROUP BY status\nORDER BY status;\nKontrola: cancelled = 2, confirmed = 6. GROUP BY policzyliśmy tu dla dwóch statusów; w lab 3 rozbudujemy ten mechanizm. W całej bazie powinno być: 6 uczestników, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów.",
+    "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.6-przedział-czasu",
+    "href": "cwiczenia/postgresql/lab2.html#zadanie-2.6-przedział-czasu",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Zadanie 2.6 — Przedział czasu",
+    "text": "Zadanie 2.6 — Przedział czasu\nSELECT edition_id, starts_at, ends_at, ends_at - starts_at AS duration\nFROM dab.editions\nWHERE starts_at &gt;= TIMESTAMP '2027-02-01 00:00'\n  AND starts_at &lt;  TIMESTAMP '2027-02-02 00:00'\nORDER BY starts_at, edition_id;\nKontrola: E1–E3, każde spotkanie trwa 2 godziny. Górna granica jest otwarta: nie pomijamy końcowych sekund dnia przez wpisanie godziny 23:59. Daty są stałym zestawem dydaktycznym; nie wymagamy, by termin był „w przyszłości”.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.7-update-wewnątrz-transakcji",
     "href": "cwiczenia/postgresql/lab2.html#zadanie-2.7-update-wewnątrz-transakcji",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Zadanie 2.7 — UPDATE wewnątrz transakcji",
     "text": "Zadanie 2.7 — UPDATE wewnątrz transakcji\nWykonuj poniższe polecenia kolejno, obserwując wyniki:\nBEGIN;\n\nSELECT * FROM dab.enrollments\nWHERE participant_id = 'U2' AND edition_id = 'E1';\n\nUPDATE dab.enrollments\nSET status = 'cancelled'\nWHERE participant_id = 'U2' AND edition_id = 'E1'\nRETURNING *;\n\nSELECT * FROM dab.enrollments\nWHERE participant_id = 'U2'\nORDER BY edition_id;\n\nROLLBACK;\nKontrola: UPDATE zmienia jeden rekord. W środku transakcji oba zapisy U2 są cancelled. Po ROLLBACK E1 znów confirmed, E2 nadal cancelled. Dlaczego WHERE tylko po participant_id oznacza inny zakres zmiany? Zapis pliku w Notatniku nie zatwierdza transakcji.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.8-delete-usuwa-fakt-zgłoszenia",
     "href": "cwiczenia/postgresql/lab2.html#zadanie-2.8-delete-usuwa-fakt-zgłoszenia",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Zadanie 2.8 — DELETE usuwa fakt zgłoszenia",
     "text": "Zadanie 2.8 — DELETE usuwa fakt zgłoszenia\nBEGIN;\nDELETE FROM dab.enrollments\nWHERE participant_id = 'U2' AND edition_id = 'E2'\nRETURNING *;\nSELECT * FROM dab.participants WHERE participant_id = 'U2';\nROLLBACK;\nKontrola: w środku nie ma jednego zgłoszenia, ale osoba U2 istnieje. Po wycofaniu zapis wraca. Rezygnację zapisujemy przez UPDATE statusu; DELETE usuwałby fakt zgłoszenia, który chcemy zachować.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#zadanie-2.9-cztery-osobne-próby-błędów",
     "href": "cwiczenia/postgresql/lab2.html#zadanie-2.9-cztery-osobne-próby-błędów",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Zadanie 2.9 — Cztery osobne próby błędów",
     "text": "Zadanie 2.9 — Cztery osobne próby błędów\nDla każdego INSERT osobno wykonaj BEGIN, testowany INSERT, odczytaj Messages, a potem wykonaj osobno ROLLBACK. Nie wysyłaj czterech prób naraz: pierwszy błąd przerywa jawną transakcję. Na końcu nadal ma być 6 edycji i 8 zapisów.\n\n\n\n\n\n\n\n\nPróba\nINSERT do wykonania osobno\nOczekiwanie\n\n\n\n\nNieznana osoba\nINSERT INTO dab.enrollments VALUES ('U99','E6','confirmed');\nBłąd FK\n\n\nDrugi raz ta sama para\nINSERT INTO dab.enrollments VALUES ('U1','E1','confirmed');\nBłąd PK\n\n\nNieznany status\nINSERT INTO dab.enrollments VALUES ('U6','E6','unknown');\nBłąd CHECK\n\n\nLimit 0\nINSERT INTO dab.editions VALUES ('E7','K1','S1','I1','2027-02-03 08:00','2027-02-03 10:00',0);\nBłąd CHECK",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
-    "objectID": "cwiczenia/postgresql/lab2.html#dodatkowe-samodzielny-insert-i-uzasadnienie-podziału",
-    "href": "cwiczenia/postgresql/lab2.html#dodatkowe-samodzielny-insert-i-uzasadnienie-podziału",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
-    "section": "Dodatkowe — samodzielny INSERT i uzasadnienie podziału",
-    "text": "Dodatkowe — samodzielny INSERT i uzasadnienie podziału\nW BEGIN…ROLLBACK dodaj U7 o imieniu Gaja, a następnie jej confirmed zapis na E6. Odczytaj oba rekordy i wycofaj. Dlaczego INSERT osoby ma być pierwszy?\nZapisz zależności participant_id → name,email, course_id → name,fee,hours i room_id → name,capacity. Gdzie zmienisz nazwę kursu K1, aby zmiana dotyczyła wszystkich jego edycji? W tabeli płaskiej nazwa byłaby powielona przy zgłoszeniach; nasze tabele zachowują fakt w jednym miejscu. W lab 3 odtworzysz związek przez JOIN.",
+    "objectID": "cwiczenia/postgresql/lab2.html#dodatkowe-dodanie-danych-i-klasyfikacja",
+    "href": "cwiczenia/postgresql/lab2.html#dodatkowe-dodanie-danych-i-klasyfikacja",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
+    "section": "Dodatkowe — dodanie danych i klasyfikacja",
+    "text": "Dodatkowe — dodanie danych i klasyfikacja\nW BEGIN…ROLLBACK dodaj U7 o imieniu Gaja, a następnie jej confirmed zapis na E6. Odczytaj oba rekordy i wycofaj. Dlaczego INSERT osoby ma być pierwszy?\nDodaj do raportu oferty:\nCASE WHEN fee &gt;= 400 THEN 'premium' ELSE 'standard' END AS price_group\nKontrola: K2 i K4 należą do premium. Porównaj także upper(name) i length(name). Wyrażenie w SELECT tworzy wartość wyniku, nie nową kolumnę przechowywaną w tabeli.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#kontrola-przed-zaliczeniem",
     "href": "cwiczenia/postgresql/lab2.html#kontrola-przed-zaliczeniem",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Kontrola przed zaliczeniem",
-    "text": "Kontrola przed zaliczeniem\nPokaż sześć tabel, poprawne liczby rekordów, jeden FK i klucz złożony zapisu. Wyjaśnij wynik jednej odmowy i różnicę UPDATE/DELETE. Wszystkie próbne zmiany mają być wycofane. Zachowaj bazę i lab2.sql do kolejnych zajęć; niczego nie oddajesz. Baza nadal nie blokuje automatycznie przekroczenia liczby miejsc ani kolizji sali i prowadzącego — te reguły sprawdzimy osobno.",
+    "text": "Kontrola przed zaliczeniem\nPokaż jeden samodzielny filtr, wynik IS NULL, jedną próbę odmowy i kontrolowaną zmianę danych. Wyjaśnij różnicę UPDATE/DELETE. Wszystkie próbne zmiany mają być wycofane, a dane 6 / 3 / 2 / 4 / 6 / 8 pozostają punktem startowym lab 3. Zachowaj bazę i lab2.sql; niczego nie oddajesz. Nie podmieniaj pliku odtworzeniowego z lab 1 notatkami zawierającymi celowe błędy.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {
     "objectID": "cwiczenia/postgresql/lab2.html#potwierdzenie-zaliczenia-laboratorium",
     "href": "cwiczenia/postgresql/lab2.html#potwierdzenie-zaliczenia-laboratorium",
-    "title": "Lab 2: od oferty do relacji, zapisów i ograniczeń",
+    "title": "Lab 2: SELECT, zmiany danych i kontrola integralności",
     "section": "Potwierdzenie zaliczenia laboratorium",
     "text": "Potwierdzenie zaliczenia laboratorium\nPokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrany fragment SQL. Nie oddajesz plików ani sprawozdania. Po ustnym zaliczeniu całego laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa oraz oświadczenie, że prowadzący zaliczył to laboratorium. Potwierdzasz całość, nie osobne zadania.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe lab 2.\nProwadzący zaliczył lab 2 — zapisz potwierdzenie\n\nWłącz JavaScript, aby wysłać potwierdzenie.",
     "crumbs": [
       "Laboratorium PostgreSQL",
-      "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+      "Lab 2: SELECT, zmiany danych i kontrola integralności"
     ]
   },
   {

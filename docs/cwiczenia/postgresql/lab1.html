@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Lab 1: pgAdmin, własna baza i pierwsze zapytania – Projektowanie Relacyjnych Baz Danych</title>
+<title>Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL – Projektowanie Relacyjnych Baz Danych</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab1.html">Lab 1: pgAdmin, własna baza i pierwsze zapytania</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab1.html">Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
@@ -174,13 +174,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/lab1.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Lab 1: pgAdmin, własna baza i pierwsze zapytania</span></a>
+ <span class="menu-text">Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/lab2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Lab 2: od oferty do relacji, zapisów i ograniczeń</span></a>
+ <span class="menu-text">Lab 2: SELECT, zmiany danych i kontrola integralności</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -258,17 +258,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#plan-90-minut" id="toc-plan-90-minut" class="nav-link active" data-scroll-target="#plan-90-minut">Plan — 90 minut</a></li>
-  <li><a href="#zadanie-1.1-połącz-się-i-utwórz-własną-bazę" id="toc-zadanie-1.1-połącz-się-i-utwórz-własną-bazę" class="nav-link" data-scroll-target="#zadanie-1.1-połącz-się-i-utwórz-własną-bazę">Zadanie 1.1 — Połącz się i utwórz własną bazę</a></li>
-  <li><a href="#zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql" id="toc-zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql" class="nav-link" data-scroll-target="#zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql">Zadanie 1.2 — Notatnik i pierwsze wykonanie SQL</a></li>
-  <li><a href="#zadanie-1.3-utwórz-schemat" id="toc-zadanie-1.3-utwórz-schemat" class="nav-link" data-scroll-target="#zadanie-1.3-utwórz-schemat">Zadanie 1.3 — Utwórz schemat</a></li>
-  <li><a href="#zadanie-1.4-pierwsza-tabela-sala" id="toc-zadanie-1.4-pierwsza-tabela-sala" class="nav-link" data-scroll-target="#zadanie-1.4-pierwsza-tabela-sala">Zadanie 1.4 — Pierwsza tabela: sala</a></li>
-  <li><a href="#zadanie-1.5-wprowadź-sale" id="toc-zadanie-1.5-wprowadź-sale" class="nav-link" data-scroll-target="#zadanie-1.5-wprowadź-sale">Zadanie 1.5 — Wprowadź sale</a></li>
-  <li><a href="#zadanie-1.6-druga-tabela-oferta-kursów" id="toc-zadanie-1.6-druga-tabela-oferta-kursów" class="nav-link" data-scroll-target="#zadanie-1.6-druga-tabela-oferta-kursów">Zadanie 1.6 — Druga tabela: oferta kursów</a></li>
-  <li><a href="#zadanie-1.7-baza-ma-również-odmawiać" id="toc-zadanie-1.7-baza-ma-również-odmawiać" class="nav-link" data-scroll-target="#zadanie-1.7-baza-ma-również-odmawiać">Zadanie 1.7 — Baza ma również odmawiać</a></li>
-  <li><a href="#zadanie-1.8-od-tabeli-do-odpowiedzi" id="toc-zadanie-1.8-od-tabeli-do-odpowiedzi" class="nav-link" data-scroll-target="#zadanie-1.8-od-tabeli-do-odpowiedzi">Zadanie 1.8 — Od tabeli do odpowiedzi</a></li>
-  <li><a href="#zadanie-1.9-wyrażenie-i-alias" id="toc-zadanie-1.9-wyrażenie-i-alias" class="nav-link" data-scroll-target="#zadanie-1.9-wyrażenie-i-alias">Zadanie 1.9 — Wyrażenie i alias</a></li>
-  <li><a href="#zadanie-1.10-samodzielne-filtry" id="toc-zadanie-1.10-samodzielne-filtry" class="nav-link" data-scroll-target="#zadanie-1.10-samodzielne-filtry">Zadanie 1.10 — Samodzielne filtry</a></li>
-  <li><a href="#dodatkowe-klasyfikacja-i-powtórzenie-nazw" id="toc-dodatkowe-klasyfikacja-i-powtórzenie-nazw" class="nav-link" data-scroll-target="#dodatkowe-klasyfikacja-i-powtórzenie-nazw">Dodatkowe — klasyfikacja i powtórzenie nazw</a></li>
+  <li><a href="#ile-tabel-ma-powstać" id="toc-ile-tabel-ma-powstać" class="nav-link" data-scroll-target="#ile-tabel-ma-powstać">Ile tabel ma powstać?</a></li>
+  <li><a href="#zadanie-1.1-wybierz-własną-bazę" id="toc-zadanie-1.1-wybierz-własną-bazę" class="nav-link" data-scroll-target="#zadanie-1.1-wybierz-własną-bazę">Zadanie 1.1 — Wybierz własną bazę</a></li>
+  <li><a href="#zadanie-1.2-przygotuj-plik-roboczy" id="toc-zadanie-1.2-przygotuj-plik-roboczy" class="nav-link" data-scroll-target="#zadanie-1.2-przygotuj-plik-roboczy">Zadanie 1.2 — Przygotuj plik roboczy</a></li>
+  <li><a href="#zadanie-1.3-utwórz-schemat-projektu" id="toc-zadanie-1.3-utwórz-schemat-projektu" class="nav-link" data-scroll-target="#zadanie-1.3-utwórz-schemat-projektu">Zadanie 1.3 — Utwórz schemat projektu</a></li>
+  <li><a href="#zadanie-1.4-cztery-tabele-niezależnych-obiektów" id="toc-zadanie-1.4-cztery-tabele-niezależnych-obiektów" class="nav-link" data-scroll-target="#zadanie-1.4-cztery-tabele-niezależnych-obiektów">Zadanie 1.4 — Cztery tabele niezależnych obiektów</a></li>
+  <li><a href="#zadanie-1.5-piąta-tabela-edycje-kursów" id="toc-zadanie-1.5-piąta-tabela-edycje-kursów" class="nav-link" data-scroll-target="#zadanie-1.5-piąta-tabela-edycje-kursów">Zadanie 1.5 — Piąta tabela: edycje kursów</a></li>
+  <li><a href="#zadanie-1.6-szósta-tabela-zapisy" id="toc-zadanie-1.6-szósta-tabela-zapisy" class="nav-link" data-scroll-target="#zadanie-1.6-szósta-tabela-zapisy">Zadanie 1.6 — Szósta tabela: zapisy</a></li>
+  <li><a href="#zadanie-1.7-dodaj-dane-w-kolejności-zależności" id="toc-zadanie-1.7-dodaj-dane-w-kolejności-zależności" class="nav-link" data-scroll-target="#zadanie-1.7-dodaj-dane-w-kolejności-zależności">Zadanie 1.7 — Dodaj dane w kolejności zależności</a></li>
+  <li><a href="#zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy" id="toc-zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy" class="nav-link" data-scroll-target="#zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy">Zadanie 1.8 — Zapisz kompletny skrypt odtworzeniowy</a></li>
+  <li><a href="#zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku" id="toc-zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku" class="nav-link" data-scroll-target="#zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku">Zadanie 1.9 — Usuń schemat i odzyskaj dane z własnego pliku</a></li>
   <li><a href="#kontrola-przed-zaliczeniem" id="toc-kontrola-przed-zaliczeniem" class="nav-link" data-scroll-target="#kontrola-przed-zaliczeniem">Kontrola przed zaliczeniem</a></li>
   <li><a href="#potwierdzenie-zaliczenia-laboratorium" id="toc-potwierdzenie-zaliczenia-laboratorium" class="nav-link" data-scroll-target="#potwierdzenie-zaliczenia-laboratorium">Potwierdzenie zaliczenia laboratorium</a></li>
   </ul>
@@ -277,9 +276,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab1.html">Lab 1: pgAdmin, własna baza i pierwsze zapytania</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/index.html">Laboratorium PostgreSQL</a></li><li class="breadcrumb-item"><a href="../../cwiczenia/postgresql/lab1.html">Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Lab 1: pgAdmin, własna baza i pierwsze zapytania</h1>
+<h1 class="title">Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL</h1>
 </div>
 
 
@@ -308,151 +307,300 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>0–30</td>
-<td>pgAdmin, dwa hasła, własna baza, Query Tool i Notatnik</td>
+<td>0–10</td>
+<td>Własna baza, diagram i ustalenie sześciu tabel</td>
 </tr>
 <tr class="even">
-<td>30–45</td>
-<td>Schemat i dwie pierwsze tabele</td>
+<td>10–35</td>
+<td>Schemat dab i definicje tabel</td>
 </tr>
 <tr class="odd">
-<td>45–60</td>
-<td>Ręczne wprowadzenie danych i sprawdzenie ograniczenia</td>
+<td>35–55</td>
+<td>Dodawanie danych i kontrola stanu</td>
 </tr>
 <tr class="even">
-<td>60–80</td>
-<td>SELECT, filtrowanie, sortowanie i obliczenia</td>
+<td>55–70</td>
+<td>Złożenie i zapis własnego skryptu odtworzeniowego</td>
 </tr>
 <tr class="odd">
-<td>80–90</td>
-<td>Pokazanie wyników i ustne zaliczenie</td>
+<td>70–85</td>
+<td>Usunięcie schematu i odtworzenie z pliku</td>
+</tr>
+<tr class="even">
+<td>85–90</td>
+<td>Porównanie wyników i ustne zaliczenie</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Historia:</strong> budujesz bazę ośrodka „Dąb”. Zaczynasz od sal i oferty kursów. Dzisiaj nie ma jeszcze edycji ani zapisów. W lab 2 połączysz te obiekty z konkretnymi terminami i uczestnikami.</p>
-<p>Nie importujesz gotowej bazy. <strong>Wpisuj i wykonuj kolejne krótkie fragmenty</strong>. Po każdym sprawdzaj wynik. Własny SQL zapisuj w Notatniku w pliku <code>lab1.sql</code>. Nic nie oddajesz; wyniki pokazujesz prowadzącemu na stanowisku.</p>
+<p><strong>Cel:</strong> przejść od <a href="../../cwiczenia/postgresql/index.html#kontrakt-projektu">diagramu ośrodka „Dąb”</a> do sześciu tabel z danymi. Następnie zapisać własny kod SQL, usunąć utworzony schemat i odzyskać jego strukturę oraz dane z tego pliku.</p>
 </section>
-<section id="zadanie-1.1-połącz-się-i-utwórz-własną-bazę" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.1-połącz-się-i-utwórz-własną-bazę">Zadanie 1.1 — Połącz się i utwórz własną bazę</h2>
-<ol type="1">
-<li>Uruchom pgAdmin. Jeżeli pojawi się <strong>Master Password</strong>, wpisz <strong><code>postgres</code></strong>.</li>
-<li>Połącz się z lokalnym serwerem PostgreSQL, podając hasło otrzymane od prowadzącego.</li>
-<li>Kliknij prawym przyciskiem <strong>Databases → Create → Database</strong>.</li>
-<li>Utwórz własną bazę, np. <code>prba_kowalski_j</code>. Zastąp nazwisko i inicjał własnymi; używaj małych liter, bez spacji i polskich znaków.</li>
-<li>Przed Save zajrzyj do zakładki SQL i odszukaj <code>CREATE DATABASE</code>.</li>
-<li>Otwórz Query Tool <strong>z menu swojej nowej bazy</strong> i wykonaj:</li>
-</ol>
+<section id="ile-tabel-ma-powstać" class="level2">
+<h2 class="anchored" data-anchor-id="ile-tabel-ma-powstać">Ile tabel ma powstać?</h2>
+<p>W schemacie <strong>dab mają być dokładnie 6 tabel</strong>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tabela</th>
+<th>Co oznacza wiersz?</th>
+<th style="text-align: right;">Wiersze po wprowadzeniu danych</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>participants</td>
+<td>Uczestnik</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>instructors</td>
+<td>Prowadzący</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>rooms</td>
+<td>Sala</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>courses</td>
+<td>Kurs w ofercie</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>editions</td>
+<td>Konkretny termin kursu</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>enrollments</td>
+<td>Zapis osoby na edycję</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table>
+<p>Jeśli wykonałeś wprowadzenie, masz również <strong>intro.courses</strong>. To osobna tabela ćwiczeniowa: <strong>1 tabela w intro + 6 tabel w dab = 7 własnych tabel</strong> w tej bazie, o ile nie tworzyłeś innych. Tabel systemowych nie wliczamy. Nie łącz obu tabel courses: prefiks schematu odróżnia przykład z wprowadzenia od projektu.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../../assets/labs/model.svg" class="img-fluid figure-img" alt="Uczestnicy, prowadzący, sale, kursy, edycje i zapisy: sześć tabel modelu Dąb."></p>
+<figcaption>Sześć tabel projektu, które utworzysz w schemacie dab.</figcaption>
+</figure>
+</div>
+<p>Pracujecie w parach, ale każdy zachowuje własny plik. Niczego nie oddajecie; wyniki i odtworzenie pokazujecie prowadzącemu na stanowisku.</p>
+</section>
+<section id="zadanie-1.1-wybierz-własną-bazę" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.1-wybierz-własną-bazę">Zadanie 1.1 — Wybierz własną bazę</h2>
+<p>Jeśli utworzyłeś już bazę podczas wprowadzenia, <strong>korzystaj z niej dalej</strong>. Jeśli nie: połącz się z serwerem i wybierz <code>Databases → Create → Database</code>. Nadaj własną nazwę, np. <code>prba_kowalski_j</code>. Otwórz Query Tool z menu tej bazy. Dane połączenia i rozróżnienie haseł opisuje <a href="../../cwiczenia/postgresql/pgadmin.html#wlasna-baza">wprowadzenie</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> current_database() <span class="kw">AS</span> database_name,</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>       current_user <span class="kw">AS</span> database_user;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> nazwa jest Twoja, a nie <code>postgres</code>; użytkownik na stanowisku to <code>postgres</code>. Hasło główne pgAdmin i hasło serwera służą do innych czynności. Szczegóły okien są we <a href="../../cwiczenia/postgresql/pgadmin.html">wprowadzeniu</a>.</p>
+<p><strong>Kontrola:</strong> database_name to Twoja baza, a nie administracyjna postgres. Wszystkie dalsze polecenia wykonujesz właśnie tutaj.</p>
 </section>
-<section id="zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.2-notatnik-i-pierwsze-wykonanie-sql">Zadanie 1.2 — Notatnik i pierwsze wykonanie SQL</h2>
-<p>Otwórz Notatnik z menu Start. Wpisz:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'Dąb'</span> <span class="kw">AS</span> project, <span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span> <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Zaznacz tekst przez <strong>Ctrl+A</strong>, skopiuj przez <strong>Ctrl+C</strong> i wklej przez <strong>Ctrl+V</strong> do pustego Query Tool swojej bazy. Zaznacz to polecenie i kliknij <strong>Execute script</strong>. Odczytaj <strong>Data Output</strong>: jeden wiersz, <code>Dąb</code> i <code>5</code>. Zapisz notatnik jako <code>lab1.sql</code>, typ <strong>Wszystkie pliki</strong>, kodowanie <strong>UTF-8</strong>.</p>
-<p>Przy kolejnych zadaniach <strong>dopisuj</strong> SQL w Notatniku i kopiuj tylko nowy fragment. Nie wykonuj ponownie całego pliku zawierającego wykonane już CREATE lub INSERT. Zapisanie pliku nie wykonuje SQL, a wykonanie SQL nie zapisuje pliku.</p>
+<section id="zadanie-1.2-przygotuj-plik-roboczy" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.2-przygotuj-plik-roboczy">Zadanie 1.2 — Przygotuj plik roboczy</h2>
+<p>Otwórz Notatnik. Zapisz pusty plik <strong>lab1.sql</strong> w swoim folderze Dokumenty → PRBA, wybierając typ Wszystkie pliki i kodowanie UTF-8. Sprawdź, czy plik nie nazywa się lab1.sql.txt.</p>
+<p>Dopisuj do niego kod zadań 1.3–1.7. Po każdym kroku kopiuj <strong>tylko nowy fragment</strong> do Query Tool i wykonuj go. CREATE oraz INSERT wykonujemy po jednym razie; SELECT można powtarzać. Włącz Auto commit na pasku Query Tool.</p>
 </section>
-<section id="zadanie-1.3-utwórz-schemat" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.3-utwórz-schemat">Zadanie 1.3 — Utwórz schemat</h2>
-<p>Wpisz i wykonaj <strong>raz</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">SCHEMA</span> dab;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Odśwież <code>Schemas</code> w swojej bazie. <strong>Kontrola:</strong> widzisz <code>dab</code>; nie ma w nim jeszcze naszych tabel. Schemat jest przestrzenią nazw w bazie, nie nową bazą. Jeżeli <code>dab</code> już istnieje, obejrzyj jego zawartość i zgłoś to prowadzącemu. Nie usuwaj istniejącej pracy.</p>
+<section id="zadanie-1.3-utwórz-schemat-projektu" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.3-utwórz-schemat-projektu">Zadanie 1.3 — Utwórz schemat projektu</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">SCHEMA</span> <span class="cf">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> dab;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Odśwież Schemas w swojej bazie. <strong>Kontrola:</strong> widzisz dab, na początku bez naszych tabel. Poprawna składnia to <strong>IF NOT EXISTS</strong>, czyli „jeśli nie istnieje”. Dotyczy ona tylko tworzenia schematu. Nie usuwa tabel, nie wczytuje danych ani nie sprawia, że późniejsze INSERT można wykonywać wielokrotnie. Jeżeli w dab są już tabele z wcześniejszej pracy, zgłoś to prowadzącemu przed ponawianiem CREATE. W tym kroku niczego nie kasujemy.</p>
 </section>
-<section id="zadanie-1.4-pierwsza-tabela-sala" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.4-pierwsza-tabela-sala">Zadanie 1.4 — Pierwsza tabela: sala</h2>
-<p>Najpierw ustal: jeden wiersz oznacza jedną salę, a nie jedne zajęcia w sali. Wpisz i wykonaj:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.rooms (</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    room_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    capacity <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (capacity <span class="op">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>W pgAdmin odśwież <code>dab → Tables</code>, rozwiń <code>rooms → Columns</code> i <code>Constraints</code>. Wykonaj <code>SELECT * FROM dab.rooms;</code>.</p>
-<p><strong>Kontrola:</strong> tabela istnieje, ale wynik ma <strong>0 wierszy</strong>. Definicja tabeli i jej aktualne dane to dwie różne rzeczy. PK identyfikuje salę; nazwa nie jest kluczem. NOT NULL wymaga wartości, a CHECK ogranicza dopuszczalną pojemność.</p>
+<section id="zadanie-1.4-cztery-tabele-niezależnych-obiektów" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.4-cztery-tabele-niezależnych-obiektów">Zadanie 1.4 — Cztery tabele niezależnych obiektów</h2>
+<p>Najpierw tworzymy uczestników, prowadzących, sale i ofertę kursów. Każdy wiersz opisuje jeden obiekt; identyfikator jest jego kluczem, a nie imieniem lub nazwą. Wpisuj i wykonuj poniższe definicje kolejno.</p>
+<section id="uczestnicy" class="level3">
+<h3 class="anchored" data-anchor-id="uczestnicy">Uczestnicy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.participants (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    participant_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    email text <span class="kw">UNIQUE</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Email może być NULL. Domyślne UNIQUE w PostgreSQL dopuszcza wiele NULL, lecz wyklucza powtórzenie konkretnego adresu.</p>
 </section>
-<section id="zadanie-1.5-wprowadź-sale" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.5-wprowadź-sale">Zadanie 1.5 — Wprowadź sale</h2>
-<p>Wpisz osobno i wykonaj:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.rooms (room_id, name, capacity)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'S1'</span>, <span class="st">'Brzoza'</span>, <span class="dv">2</span>);</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.rooms (room_id, name, capacity)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'S2'</span>, <span class="st">'Sosna'</span>, <span class="dv">4</span>);</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> room_id, name, capacity</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.rooms</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> room_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> dwa wiersze, pojemności 2 i 4. Apostrofy wyznaczają tekst; liczby wpisujemy bez apostrofów. Dlaczego identyfikatory S1/S2 są typu text?</p>
+<section id="prowadzący" class="level3">
+<h3 class="anchored" data-anchor-id="prowadzący">Prowadzący</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.instructors (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    instructor_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="zadanie-1.6-druga-tabela-oferta-kursów" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.6-druga-tabela-oferta-kursów">Zadanie 1.6 — Druga tabela: oferta kursów</h2>
-<p>Kurs jest pozycją oferty. Termin jego realizacji dojdzie dopiero w lab 2. Wpisz i wykonaj:</p>
+<section id="sale" class="level3">
+<h3 class="anchored" data-anchor-id="sale">Sale</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.rooms (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    room_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    capacity <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (capacity <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>NOT NULL wymaga wartości; CHECK sprawdza dodatnią pojemność. CHECK nie zastępuje NOT NULL, ponieważ warunek o wyniku nieznanym nie jest naruszeniem CHECK.</p>
+</section>
+<section id="kursy" class="level3">
+<h3 class="anchored" data-anchor-id="kursy">Kursy</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.courses (</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    course_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    name text <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    fee <span class="dt">numeric</span>(<span class="dv">8</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (fee <span class="op">&gt;=</span> <span class="dv">0</span>),</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    hours <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (hours <span class="op">&gt;</span> <span class="dv">0</span>)</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Potem wpisz dane, wskazując nazwy kolumn:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.courses (course_id, name, fee, hours)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K1'</span>, <span class="st">'SQL od podstaw'</span>, <span class="dv">300</span>, <span class="dv">6</span>),</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K2'</span>, <span class="st">'Modelowanie baz'</span>, <span class="dv">450</span>, <span class="dv">8</span>),</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K3'</span>, <span class="st">'Pierwsza pomoc'</span>, <span class="dv">200</span>, <span class="dv">4</span>),</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">'K4'</span>, <span class="st">'Cyberbezpieczeństwo'</span>, <span class="dv">600</span>, <span class="dv">10</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> <code>SELECT * FROM dab.courses ORDER BY course_id;</code> daje cztery kursy. Kwoty zapisujemy z kropką dziesiętną. <code>numeric(8,2)</code> przechowuje liczbę z dwoma miejscami po przecinku, a nie przybliżenie typu floating point.</p>
+<p>Kurs to pozycja oferty. Termin kursu będzie w osobnej tabeli editions. Cena numeric(8,2) ma dwa miejsca po przecinku, hours opisuje długość programu.</p>
+<p><strong>Kontrola:</strong> odśwież dab → Tables. Masz <strong>4 tabele</strong>, jeszcze bez danych. Obejrzyj Columns i Constraints jednej z nich. <code>SELECT * FROM dab.rooms;</code> pokazuje istniejącą tabelę z zerem wierszy: utworzenie struktury nie dodaje danych.</p>
 </section>
-<section id="zadanie-1.7-baza-ma-również-odmawiać" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.7-baza-ma-również-odmawiać">Zadanie 1.7 — Baza ma również odmawiać</h2>
-<p>Przewidź, co się stanie, i wykonaj <strong>tylko to jedno polecenie</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.rooms (room_id, name, capacity)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'S3'</span>, <span class="st">'Test'</span>, <span class="dv">0</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>W <strong>Messages</strong> odszukaj informację o CHECK. Sprawdź ponownie tabelę sal: pozostały dwa poprawne wiersze. Na pasku Query Tool ma być włączone Auto commit. Jeśli wcześniej otworzyłeś transakcję lub widzisz <code>current transaction is aborted</code>, wykonaj osobno <code>ROLLBACK;</code>. Nie kopiuj błędnego INSERT do kolejnego wykonania.</p>
 </section>
-<section id="zadanie-1.8-od-tabeli-do-odpowiedzi" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.8-od-tabeli-do-odpowiedzi">Zadanie 1.8 — Od tabeli do odpowiedzi</h2>
-<p>Wykonuj kolejno i porównuj wyniki:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> dab.courses;</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> fee <span class="kw">DESC</span>, course_id;</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> fee <span class="op">&gt;=</span> <span class="dv">300</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> fee <span class="kw">DESC</span>, course_id</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">2</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> ostatnie zapytanie daje K4 i K2. SELECT wybiera kolumny, WHERE wybiera wiersze, ORDER BY ustala kolejność, LIMIT ogranicza wynik. Bez ORDER BY nie deklarujesz, które wiersze są „pierwsze”.</p>
+<section id="zadanie-1.5-piąta-tabela-edycje-kursów" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.5-piąta-tabela-edycje-kursów">Zadanie 1.5 — Piąta tabela: edycje kursów</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.editions (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    edition_id text <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    course_id text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> dab.courses(course_id),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    room_id text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> dab.rooms(room_id),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    instructor_id text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> dab.instructors(instructor_id),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    starts_at <span class="dt">timestamp</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ends_at <span class="dt">timestamp</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    seat_limit <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (seat_limit <span class="op">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">CHECK</span> (ends_at <span class="op">&gt;</span> starts_at)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Wskaż trzy FK na diagramie. Każda edycja odnosi się do istniejącego kursu, sali i prowadzącego; dlatego ich tabele utworzyliśmy wcześniej. CHECK czasu porównuje początek i koniec jednego wiersza. Nie kontroluje kolizji z innymi edycjami ani pojemności sali. <strong>Kontrola: masz 5 tabel w dab.</strong></p>
 </section>
-<section id="zadanie-1.9-wyrażenie-i-alias" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.9-wyrażenie-i-alias">Zadanie 1.9 — Wyrażenie i alias</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee,</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(fee <span class="op">*</span> <span class="fl">1.10</span>, <span class="dv">2</span>) <span class="kw">AS</span> increased_fee,</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(fee <span class="op">/</span> hours, <span class="dv">2</span>) <span class="kw">AS</span> fee_per_hour</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.courses</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Kontrola:</strong> dla K1 <code>increased_fee</code> wynosi 330.00. Oryginalne fee nadal 300.00. AS nadaje nazwę kolumnie wyniku; SELECT nie aktualizuje ceny w tabeli. <code>hours</code> jest liczbą godzin programu, a nie pojemnością sali.</p>
+<section id="zadanie-1.6-szósta-tabela-zapisy" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.6-szósta-tabela-zapisy">Zadanie 1.6 — Szósta tabela: zapisy</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> dab.enrollments (</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    participant_id text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> dab.participants(participant_id),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    edition_id text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> dab.editions(edition_id),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    status text <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="st">'confirmed'</span>, <span class="st">'cancelled'</span>)),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (participant_id, edition_id)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>PK jest <strong>parą osoba–edycja</strong>. Nie wymusza osobnej unikalności każdej kolumny: osoba może mieć wiele edycji, a edycja wiele osób. Status należy do tego związku. Nie dodajemy ON DELETE CASCADE: usuwanie osoby nie ma automatycznie usuwać historii.</p>
+<p>Wykonaj zapytanie kontrolne:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> table_name</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> information_schema.<span class="kw">tables</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> table_schema <span class="op">=</span> <span class="st">'dab'</span> <span class="kw">AND</span> table_type <span class="op">=</span> <span class="st">'BASE TABLE'</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> table_name;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola: dokładnie 6 nazw tabel</strong> — courses, editions, enrollments, instructors, participants, rooms. Tabela intro.courses nie należy do tego wyniku, bo filtr dotyczy tylko dab. To wszystkie tabele z diagramu; nie kończymy na dwóch ani trzech.</p>
 </section>
-<section id="zadanie-1.10-samodzielne-filtry" class="level2">
-<h2 class="anchored" data-anchor-id="zadanie-1.10-samodzielne-filtry">Zadanie 1.10 — Samodzielne filtry</h2>
-<p>Napisz po jednym zapytaniu:</p>
+<section id="zadanie-1.7-dodaj-dane-w-kolejności-zależności" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.7-dodaj-dane-w-kolejności-zależności">Zadanie 1.7 — Dodaj dane w kolejności zależności</h2>
+<p>Najpierw wypełnij cztery tabele obiektów, potem edycje i na końcu zapisy. Każdy INSERT wykonaj raz. Nazwy kolumn wskazują znaczenie kolejnych wartości.</p>
+<section id="uczestnicy-1" class="level3">
+<h3 class="anchored" data-anchor-id="uczestnicy-1">Uczestnicy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.participants (participant_id, name, email)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U1'</span>,<span class="st">'Ada'</span>,<span class="st">'ada@example.test'</span>), (<span class="st">'U2'</span>,<span class="st">'Bartek'</span>,<span class="kw">NULL</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U3'</span>,<span class="st">'Celina'</span>,<span class="st">'celina@example.test'</span>), (<span class="st">'U4'</span>,<span class="st">'Dawid'</span>,<span class="kw">NULL</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U5'</span>,<span class="st">'Ewa'</span>,<span class="st">'ewa@example.test'</span>), (<span class="st">'U6'</span>,<span class="st">'Filip'</span>,<span class="st">'filip@example.test'</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="prowadzący-1" class="level3">
+<h3 class="anchored" data-anchor-id="prowadzący-1">Prowadzący</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.instructors (instructor_id, name)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'I1'</span>,<span class="st">'Igor'</span>),(<span class="st">'I2'</span>,<span class="st">'Hanna'</span>),(<span class="st">'I3'</span>,<span class="st">'Jan'</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="sale-1" class="level3">
+<h3 class="anchored" data-anchor-id="sale-1">Sale</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.rooms (room_id, name, capacity)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">'S1'</span>,<span class="st">'Brzoza'</span>,<span class="dv">2</span>),(<span class="st">'S2'</span>,<span class="st">'Sosna'</span>,<span class="dv">4</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="kursy-1" class="level3">
+<h3 class="anchored" data-anchor-id="kursy-1">Kursy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.courses (course_id, name, fee, hours)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>(<span class="st">'K1'</span>,<span class="st">'SQL od podstaw'</span>,<span class="dv">300</span>,<span class="dv">6</span>), (<span class="st">'K2'</span>,<span class="st">'Modelowanie baz'</span>,<span class="dv">450</span>,<span class="dv">8</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>(<span class="st">'K3'</span>,<span class="st">'Pierwsza pomoc'</span>,<span class="dv">200</span>,<span class="dv">4</span>), (<span class="st">'K4'</span>,<span class="st">'Cyberbezpieczeństwo'</span>,<span class="dv">600</span>,<span class="dv">10</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="edycje" class="level3">
+<h3 class="anchored" data-anchor-id="edycje">Edycje</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.editions (edition_id, course_id, room_id, instructor_id, starts_at, ends_at, seat_limit)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E1'</span>,<span class="st">'K1'</span>,<span class="st">'S1'</span>,<span class="st">'I1'</span>,<span class="st">'2027-02-01 08:00'</span>,<span class="st">'2027-02-01 10:00'</span>,<span class="dv">2</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E2'</span>,<span class="st">'K1'</span>,<span class="st">'S2'</span>,<span class="st">'I2'</span>,<span class="st">'2027-02-01 10:00'</span>,<span class="st">'2027-02-01 12:00'</span>,<span class="dv">4</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E3'</span>,<span class="st">'K2'</span>,<span class="st">'S2'</span>,<span class="st">'I2'</span>,<span class="st">'2027-02-01 12:00'</span>,<span class="st">'2027-02-01 14:00'</span>,<span class="dv">4</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E4'</span>,<span class="st">'K2'</span>,<span class="st">'S2'</span>,<span class="st">'I1'</span>,<span class="st">'2027-02-02 08:00'</span>,<span class="st">'2027-02-02 10:00'</span>,<span class="dv">4</span>),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E5'</span>,<span class="st">'K3'</span>,<span class="st">'S1'</span>,<span class="st">'I2'</span>,<span class="st">'2027-02-02 10:00'</span>,<span class="st">'2027-02-02 12:00'</span>,<span class="dv">2</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>(<span class="st">'E6'</span>,<span class="st">'K3'</span>,<span class="st">'S2'</span>,<span class="st">'I1'</span>,<span class="st">'2027-02-02 12:00'</span>,<span class="st">'2027-02-02 14:00'</span>,<span class="dv">4</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="zapisy" class="level3">
+<h3 class="anchored" data-anchor-id="zapisy">Zapisy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> dab.enrollments (participant_id, edition_id, status)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U1'</span>,<span class="st">'E1'</span>,<span class="st">'confirmed'</span>),(<span class="st">'U2'</span>,<span class="st">'E1'</span>,<span class="st">'confirmed'</span>),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U3'</span>,<span class="st">'E2'</span>,<span class="st">'confirmed'</span>),(<span class="st">'U2'</span>,<span class="st">'E2'</span>,<span class="st">'cancelled'</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U4'</span>,<span class="st">'E3'</span>,<span class="st">'cancelled'</span>),(<span class="st">'U1'</span>,<span class="st">'E4'</span>,<span class="st">'confirmed'</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>(<span class="st">'U4'</span>,<span class="st">'E4'</span>,<span class="st">'confirmed'</span>),(<span class="st">'U5'</span>,<span class="st">'E5'</span>,<span class="st">'confirmed'</span>);</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>U2 ma confirmed na E1, ale cancelled na E2. E6 nie ma zapisów, a E3 ma tylko zapis anulowany. Te fakty będą potrzebne do raportów na kolejnych laboratoriach.</p>
+<p>Wykonaj kontrolę liczby rekordów; szczegóły agregacji omówimy później:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'participants'</span> <span class="kw">AS</span> table_name, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> row_count <span class="kw">FROM</span> dab.participants</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span> <span class="kw">SELECT</span> <span class="st">'instructors'</span>, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> dab.instructors</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span> <span class="kw">SELECT</span> <span class="st">'rooms'</span>, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> dab.rooms</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span> <span class="kw">SELECT</span> <span class="st">'courses'</span>, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> dab.courses</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span> <span class="kw">SELECT</span> <span class="st">'editions'</span>, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> dab.editions</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span> <span class="kw">SELECT</span> <span class="st">'enrollments'</span>, <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> dab.enrollments;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> participants 6, instructors 3, rooms 2, courses 4, editions 6, enrollments 8. Jeśli wynik się nie zgadza, znajdź pierwszy błąd w Messages; nie naprawiaj go ponawianiem wszystkich INSERT.</p>
+</section>
+</section>
+<section id="zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.8-zapisz-kompletny-skrypt-odtworzeniowy">Zadanie 1.8 — Zapisz kompletny skrypt odtworzeniowy</h2>
+<p>Z własnego poprawnie wykonanego kodu złóż w Notatniku osobny plik <strong>dab_odtworzenie.sql</strong>. Ma zawierać, w tej kolejności:</p>
 <ol type="1">
-<li>Kursy z ceną od 250 do 500 włącznie i programem co najmniej 6 godzin. Użyj BETWEEN i AND. <strong>Kontrola:</strong> K1, K2.</li>
-<li>Kursy K1 lub K3 o cenie poniżej 250. Użyj nawiasów przy OR. <strong>Kontrola:</strong> K3; bez nawiasów warunek może dać również K1.</li>
-<li>Kursy o identyfikatorze należącym do <code>('K1', 'K3')</code>, używając IN.</li>
-<li>Nazwa zawierająca <code>sql</code>, używając ILIKE i wzorca <code>'%sql%'</code>. <strong>Kontrola:</strong> K1 mimo wielkich liter w nazwie.</li>
+<li>BEGIN i CREATE SCHEMA IF NOT EXISTS dab.</li>
+<li>Sześć pełnych CREATE TABLE z zadań 1.4–1.6, z kluczami i ograniczeniami.</li>
+<li>Sześć INSERT z zadania 1.7, z wszystkimi wierszami.</li>
+<li>COMMIT. Po nim możesz umieścić zapytanie kontrolne z liczbami rekordów.</li>
 </ol>
+<p>Szkielet poniżej <strong>uzupełnij własnymi definicjami i danymi</strong>; dwa komentarze wskazują miejsca wklejenia kodu, a nie gotową zawartość pliku:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">SCHEMA</span> <span class="cf">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> dab;</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- Paste the six complete CREATE TABLE statements from tasks 1.4–1.6 here.</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- Paste the six complete INSERT statements from task 1.7 here.</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="kw">COMMIT</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>W BEGIN…COMMIT cała budowa jest jedną transakcją. Błąd przed COMMIT wymaga osobnego ROLLBACK; po poprawieniu błędu możesz ponowić cały skrypt w pustym dab. Plik nie ma zawierać DROP, celowych błędów ani próbnych UPDATE i DELETE.</p>
+<p>Zapisz go jako Wszystkie pliki, UTF-8. Otwórz zapisany plik ponownie w Notatniku i sprawdź z drugą osobą, czy są w nim <strong>6 CREATE TABLE oraz 6 INSERT</strong>. To jest warunek rozpoczęcia zadania 1.9. Zachowaj też oryginalny lab1.sql.</p>
+<p>Plik odtwarza <strong>stan zapisany w jego INSERT</strong>. Późniejsze zmiany niezapisane w tym kodzie nie zostaną odzyskane. To ręczny skrypt odtworzeniowy SQL; automatyczny eksport bieżącego stanu bazy jest osobnym sposobem tworzenia kopii.</p>
+<p>Baza o Twojej nazwie pozostaje utworzona. <strong>CREATE DATABASE nie dopisujemy do tego pliku:</strong> Query Tool działa już na wybranej bazie, a CREATE DATABASE nie może być częścią tej transakcji. Przy odtwarzaniu na innym stanowisku najpierw utworzysz pustą bazę, potem wykonasz w niej zapisany skrypt.</p>
 </section>
-<section id="dodatkowe-klasyfikacja-i-powtórzenie-nazw" class="level2">
-<h2 class="anchored" data-anchor-id="dodatkowe-klasyfikacja-i-powtórzenie-nazw">Dodatkowe — klasyfikacja i powtórzenie nazw</h2>
-<p>Dodaj do SELECT:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">CASE</span> <span class="cf">WHEN</span> fee <span class="op">&gt;=</span> <span class="dv">400</span> <span class="cf">THEN</span> <span class="st">'premium'</span> <span class="cf">ELSE</span> <span class="st">'standard'</span> <span class="cf">END</span> <span class="kw">AS</span> price_group</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>K2 i K4 należą do premium. Porównaj LIKE z ILIKE. Sprawdź też <code>upper(name)</code> i <code>length(name)</code>; funkcje obliczają wynik, nie zmieniają danych.</p>
+<section id="zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku" class="level2">
+<h2 class="anchored" data-anchor-id="zadanie-1.9-usuń-schemat-i-odzyskaj-dane-z-własnego-pliku">Zadanie 1.9 — Usuń schemat i odzyskaj dane z własnego pliku</h2>
+<section id="a.-sprawdź-miejsce-pracy-i-gotowy-plik" class="level3">
+<h3 class="anchored" data-anchor-id="a.-sprawdź-miejsce-pracy-i-gotowy-plik">A. Sprawdź miejsce pracy i gotowy plik</h3>
+<p>W nowej karcie Query Tool swojej bazy wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> current_database();</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sprawdź własną nazwę i otwarty w Notatniku kompletny dab_odtworzenie.sql. Polecenia usuwające wykonasz <strong>wyłącznie w swojej bazie laboratoryjnej</strong>, w tej osobnej karcie. Nie dodawaj ich do pliku odtworzeniowego.</p>
+</section>
+<section id="b.-zobacz-dlaczego-samo-drop-schema-nie-wystarczy" class="level3">
+<h3 class="anchored" data-anchor-id="b.-zobacz-dlaczego-samo-drop-schema-nie-wystarczy">B. Zobacz, dlaczego samo DROP SCHEMA nie wystarczy</h3>
+<p>Wykonaj tylko to polecenie:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">DROP</span> <span class="kw">SCHEMA</span> dab;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Oczekiwanie:</strong> PostgreSQL odmawia, ponieważ schemat zawiera obiekty. Domyślnie DROP SCHEMA działa jak RESTRICT. Odczytaj Messages; jeśli połączenie jest w przerwanej jawnej transakcji, wykonaj osobno ROLLBACK.</p>
+</section>
+<section id="c.-usuń-własny-schemat-razem-z-tabelami" class="level3">
+<h3 class="anchored" data-anchor-id="c.-usuń-własny-schemat-razem-z-tabelami">C. Usuń własny schemat razem z tabelami</h3>
+<p>Po potwierdzeniu punktu A wykonaj:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">DROP</span> <span class="kw">SCHEMA</span> dab <span class="kw">CASCADE</span>;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>CASCADE usuwa schemat i zależne od niego obiekty: w tym ćwiczeniu sześć tabel, ich ograniczenia i dane. Może usunąć także zależne obiekty w innych schematach, np. widok czytający te tabele. Dlatego używamy go tylko na swoim schemacie ćwiczeniowym, przed dalszymi labami. Baza nadal istnieje; osobny schemat intro nie ma zależności od dab i pozostaje.</p>
+<p>Odśwież Schemas. Następnie wykonaj kontrolę z zadania 1.6:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> table_name</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> information_schema.<span class="kw">tables</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> table_schema <span class="op">=</span> <span class="st">'dab'</span> <span class="kw">AND</span> table_type <span class="op">=</span> <span class="st">'BASE TABLE'</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> table_name;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Kontrola:</strong> 0 wierszy. <code>SELECT * FROM dab.courses;</code> zgłosi teraz brak tabeli. Jeśli masz intro.courses, sprawdź, że jego dwa rekordy nadal są dostępne.</p>
+</section>
+<section id="d.-wczytaj-plik-i-wykonaj-odtworzenie" class="level3">
+<h3 class="anchored" data-anchor-id="d.-wczytaj-plik-i-wykonaj-odtworzenie">D. Wczytaj plik i wykonaj odtworzenie</h3>
+<ol type="1">
+<li>Na swojej bazie otwórz <strong>nową kartę Query Tool</strong>.</li>
+<li>Wybierz <strong>Open File</strong> i wskaż zapisany dab_odtworzenie.sql. Możesz też otworzyć plik w Notatniku, nacisnąć Ctrl+A, Ctrl+C i wkleić całość do pustego Query Tool.</li>
+<li>Sprawdź początek BEGIN i koniec COMMIT oraz sześć CREATE TABLE i sześć INSERT.</li>
+<li>Wykonaj <strong>cały plik przez Execute script</strong>, bez zaznaczenia pojedynczego fragmentu.</li>
+<li>Sprawdź Messages i odśwież Schemas → dab → Tables.</li>
+<li>Powtórz kontrolę sześciu tabel z 1.6 i kontrolę liczby rekordów z 1.7.</li>
+</ol>
+<p><strong>Sukces:</strong> wróciło 6 tabel i rekordy 6 / 3 / 2 / 4 / 6 / 8 według tabeli na początku instrukcji. Sprawdź także dwa konkretne fakty:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> participant_id, edition_id, status</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dab.enrollments</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> participant_id <span class="op">=</span> <span class="st">'U2'</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> edition_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p>U2–E1 jest confirmed, a U2–E2 cancelled — odzyskaliśmy również znaczenie danych, a nie tylko istnienie pustych tabel. Nie wykonuj pliku odtworzeniowego drugi raz na już odtworzonych tabelach. IF NOT EXISTS przy schemacie nie pomija CREATE TABLE ani ponownego wstawiania tych samych kluczy.</p>
+</section>
 </section>
 <section id="kontrola-przed-zaliczeniem" class="level2">
 <h2 class="anchored" data-anchor-id="kontrola-przed-zaliczeniem">Kontrola przed zaliczeniem</h2>
-<p>Pokaż <strong>własną bazę</strong>, schemat dab, dwie sale i cztery kursy oraz wykonanie jednego samodzielnego filtra. Wyjaśnij różnicę między utworzeniem tabeli, wstawieniem danych i odczytem. Zachowaj lab1.sql do dalszej pracy, niczego nie oddajesz. Nie usuwaj bazy: w lab 2 rozbudujesz właśnie tę strukturę.</p>
+<p>Pokaż schemat dab z sześcioma tabelami, plik odtworzeniowy i poprawne dane po usunięciu oraz odzyskaniu schematu. Wyjaśnij różnicę między DROP SCHEMA bez CASCADE i z CASCADE oraz wskaż, które instrukcje przywróciły strukturę, a które rekordy. Niczego nie oddajesz; zapisany plik zachowaj. Kończysz z <strong>odtworzoną</strong>, działającą bazą — będzie punktem startowym lab 2.</p>
 </section>
 <section id="potwierdzenie-zaliczenia-laboratorium" class="level2">
 <h2 class="anchored" data-anchor-id="potwierdzenie-zaliczenia-laboratorium">Potwierdzenie zaliczenia laboratorium</h2>

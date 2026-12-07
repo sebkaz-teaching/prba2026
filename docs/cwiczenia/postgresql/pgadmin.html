@@ -174,13 +174,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/lab1.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Lab 1: pgAdmin, własna baza i pierwsze zapytania</span></a>
+ <span class="menu-text">Lab 1: sześć tabel projektu i odtworzenie bazy z pliku SQL</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../cwiczenia/postgresql/lab2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Lab 2: od oferty do relacji, zapisów i ograniczeń</span></a>
+ <span class="menu-text">Lab 2: SELECT, zmiany danych i kontrola integralności</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -463,7 +463,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="notatnik-query-tool-wykonanie-sql" class="level2">
 <h2 class="anchored" data-anchor-id="notatnik-query-tool-wykonanie-sql">4. Notatnik → Query Tool → wykonanie SQL</h2>
-<p>Bazę budujesz kolejnymi poleceniami z <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a> i <a href="../../cwiczenia/postgresql/lab2.html">lab 2</a>. Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.</p>
+<p>Właściwą bazę projektu zbudujesz kolejnymi poleceniami z <a href="../../cwiczenia/postgresql/lab1.html">lab 1</a>. Tutaj zaczniesz od małej, niezależnej tabeli do poznania interfejsu. Notatnik jest Twoim zeszytem SQL; Query Tool wysyła wybrany kod do PostgreSQL.</p>
 <section id="pierwszy-zapis-w-notatniku" class="level3">
 <h3 class="anchored" data-anchor-id="pierwszy-zapis-w-notatniku">Pierwszy zapis w Notatniku</h3>
 <ol type="1">
@@ -521,7 +521,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> course_id, name, fee</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> intro.courses</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> course_id;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>courses → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych. W lab 2 dodasz związki między tabelami w docelowym schemacie <code>dab</code>.</p>
+<p>Interfejs i SQL pokazują te same fakty, lecz bez <code>ORDER BY</code> kolejność wierszy nie jest gwarantowana. Rozwiń <code>courses → Columns</code>, a potem <code>Constraints</code>. Odszukaj PK i ograniczenie ceny. Ta tabela nie ma jeszcze kluczy obcych. W lab 1 dodasz związki między tabelami w docelowym schemacie <code>dab</code>.</p>
 </section>
 <section id="rozróżnij-wynik-komunikat-i-błąd" class="level2">
 <h2 class="anchored" data-anchor-id="rozróżnij-wynik-komunikat-i-błąd">6. Rozróżnij wynik, komunikat i błąd</h2>
@@ -592,7 +592,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="sprawdź-strukturę-utworzonej-tabeli" class="level2">
 <h2 class="anchored" data-anchor-id="sprawdź-strukturę-utworzonej-tabeli">9. Sprawdź strukturę utworzonej tabeli</h2>
 <p>W <code>Schemas → intro → Tables → courses</code> obejrzyj <strong>Columns</strong> i <strong>Constraints</strong>. Sprawdź trzy kolumny, klucz główny i warunek ceny. W menu kontekstowym schematu możesz także odszukać <strong>ERD For Schema</strong>, jeśli jest dostępne w danym układzie pgAdmin. Diagram tego przykładu zawiera jedną tabelę, bez powiązań z innymi.</p>
-<p>Po lab 2 powtórz tę czynność dla schematu <code>dab</code>: zobaczysz wtedy sześć tabel z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy z modelem ośrodka „Dąb”.</p>
+<p>Po lab 1 powtórz tę czynność dla schematu <code>dab</code>: zobaczysz wtedy sześć tabel z połączeniami wynikającymi z zadeklarowanych FK. Porównasz diagram z bazy z modelem ośrodka „Dąb”.</p>
 </section>
 <section id="kontrola-po-wprowadzeniu" class="level2">
 <h2 class="anchored" data-anchor-id="kontrola-po-wprowadzeniu">Kontrola po wprowadzeniu</h2>

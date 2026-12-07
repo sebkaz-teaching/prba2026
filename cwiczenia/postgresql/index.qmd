@@ -20,23 +20,24 @@ Samo wysłanie potwierdzenia nie zastępuje zaliczenia przez prowadzącego.
 
 | Laboratorium | Temat | Efekt |
 |---|---|---|
-| [Lab 1. pgAdmin i SELECT](lab1.qmd) | Połączenie, Query Tool, filtrowanie, sortowanie, NULL | Samodzielny odczyt danych |
-| [Lab 2. Projekt i zmiany danych](lab2.qmd) | Model, klucze, DDL, INSERT, UPDATE, DELETE | Sześć powiązanych tabel z ograniczeniami |
+| [Lab 1. Tabele i odtworzenie SQL](lab1.qmd) | Diagram, 6 tabel, INSERT, własny plik SQL, DROP i odtworzenie | Cały schemat dab z danymi odzyskanymi z pliku |
+| [Lab 2. SELECT i zmiany danych](lab2.qmd) | Filtrowanie, sortowanie, NULL, UPDATE, DELETE, ograniczenia | Poprawne zapytania i kontrolowane zmiany danych |
 | [Lab 3. JOIN i grupowanie](lab3.qmd) | Łączenie tabel, COUNT, SUM, GROUP BY, HAVING | Raport uwzględniający zera |
 | [Lab 4. Podzapytania i kontrola projektu](lab4.qmd) | IN, EXISTS, NOT EXISTS, CTE, widok | Sprawdzenie raportów własnej bazy |
 
 ## Jak pracujemy na Windowsie?
 
 Korzystamy z **PostgreSQL i pgAdmin 4 zainstalowanych w sali**. Bazę zbudujesz
-samodzielnie, wykonując kolejne krótkie fragmenty SQL z lab 1 i lab 2.
+samodzielnie, wykonując kolejne krótkie fragmenty SQL w lab 1. Na koniec
+zapiszesz je do pliku, usuniesz własny schemat i odtworzysz go z tego pliku.
 
 1. Uruchom pgAdmin. **Master Password: `postgres`** — jeśli aplikacja o nie zapyta.
 2. Połącz się z lokalnym serwerem, używając hasła podanego przez prowadzącego dla roli `postgres`.
 3. W **Lab 1** samodzielnie utwórz własną bazę, np. `prba_kowalski_j`.
 4. W Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL.
    Kopiuj **nowy fragment** do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.
-5. W tej samej bazie wykonuj kolejne laboratoria. Schemat `dab` i jego tabele
-   powstaną podczas ćwiczeń; nie są przygotowane wcześniej.
+5. W lab 1 tworzysz wszystkie 6 tabel schematu `dab`, dodajesz dane i ćwiczysz
+   ich odtworzenie. W tej samej, odtworzonej bazie wykonujesz lab 2–4.
 
 Szczegóły okien, Notatnika i przenoszenia SQL: [Wprowadzenie do pgAdmin](pgadmin.qmd).
 Zaczynasz od [Lab 1](lab1.qmd). Kolejne CREATE i INSERT wykonujemy po jednym razie;
@@ -75,8 +76,8 @@ mechanizmu: podstawowe klucze obce ich nie sprawdzają.
 ## Dane do ręcznej kontroli
 
 To rozszerzenie małego przykładu z wykładów. Poniższy stan otrzymasz
-**po wykonaniu wszystkich kroków lab 1 i lab 2**. Wcześniej część tabel
-jeszcze nie istnieje — to oczekiwany etap budowy bazy.
+**po zakończeniu lab 1, również po odtworzeniu z pliku SQL**. W trakcie budowy
+część tabel jeszcze nie istnieje — to oczekiwany etap ćwiczenia.
 
 | Edycja | Kurs | Limit | Potwierdzone | Anulowane | Wolne |
 |---|---|---:|---:|---:|---:|
@@ -87,7 +88,9 @@ jeszcze nie istnieje — to oczekiwany etap budowy bazy.
 | E5 | K3 Pierwsza pomoc | 2 | 1 | 0 | 1 |
 | E6 | K3 Pierwsza pomoc | 4 | 0 | 0 | 4 |
 
-W bazie jest 6 osób, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów.
+W schemacie `dab` jest 6 tabel: 6 osób, 3 prowadzących, 2 sale, 4 kursy,
+6 edycji i 8 zapisów. Opcjonalna tabela `intro.courses` z wprowadzenia jest
+osobnym przykładem i nie wchodzi do tych sześciu tabel.
 K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
 żadnego zgłoszenia. Te przypadki rozróżniają poprawne i pozornie poprawne raporty.
 
@@ -96,7 +99,7 @@ K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
 - Wszystkie tabele tworzymy we własnej bazie, w schemacie `dab`. Zawsze podawaj prefiks schematu.
 - Zapisuj zapytanie, przewidywany wynik i wynik rzeczywisty pod numerem zadania.
 - Modyfikacje ćwiczymy w `BEGIN; ... ROLLBACK;`. Po błędzie wykonaj osobno `ROLLBACK;`.
-- Nie usuwaj bazy ani schematów do ponownego rozpoczęcia pracy. Uzgodnij nową nazwę z prowadzącym.
+- DROP wykonujemy w kontrolowanym zadaniu 1.9, dopiero po zapisaniu pliku odtworzeniowego. Poza tym ćwiczeniem nie usuwaj schematów ani baz do ponownego rozpoczęcia pracy.
 - Utwórz na komputerze folder `Dokumenty\PRBA`. Zapisuj tam własne pliki `lab1.sql`, `lab2.sql`, `lab3.sql` i `lab4.sql`.
 - Zapisanie tekstu SQL nie wykonuje go, a wykonanie SQL nie zapisuje tekstu do pliku.
 
@@ -111,5 +114,5 @@ K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
 | `current transaction is aborted` | Wykonaj osobno ROLLBACK, odczytaj i popraw pierwszy błąd |
 | Tabela nie pojawia się w drzewie | Refresh na Tables po udanym CREATE |
 
-Po zajęciach zapisz własny SQL i zachowaj bazę. Nie usuwaj pracy z poprzedniego
-laboratorium, ponieważ następne zadania ją rozbudowują.
+Po lab 1 zachowaj plik dab_odtworzenie.sql i działającą bazę po odtworzeniu.
+Na kolejnych laboratoriach pracujesz na tych samych sześciu tabelach.

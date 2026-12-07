@@ -1,5 +1,5 @@
 ---
-title: "Lab 2: od oferty do relacji, zapisów i ograniczeń"
+title: "Lab 2: SELECT, zmiany danych i kontrola integralności"
 lang: pl
 ---
 
@@ -9,62 +9,76 @@ lang: pl
 
 | Czas | Praca |
 |---|---|
-| 0–15 | Model: kurs, edycja i zapis |
-| 15–30 | Uczestnicy i prowadzący |
-| 30–55 | Edycje, zapisy i klucze obce |
-| 55–65 | Wprowadzenie danych i kontrole |
-| 65–80 | UPDATE, DELETE, transakcja i próby błędów |
-| 80–90 | Omówienie projektu i ustne zaliczenie |
+| 0–10 | Kontrola danych odtworzonych w lab 1 |
+| 10–35 | SELECT, aliasy, warunki i sortowanie |
+| 35–50 | NULL, DISTINCT i przedziały czasu |
+| 50–70 | INSERT, UPDATE, DELETE i ROLLBACK |
+| 70–85 | Cztery próby ograniczeń |
+| 85–90 | Omówienie i ustne zaliczenie |
 
-Kontynuuj w **swojej bazie z lab 1**. W dab istnieją już rooms (2 wiersze)
-i courses (4). Nie wykonuj ponownie ich CREATE ani INSERT.
-Dopisuj nowe fragmenty do `lab2.sql` w Notatniku i wysyłaj je kolejno do Query Tool.
+W **swojej bazie z lab 1** masz już wszystkie **6 tabel schematu dab** i dane
+po odtworzeniu z pliku. **Nie wykonuj ponownie CREATE ani początkowych INSERT.**
+Jeśli nie ma schematu po próbie DROP, dokończ odtworzenie z zadania 1.9.
+Odpowiedzi zapisuj w Notatniku jako lab2.sql. Pokazujesz wyniki na stanowisku,
+nie oddajesz plików ani sprawozdania.
 
-## Zadanie 2.1 — Co reprezentuje zapis?
+## Zadanie 2.1 — Sprawdź punkt startowy i model
 
-Obejrzyj [diagram i kontrakt](index.qmd#kontrakt-projektu). Kierownik chce
-zaplanować edycję bez zgłoszeń i zachować rezygnację uczestnika.
-Wskaż klucze i odczytaj związki w obie strony. Odpowiedz:
+Powtórz zapytanie kontrolne z lab 1. Powinno być: participants 6, instructors 3,
+rooms 2, courses 4, editions 6, enrollments 8.
 
-- Dlaczego kurs i konkretna edycja to dwa obiekty?
-- Dlaczego status należy do zapisu, a nie do osoby?
-- Czy edycja może istnieć bez zapisów? Czy osoba może istnieć bez zgłoszeń?
-- Dlaczego pojemność sali i limit edycji to dwa fakty?
+Na [diagramie](index.qmd#kontrakt-projektu) wyjaśnij, dlaczego kurs i edycja są
+osobnymi tabelami, status należy do zapisu, a jedna osoba może mieć różne statusy
+na różnych edycjach. Wskaż parę kolumn stanowiącą PK zapisu.
 
-## Zadanie 2.2 — Osoby i brakujące dane
+## Zadanie 2.2 — Wybierz kolumny i oblicz wynik
 
-Wpisz i wykonaj dwie definicje:
-
-```sql
-CREATE TABLE dab.participants (
-    participant_id text PRIMARY KEY,
-    name text NOT NULL,
-    email text UNIQUE
-);
-
-CREATE TABLE dab.instructors (
-    instructor_id text PRIMARY KEY,
-    name text NOT NULL
-);
-```
-
-Następnie wprowadź dane:
+Wykonaj kolejno:
 
 ```sql
-INSERT INTO dab.participants VALUES
-('U1','Ada','ada@example.test'), ('U2','Bartek',NULL),
-('U3','Celina','celina@example.test'), ('U4','Dawid',NULL),
-('U5','Ewa','ewa@example.test'), ('U6','Filip','filip@example.test');
+SELECT * FROM dab.courses;
 
-INSERT INTO dab.instructors VALUES ('I1','Igor'),('I2','Hanna'),('I3','Jan');
+SELECT course_id, name, fee,
+       round(fee * 1.10, 2) AS increased_fee,
+       round(fee / hours, 2) AS fee_per_hour
+FROM dab.courses
+ORDER BY course_id;
 ```
 
-**Kontrola:** 6 osób i 3 prowadzących. Kolejność VALUES odpowiada tu kolejności
-kolumn w definicji. Dla samodzielnego kodu warto jawnie wypisać nazwy kolumn.
-Email może być NULL; pozostałe kolumny tego kontraktu są wymagane.
-Domyślne UNIQUE w PostgreSQL dopuszcza wiele NULL, lecz nie powtórzony adres.
+**Kontrola:** 4 wiersze; dla K1 increased_fee = 330.00. Oryginalna cena nadal
+wynosi 300.00. AS nadaje nazwę kolumnie wyniku; SELECT nie aktualizuje tabeli.
+Dzielenie fee typu numeric zachowuje część ułamkową.
 
-Wpisz i wykonaj:
+## Zadanie 2.3 — Warunki i nawiasy
+
+Napisz po jednym zapytaniu:
+
+1. Kursy z ceną od 250 do 500 włącznie i programem co najmniej 6 godzin.
+   Użyj BETWEEN i AND. **Kontrola:** K1 i K2.
+2. Kursy K1 lub K3 o cenie poniżej 250. Użyj nawiasów przy OR.
+   **Kontrola:** K3. Bez nawiasów warunek może dać również K1, bo AND wiąże silniej.
+3. Kursy o identyfikatorze należącym do `('K1', 'K3')`, używając IN.
+4. Nazwa zawierająca `sql`, używając ILIKE i `'%sql%'`.
+   **Kontrola:** K1 mimo wielkich liter SQL. Porównaj z LIKE.
+
+## Zadanie 2.4 — Sortowanie, LIMIT i DISTINCT
+
+```sql
+SELECT course_id, name, fee
+FROM dab.courses
+WHERE fee >= 300
+ORDER BY fee DESC, course_id
+LIMIT 2;
+```
+
+**Kontrola:** K4 i K2. Bez ORDER BY nie definiujesz, które wiersze są pierwsze;
+drugi klucz ustala kolejność przy remisie.
+
+Następnie wypisz course_id z dab.editions, z ORDER BY, najpierw bez DISTINCT,
+potem z nim. **Kontrola:** 6 wierszy, potem 3 różne kursy. Oferta ma 4 kursy:
+brak edycji K4 nie oznacza braku tego kursu w tabeli courses.
+
+## Zadanie 2.5 — NULL i wartość zastępcza
 
 ```sql
 SELECT participant_id, name
@@ -73,49 +87,14 @@ WHERE email IS NULL
 ORDER BY participant_id;
 ```
 
-**Kontrola:** U2 i U4. Zamień warunek na `email = NULL` i porównaj wynik.
-WHERE zachowuje prawdę, a porównanie z NULL daje wynik nieznany.
-Wyświetl wszystkich z `coalesce(email, 'brak adresu') AS contact`.
+**Kontrola:** U2 i U4. Zamień warunek na email = NULL i porównaj wynik:
+porównanie daje wynik nieznany, a WHERE zachowuje tylko prawdę.
 
-## Zadanie 2.3 — Edycja wskazuje kurs, salę i prowadzącego
+Wyświetl wszystkich uczestników z `coalesce(email, 'brak adresu') AS contact`.
+Pusty napis i NULL to różne wartości. Domyślne UNIQUE w naszej definicji
+PostgreSQL dopuszcza wiele NULL, lecz nie powtórzony adres email.
 
-Wpisz i wykonaj:
-
-```sql
-CREATE TABLE dab.editions (
-    edition_id text PRIMARY KEY,
-    course_id text NOT NULL REFERENCES dab.courses(course_id),
-    room_id text NOT NULL REFERENCES dab.rooms(room_id),
-    instructor_id text NOT NULL REFERENCES dab.instructors(instructor_id),
-    starts_at timestamp NOT NULL,
-    ends_at timestamp NOT NULL,
-    seat_limit integer NOT NULL CHECK (seat_limit > 0),
-    CHECK (ends_at > starts_at)
-);
-```
-
-Odśwież Tables, obejrzyj Columns i Constraints. Wyjaśnij, do czego odnoszą się
-trzy FK. Na tym etapie tabela jest pusta. Dlaczego sale, kursy i prowadzących
-utworzyliśmy wcześniej? CHECK końca względem początku porównuje dwie wartości
-tego samego wiersza; nie kontroluje innych terminów ani pojemności sali.
-
-## Zadanie 2.4 — Wprowadź sześć edycji
-
-Wpisz poniższy INSERT i wykonaj raz. Każdy nawias po VALUES opisuje jedną edycję:
-
-```sql
-INSERT INTO dab.editions VALUES
-('E1','K1','S1','I1','2027-02-01 08:00','2027-02-01 10:00',2),
-('E2','K1','S2','I2','2027-02-01 10:00','2027-02-01 12:00',4),
-('E3','K2','S2','I2','2027-02-01 12:00','2027-02-01 14:00',4),
-('E4','K2','S2','I1','2027-02-02 08:00','2027-02-02 10:00',4),
-('E5','K3','S1','I2','2027-02-02 10:00','2027-02-02 12:00',2),
-('E6','K3','S2','I1','2027-02-02 12:00','2027-02-02 14:00',4);
-```
-
-**Kontrola:** `SELECT * FROM dab.editions ORDER BY edition_id;` daje 6 wierszy.
-E1 i E2 odnoszą się do K1, lecz opisują różne terminy.
-Wybierz edycje z 1 lutego 2027:
+## Zadanie 2.6 — Przedział czasu
 
 ```sql
 SELECT edition_id, starts_at, ends_at, ends_at - starts_at AS duration
@@ -125,51 +104,9 @@ WHERE starts_at >= TIMESTAMP '2027-02-01 00:00'
 ORDER BY starts_at, edition_id;
 ```
 
-**Kontrola:** E1–E3. Jednolity timestamp pozwala wykonywać porównania i odejmowanie
-czasu. Daty ćwiczeniowe są stałe; nie sprawdzamy, czy termin jest „w przyszłości”.
-
-## Zadanie 2.5 — Zapis jako osobna relacja
-
-Wpisz i wykonaj:
-
-```sql
-CREATE TABLE dab.enrollments (
-    participant_id text NOT NULL REFERENCES dab.participants(participant_id),
-    edition_id text NOT NULL REFERENCES dab.editions(edition_id),
-    status text NOT NULL CHECK (status IN ('confirmed', 'cancelled')),
-    PRIMARY KEY (participant_id, edition_id)
-);
-```
-
-Klucz jest **parą** osoba–edycja. Nie oznacza osobnej unikalności każdej kolumny.
-Ta sama osoba może mieć wiele edycji, a edycja wiele osób. Nie dodajemy
-ON DELETE CASCADE: usuwanie osoby nie ma automatycznie kasować historii zgłoszeń.
-
-Wprowadź zapisy:
-
-```sql
-INSERT INTO dab.enrollments VALUES
-('U1','E1','confirmed'),('U2','E1','confirmed'),
-('U3','E2','confirmed'),('U2','E2','cancelled'),
-('U4','E3','cancelled'),('U1','E4','confirmed'),
-('U4','E4','confirmed'),('U5','E5','confirmed');
-```
-
-**Kontrola:** 8 zapisów; U2 ma confirmed na E1 i cancelled na E2.
-Dlaczego jeden status w tabeli participants nie odtworzyłby tych faktów?
-
-## Zadanie 2.6 — Sprawdź stan przed dalszymi ćwiczeniami
-
-```sql
-SELECT status, count(*) AS enrollment_count
-FROM dab.enrollments
-GROUP BY status
-ORDER BY status;
-```
-
-**Kontrola:** cancelled = 2, confirmed = 6. GROUP BY policzyliśmy tu dla dwóch
-statusów; w lab 3 rozbudujemy ten mechanizm. W całej bazie powinno być:
-6 uczestników, 3 prowadzących, 2 sale, 4 kursy, 6 edycji i 8 zapisów.
+**Kontrola:** E1–E3, każde spotkanie trwa 2 godziny. Górna granica jest otwarta:
+nie pomijamy końcowych sekund dnia przez wpisanie godziny 23:59.
+Daty są stałym zestawem dydaktycznym; nie wymagamy, by termin był „w przyszłości”.
 
 ## Zadanie 2.7 — UPDATE wewnątrz transakcji
 
@@ -226,23 +163,27 @@ przerywa jawną transakcję. Na końcu nadal ma być 6 edycji i 8 zapisów.
 | Nieznany status | `INSERT INTO dab.enrollments VALUES ('U6','E6','unknown');` | Błąd CHECK |
 | Limit 0 | `INSERT INTO dab.editions VALUES ('E7','K1','S1','I1','2027-02-03 08:00','2027-02-03 10:00',0);` | Błąd CHECK |
 
-## Dodatkowe — samodzielny INSERT i uzasadnienie podziału
+## Dodatkowe — dodanie danych i klasyfikacja
 
 W BEGIN...ROLLBACK dodaj U7 o imieniu Gaja, a następnie jej confirmed zapis
 na E6. Odczytaj oba rekordy i wycofaj. Dlaczego INSERT osoby ma być pierwszy?
 
-Zapisz zależności `participant_id → name,email`, `course_id → name,fee,hours`
-i `room_id → name,capacity`. Gdzie zmienisz nazwę kursu K1, aby zmiana dotyczyła
-wszystkich jego edycji? W tabeli płaskiej nazwa byłaby powielona przy zgłoszeniach;
-nasze tabele zachowują fakt w jednym miejscu. W lab 3 odtworzysz związek przez JOIN.
+Dodaj do raportu oferty:
+
+```sql
+CASE WHEN fee >= 400 THEN 'premium' ELSE 'standard' END AS price_group
+```
+
+**Kontrola:** K2 i K4 należą do premium. Porównaj także upper(name) i length(name).
+Wyrażenie w SELECT tworzy wartość wyniku, nie nową kolumnę przechowywaną w tabeli.
 
 ## Kontrola przed zaliczeniem
 
-Pokaż sześć tabel, poprawne liczby rekordów, jeden FK i klucz złożony zapisu.
-Wyjaśnij wynik jednej odmowy i różnicę UPDATE/DELETE. Wszystkie próbne zmiany
-mają być wycofane. Zachowaj bazę i lab2.sql do kolejnych zajęć; niczego nie oddajesz.
-Baza nadal nie blokuje automatycznie przekroczenia liczby miejsc ani kolizji
-sali i prowadzącego — te reguły sprawdzimy osobno.
+Pokaż jeden samodzielny filtr, wynik IS NULL, jedną próbę odmowy i kontrolowaną
+zmianę danych. Wyjaśnij różnicę UPDATE/DELETE. Wszystkie próbne zmiany mają być
+wycofane, a dane 6 / 3 / 2 / 4 / 6 / 8 pozostają punktem startowym lab 3.
+Zachowaj bazę i lab2.sql; niczego nie oddajesz. Nie podmieniaj pliku
+odtworzeniowego z lab 1 notatkami zawierającymi celowe błędy.
 
 ## Potwierdzenie zaliczenia laboratorium
 
