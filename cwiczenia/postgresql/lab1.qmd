@@ -26,7 +26,7 @@ Nic nie oddajesz; wyniki pokazujesz prowadzącemu na stanowisku.
 ## Zadanie 1.1 — Połącz się i utwórz własną bazę
 
 1. Uruchom pgAdmin. Jeżeli pojawi się **Master Password**, wpisz **`postgres`**.
-2. Połącz się z lokalnym serwerem PostgreSQL, podając hasło **`1234`**.
+2. Połącz się z lokalnym serwerem PostgreSQL, podając hasło otrzymane od prowadzącego.
 3. Kliknij prawym przyciskiem **Databases → Create → Database**.
 4. Utwórz własną bazę, np. `prba_kowalski_j`. Zastąp nazwisko i inicjał własnymi;
    używaj małych liter, bez spacji i polskich znaków.

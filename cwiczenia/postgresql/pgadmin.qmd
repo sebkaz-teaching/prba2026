@@ -9,7 +9,7 @@ lang: pl
 
 W menu Start wyszukaj **pgAdmin 4** i uruchom aplikację. Jeżeli pojawi się
 prośba o **Master Password**, wpisz **`postgres`**. Do połączenia z serwerem
-użyj osobnego hasła **`1234`**. **PostgreSQL przechowuje dane i wykonuje SQL;
+użyj hasła podanego przez prowadzącego. **PostgreSQL przechowuje dane i wykonuje SQL;
 pgAdmin jest klientem**, przez który wydajesz polecenia. Zamknięcie aplikacji
 nie usuwa tabel.
 
@@ -24,7 +24,7 @@ z Object Explorer i Query Tool.
 | Okno / pole | Wartość | Do czego służy? |
 |---|---|---|
 | Master Password | `postgres` | Odblokowanie zapisanych haseł w pgAdmin, jeśli aplikacja o nie zapyta |
-| Password przy połączeniu z serwerem | `1234` | Uwierzytelnienie użytkownika PostgreSQL na serwerze |
+| Password przy połączeniu z serwerem | Podaje prowadzący | Uwierzytelnienie użytkownika PostgreSQL na serwerze |
 
 Hasło główne pgAdmin nie jest hasłem serwera. Jeżeli pgAdmin nie pyta o Master
 Password, przejdź do połączenia z serwerem; nie szukaj miejsca do zmiany hasła.
@@ -61,7 +61,7 @@ hasła na stanowisku bez uzgodnienia z prowadzącym.
 
 1. W lewym panelu rozwiń `Servers` i wybierz lokalny serwer PostgreSQL.
    Jeżeli jest rozłączony, kliknij go prawym przyciskiem i wybierz **Connect Server**.
-2. W oknie hasła serwera wpisz **`1234`**. Rozwiń `Databases`.
+2. W oknie hasła serwera wpisz hasło otrzymane od prowadzącego. Rozwiń `Databases`.
 3. Kliknij prawym przyciskiem **Databases → Create → Database**.
 4. W polu **Database** wpisz własną nazwę, np. **`prba_kowalski_j`**:
    prefiks `prba_`, nazwisko i inicjał, małe litery, bez spacji i polskich znaków.
@@ -100,7 +100,7 @@ nazwę wyświetlaną, np. `PostgreSQL — laboratorium`. W `Connection` ustaw:
 | Port | `5432`, chyba że na stanowisku wskazano inny |
 | Maintenance database | `postgres` |
 | Username | `postgres` |
-| Password | `1234` |
+| Password | Podaje prowadzący |
 
 Kliknij Save. Wpis rejestruje połączenie z już zainstalowanym serwerem;
 nie tworzy nowej bazy ćwiczeniowej. Własną bazę utwórz według instrukcji powyżej.

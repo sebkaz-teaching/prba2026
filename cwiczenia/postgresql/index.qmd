@@ -31,7 +31,7 @@ Korzystamy z **PostgreSQL i pgAdmin 4 zainstalowanych w sali**. Bazę zbudujesz
 samodzielnie, wykonując kolejne krótkie fragmenty SQL z lab 1 i lab 2.
 
 1. Uruchom pgAdmin. **Master Password: `postgres`** — jeśli aplikacja o nie zapyta.
-2. Połącz się z lokalnym serwerem, używając hasła **`1234`** dla roli `postgres`.
+2. Połącz się z lokalnym serwerem, używając hasła podanego przez prowadzącego dla roli `postgres`.
 3. W **Lab 1** samodzielnie utwórz własną bazę, np. `prba_kowalski_j`.
 4. W Notatniku wpisuj kod kolejnych zadań i zapisuj go we własnym pliku SQL.
    Kopiuj **nowy fragment** do Query Tool swojej bazy, wykonuj go i sprawdzaj wynik.
@@ -104,7 +104,7 @@ K4 nie ma edycji; U6 nie ma zapisów. E3 ma zgłoszenie anulowane, E6 nie ma
 
 | Objaw | Co sprawdzić |
 |---|---|
-| Brak połączenia | Master Password `postgres` i hasło serwera `1234` to różne pola; sprawdź też usługę PostgreSQL |
+| Brak połączenia | Hasło główne pgAdmin i hasło serwera to różne pola; użyj danych podanych przez prowadzącego i sprawdź usługę PostgreSQL |
 | Nie ma własnej bazy | Refresh na Databases; wróć do Create → Database z lab 1 |
 | `relation does not exist` | Nazwa bieżącej bazy, prefiks dab i to, czy wykonałeś już odpowiednie CREATE |
 | `already exists` lub powtórzony klucz | Prawdopodobnie ponawiasz wykonane CREATE/INSERT; sprawdź stan i wykonuj tylko nowy fragment |

@@ -295,7 +295,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><a href="../../cwiczenia/postgresql/index.html">Plan laboratorium</a> · <a href="../../cwiczenia/postgresql/lab1.html">Lab 1</a></p>
 <section id="uruchom-pgadmin-na-windowsie" class="level2">
 <h2 class="anchored" data-anchor-id="uruchom-pgadmin-na-windowsie">1. Uruchom pgAdmin na Windowsie</h2>
-<p>W menu Start wyszukaj <strong>pgAdmin 4</strong> i uruchom aplikację. Jeżeli pojawi się prośba o <strong>Master Password</strong>, wpisz <strong><code>postgres</code></strong>. Do połączenia z serwerem użyj osobnego hasła <strong><code>1234</code></strong>. <strong>PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem</strong>, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.</p>
+<p>W menu Start wyszukaj <strong>pgAdmin 4</strong> i uruchom aplikację. Jeżeli pojawi się prośba o <strong>Master Password</strong>, wpisz <strong><code>postgres</code></strong>. Do połączenia z serwerem użyj hasła podanego przez prowadzącego. <strong>PostgreSQL przechowuje dane i wykonuje SQL; pgAdmin jest klientem</strong>, przez który wydajesz polecenia. Zamknięcie aplikacji nie usuwa tabel.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../assets/labs/pgadmin-map.svg" class="img-fluid figure-img" alt="Po lewej drzewo baz, po prawej pasek wykonania i edytor SQL, pod nim zakładki Data Output i Messages."></p>
@@ -326,7 +326,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>Password przy połączeniu z serwerem</td>
-<td><code>1234</code></td>
+<td>Podaje prowadzący</td>
 <td>Uwierzytelnienie użytkownika PostgreSQL na serwerze</td>
 </tr>
 </tbody>
@@ -385,7 +385,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="wlasna-baza">2. Połącz się z serwerem i utwórz własną bazę</h2>
 <ol type="1">
 <li>W lewym panelu rozwiń <code>Servers</code> i wybierz lokalny serwer PostgreSQL. Jeżeli jest rozłączony, kliknij go prawym przyciskiem i wybierz <strong>Connect Server</strong>.</li>
-<li>W oknie hasła serwera wpisz <strong><code>1234</code></strong>. Rozwiń <code>Databases</code>.</li>
+<li>W oknie hasła serwera wpisz hasło otrzymane od prowadzącego. Rozwiń <code>Databases</code>.</li>
 <li>Kliknij prawym przyciskiem <strong>Databases → Create → Database</strong>.</li>
 <li>W polu <strong>Database</strong> wpisz własną nazwę, np. <strong><code>prba_kowalski_j</code></strong>: prefiks <code>prba_</code>, nazwisko i inicjał, małe litery, bez spacji i polskich znaków. Zastąp dane przykładowe własnymi. Jeżeli nazwa już istnieje, wybierz nową końcówkę po uzgodnieniu z prowadzącym; nie usuwaj istniejącej bazy.</li>
 <li>W formularzu zajrzyj do zakładki <strong>SQL</strong> i odszukaj <code>CREATE DATABASE</code>. Sprawdź, czy dotyczy Twojej nazwy. Następnie kliknij <strong>Save</strong>.</li>
@@ -439,7 +439,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>Password</td>
-<td><code>1234</code></td>
+<td>Podaje prowadzący</td>
 </tr>
 </tbody>
 </table>
