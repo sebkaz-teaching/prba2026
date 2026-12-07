@@ -13,7 +13,8 @@ lang: pl
 | 15–40 | Zadania 4.1–4.4 |
 | 40–60 | CTE, widok i audyt |
 | 60–80 | Sprawdzenie własnego projektu |
-| 80–90 | Indywidualna obrona i podsumowanie ograniczeń |
+| 80–85 | Zapowiedź: pierwszy blok PL/pgSQL |
+| 85–90 | Indywidualna obrona i podsumowanie ograniczeń |
 
 Kontynuuj w swojej bazie z poprzednich laboratoriów. Wszystkie źródła to
 Twoje tabele `dab.*`. Odpowiedzi zapisuj w Notatniku jako `lab4.sql`.
@@ -180,6 +181,34 @@ Sprawdź kolejno:
 
 Pokaż prowadzącemu wyniki i wyjaśnij klucz złożony lub filtr statusu po stronie ON.
 Wskaż jedną regułę, którą baza egzekwuje, i jedną, którą tylko audytujesz.
+
+## Zapowiedź — pierwszy program PL/pgSQL (5 minut)
+
+W PostgreSQL używamy **PL/pgSQL**, języka proceduralnego pozwalającego łączyć SQL
+ze zmiennymi i instrukcjami sterującymi. PL/SQL to nazwa języka w Oracle.
+
+1. Otwórz Query Tool swojej bazy z tabelami `dab`.
+2. Wpisz poniższy kod, zaznacz **cały blok od DO do końcowego średnika**
+   i wykonaj przez Execute script:
+
+```sql
+DO $$
+DECLARE
+    course_count bigint;
+BEGIN
+    SELECT count(*) INTO course_count
+    FROM dab.courses;
+    RAISE NOTICE 'Courses in the offer: %', course_count;
+END;
+$$ LANGUAGE plpgsql;
+```
+
+3. Otwórz zakładkę **Messages**. Oczekiwany komunikat:
+   `NOTICE: Courses in the offer: 4`.
+
+DO uruchamia jednorazowy blok. DECLARE definiuje zmienną, SELECT...INTO zapisuje
+w niej wynik, a RAISE NOTICE wypisuje komunikat; `%` jest miejscem na wartość.
+To punkt wyjścia do późniejszych instrukcji IF, pętli i funkcji.
 
 ## Dodatkowe — NULL i NOT IN
 

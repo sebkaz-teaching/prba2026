@@ -267,6 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#zadanie-4.6-zapisz-definicję-raportu-jako-widok" id="toc-zadanie-4.6-zapisz-definicję-raportu-jako-widok" class="nav-link" data-scroll-target="#zadanie-4.6-zapisz-definicję-raportu-jako-widok">Zadanie 4.6 — Zapisz definicję raportu jako widok</a></li>
   <li><a href="#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel" id="toc-zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel" class="nav-link" data-scroll-target="#zadanie-4.7-audyt-reguł-obejmujących-kilka-tabel">Zadanie 4.7 — Audyt reguł obejmujących kilka tabel</a></li>
   <li><a href="#zadanie-4.8-sprawdź-własny-projekt" id="toc-zadanie-4.8-sprawdź-własny-projekt" class="nav-link" data-scroll-target="#zadanie-4.8-sprawdź-własny-projekt">Zadanie 4.8 — Sprawdź własny projekt</a></li>
+  <li><a href="#zapowiedź-pierwszy-program-plpgsql-5-minut" id="toc-zapowiedź-pierwszy-program-plpgsql-5-minut" class="nav-link" data-scroll-target="#zapowiedź-pierwszy-program-plpgsql-5-minut">Zapowiedź — pierwszy program PL/pgSQL (5 minut)</a></li>
   <li><a href="#dodatkowe-null-i-not-in" id="toc-dodatkowe-null-i-not-in" class="nav-link" data-scroll-target="#dodatkowe-null-i-not-in">Dodatkowe — NULL i NOT IN</a></li>
   <li><a href="#dodatkowe-operacje-na-zbiorach" id="toc-dodatkowe-operacje-na-zbiorach" class="nav-link" data-scroll-target="#dodatkowe-operacje-na-zbiorach">Dodatkowe — operacje na zbiorach</a></li>
   <li><a href="#minimum-i-efekt-końcowy" id="toc-minimum-i-efekt-końcowy" class="nav-link" data-scroll-target="#minimum-i-efekt-końcowy">Minimum i efekt końcowy</a></li>
@@ -324,7 +325,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Sprawdzenie własnego projektu</td>
 </tr>
 <tr class="odd">
-<td>80–90</td>
+<td>80–85</td>
+<td>Zapowiedź: pierwszy blok PL/pgSQL</td>
+</tr>
+<tr class="even">
+<td>85–90</td>
 <td>Indywidualna obrona i podsumowanie ograniczeń</td>
 </tr>
 </tbody>
@@ -464,10 +469,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>Pokaż prowadzącemu wyniki i wyjaśnij klucz złożony lub filtr statusu po stronie ON. Wskaż jedną regułę, którą baza egzekwuje, i jedną, którą tylko audytujesz.</p>
 </section>
+<section id="zapowiedź-pierwszy-program-plpgsql-5-minut" class="level2">
+<h2 class="anchored" data-anchor-id="zapowiedź-pierwszy-program-plpgsql-5-minut">Zapowiedź — pierwszy program PL/pgSQL (5 minut)</h2>
+<p>W PostgreSQL używamy <strong>PL/pgSQL</strong>, języka proceduralnego pozwalającego łączyć SQL ze zmiennymi i instrukcjami sterującymi. PL/SQL to nazwa języka w Oracle.</p>
+<ol type="1">
+<li>Otwórz Query Tool swojej bazy z tabelami <code>dab</code>.</li>
+<li>Wpisz poniższy kod, zaznacz <strong>cały blok od DO do końcowego średnika</strong> i wykonaj przez Execute script:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    course_count bigint;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">INTO</span> course_count</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> dab.courses;</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Courses in the offer: %'</span>, course_count;</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>$$ LANGUAGE plpgsql;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="3" type="1">
+<li>Otwórz zakładkę <strong>Messages</strong>. Oczekiwany komunikat: <code>NOTICE: Courses in the offer: 4</code>.</li>
+</ol>
+<p>DO uruchamia jednorazowy blok. DECLARE definiuje zmienną, SELECT…INTO zapisuje w niej wynik, a RAISE NOTICE wypisuje komunikat; <code>%</code> jest miejscem na wartość. To punkt wyjścia do późniejszych instrukcji IF, pętli i funkcji.</p>
+</section>
 <section id="dodatkowe-null-i-not-in" class="level2">
 <h2 class="anchored" data-anchor-id="dodatkowe-null-i-not-in">Dodatkowe — NULL i NOT IN</h2>
 <p>Wykonaj:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'E6'</span> <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="st">'E1'</span>, <span class="kw">NULL</span>) <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">'E6'</span> <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="st">'E1'</span>, <span class="kw">NULL</span>) <span class="kw">AS</span> result;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Wynik to NULL, nie TRUE. WHERE z takim wyrażeniem odrzuci wiersz. W naszym modelu FK edycji w zapisach jest NOT NULL, lecz w innych źródłach podzapytania mogą zawierać NULL. Dla pytania o brak powiązania NOT EXISTS często lepiej ujawnia intencję. Nie zamieniaj konstrukcji bez sprawdzenia semantyki.</p>
 </section>
 <section id="dodatkowe-operacje-na-zbiorach" class="level2">

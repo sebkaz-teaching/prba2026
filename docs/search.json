@@ -1729,7 +1729,7 @@
     "href": "cwiczenia/postgresql/lab4.html#plan-90-minut",
     "title": "Lab 4: podzapytania i kontrola projektu",
     "section": "Plan — 90 minut",
-    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nTrzy rodzaje pytań i pokaz podzapytania\n\n\n15–40\nZadania 4.1–4.4\n\n\n40–60\nCTE, widok i audyt\n\n\n60–80\nSprawdzenie własnego projektu\n\n\n80–90\nIndywidualna obrona i podsumowanie ograniczeń\n\n\n\nKontynuuj w swojej bazie z poprzednich laboratoriów. Wszystkie źródła to Twoje tabele dab.*. Odpowiedzi zapisuj w Notatniku jako lab4.sql.",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–15\nTrzy rodzaje pytań i pokaz podzapytania\n\n\n15–40\nZadania 4.1–4.4\n\n\n40–60\nCTE, widok i audyt\n\n\n60–80\nSprawdzenie własnego projektu\n\n\n80–85\nZapowiedź: pierwszy blok PL/pgSQL\n\n\n85–90\nIndywidualna obrona i podsumowanie ograniczeń\n\n\n\nKontynuuj w swojej bazie z poprzednich laboratoriów. Wszystkie źródła to Twoje tabele dab.*. Odpowiedzi zapisuj w Notatniku jako lab4.sql.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Lab 4: podzapytania i kontrola projektu"
@@ -1873,6 +1873,17 @@
     "title": "Lab 4: podzapytania i kontrola projektu",
     "section": "Potwierdzenie zaliczenia laboratorium",
     "text": "Potwierdzenie zaliczenia laboratorium\nPokaż prowadzącemu wyniki na stanowisku i wyjaśnij wybrane zapytanie lub decyzję projektową. Nie oddajesz plików ani sprawozdania. Dopiero po ustnym zaliczeniu laboratorium przez prowadzącego wyślij potwierdzenie: e-mail WAT, grupa i oświadczenie, że prowadzący zaliczył to laboratorium. Potwierdzasz całe laboratorium, nie osobne zadania.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe lab 4.\nProwadzący zaliczył lab 4 — zapisz potwierdzenie\n\nWłącz JavaScript, aby wysłać potwierdzenie.",
+    "crumbs": [
+      "Laboratorium PostgreSQL",
+      "Lab 4: podzapytania i kontrola projektu"
+    ]
+  },
+  {
+    "objectID": "cwiczenia/postgresql/lab4.html#zapowiedź-pierwszy-program-plpgsql-5-minut",
+    "href": "cwiczenia/postgresql/lab4.html#zapowiedź-pierwszy-program-plpgsql-5-minut",
+    "title": "Lab 4: podzapytania i kontrola projektu",
+    "section": "Zapowiedź — pierwszy program PL/pgSQL (5 minut)",
+    "text": "Zapowiedź — pierwszy program PL/pgSQL (5 minut)\nW PostgreSQL używamy PL/pgSQL, języka proceduralnego pozwalającego łączyć SQL ze zmiennymi i instrukcjami sterującymi. PL/SQL to nazwa języka w Oracle.\n\nOtwórz Query Tool swojej bazy z tabelami dab.\nWpisz poniższy kod, zaznacz cały blok od DO do końcowego średnika i wykonaj przez Execute script:\n\nDO $$\nDECLARE\n    course_count bigint;\nBEGIN\n    SELECT count(*) INTO course_count\n    FROM dab.courses;\n    RAISE NOTICE 'Courses in the offer: %', course_count;\nEND;\n$$ LANGUAGE plpgsql;\n\nOtwórz zakładkę Messages. Oczekiwany komunikat: NOTICE: Courses in the offer: 4.\n\nDO uruchamia jednorazowy blok. DECLARE definiuje zmienną, SELECT…INTO zapisuje w niej wynik, a RAISE NOTICE wypisuje komunikat; % jest miejscem na wartość. To punkt wyjścia do późniejszych instrukcji IF, pętli i funkcji.",
     "crumbs": [
       "Laboratorium PostgreSQL",
       "Lab 4: podzapytania i kontrola projektu"
